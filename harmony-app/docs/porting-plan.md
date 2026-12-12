@@ -64,7 +64,7 @@
 | `app/calc.py` | 419 | `core/calc.ts` | **逐函数翻译**，含 `_count_attendance` / `_build_groups` / `compliance_standard_text` / `overtime_rate_text` |
 | `app/model.py` | 345 | `core/model.ts` + `core/units.ts` + `core/paycatalog.ts` | class + `fromDict`/`toDict`；单位类型与工资项目录拆成独立文件，由脚本导出 |
 | `app/holidays.py` | 87 | `core/holidays.ts` | 2025/2026 官方数据 + `classifyDay`（法定 → 补班 → 放假）单一判定入口 |
-| `app/wages.py` 数据段 | 1065（表约 477） | `core/minwage.data.ts` | 31 省 394 地区月/时最低工资；`scripts/export_minwage.py` 自动导出（含 O(1) 查询的 `Map` 索引） |
+| `app/wages.py` 数据段 | 1065（表约 477） | `core/minwage.data.ts` | 31 省 395 地区月/时最低工资；`scripts/export_minwage.py` 自动导出（含 O(1) 查询的 `Map` 索引） |
 | `app/wages.py` 网络层 | ↑ 同上 | `core/api.ts` + `model/ApiClient.ets` | 纯逻辑（端点 / JSON 提取 / 合理性校验）与 HTTP 分离，前者可在 Node 测试 |
 | `app/config.py` | 61 | `core/config.ts` + `core/calc.ts` 顶部常量 | `OT_RATE_*`、界面色板 / 列宽；`PAYABLE_DAYS=21.75` 与合规阈值 220/36/26/3 定义在 `core/calc.ts` |
 | `app/storage.py` | 308 | `model/Storage.ets`（+ `model/BookCache.ets`） | 鸿蒙侧重写：Preferences 一月一键**明文 JSON** + 回读校验；API 配置单键 `api_config`，仅其中的 Key 走 HUKS（见 8.1） |
@@ -147,9 +147,9 @@ tax_auto / marks / overtime_leave / no_pay_items / min_wage_high / ot_manual）�
 
 ### 6.3 阶段 1 补齐：最低工资表与 CSV（2026-11-08）✅
 
-- `core/minwage.data.ts`：31 省 **394** 地区最低工资表 —— 由 `scripts/export_minwage.py`
+- `core/minwage.data.ts`：31 省 **395** 地区最低工资表 —— 由 `scripts/export_minwage.py`
   从 `app/wages.py` **自动导出，不手抄**；`tests/minwage.test.ts` 11 条断言锁规模、已知值
-  （上海 2740/25、北京 2540/27.7、深圳 2520/23.7、广州 2500/23.7），并锁住
+  （上海 2740/25、北京 2540/27.7、深圳 2700/25.4、广州 2680/25.4），并锁住
   「查不到的地区返回 null，不静默换成别的城市」。
 - `core/csv.ts`：报表 CSV 生成（纯字符串，无 IO）；`tests/csv.test.ts` 12 条断言。
 

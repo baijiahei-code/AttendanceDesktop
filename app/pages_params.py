@@ -433,7 +433,7 @@ class ParamsPageMixin:
         self._province_combo.blockSignals(False)
         self._region_combo.blockSignals(False)
 
-        # —— 最低工资两行（默认锁定；API 成功填充前值为 model 默认 2170/22.0）——
+        # —— 最低工资两行（默认锁定；API 成功填充前值为 model 默认 2330/23.5）——
         self._wage_locked = True
         self._wage_lock_btn = make_lock_button(
             "锁定时保持 API 自动填充值；点击解锁可手动修改", self._toggle_wage_lock)

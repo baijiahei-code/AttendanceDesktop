@@ -1387,7 +1387,7 @@ try:
     _calls.clear(); _replies[:] = ['{"min_wage": 2490, "parttime_min": 25}']
     _res = _wages.fetch_local("安徽", "池州")
     assert _res and _res["source"] == "local" and len(_calls) == 0, (_res, len(_calls))
-    assert abs(_res["min_wage"] - 2170) < 1e-6, _res
+    assert abs(_res["min_wage"] - 2330) < 1e-6, _res
     assert _wages.fetch_local("不存在省", "不存在市") is None
     _calls.clear(); _replies[:] = ['{"min_wage": 2490, "parttime_min": 25}']
     _res = _wages.fetch_wage_api("https://a.com/v1", "", 2026, 5, "安徽", "池州",
@@ -1435,21 +1435,22 @@ _SAMPLE = (
     "<td>第一档</td><td>第二档</td><td>第三档</td><td>第四档</td></tr>"
     "<tr><td>安 徽</td><td>2320</td><td>2170</td><td>2100</td><td>2000</td>"
     "<td>23</td><td>22</td><td>21</td><td>20</td></tr>"
-    "<tr><td>广 东</td><td>2500</td><td>2080</td><td>1850</td><td>1750</td>"
-    "<td>23.7</td><td>19.8</td><td>18.3</td><td>17.4</td></tr>"
-    "<tr><td>其中：深圳</td><td>2520</td><td></td><td></td><td></td>"
-    "<td>23.7</td><td></td><td></td><td></td></tr>"
+    "<tr><td>广 东</td><td>2680</td><td>2300</td><td>2040</td><td></td>"
+    "<td>25.4</td><td>21.9</td><td>20.2</td><td></td></tr>"
+    "<tr><td>其中：深圳</td><td>2700</td><td></td><td></td><td></td>"
+    "<td>25.4</td><td></td><td></td><td></td></tr>"
     "<tr><td>上 海</td><td>9999</td><td></td><td></td><td></td>"
     "<td>25</td><td></td><td></td><td></td></tr>"
     "</table>")
 _off = _um.parse_table(_SAMPLE)
 assert _off["安徽"] == [(2320.0, 23.0), (2170.0, 22.0), (2100.0, 21.0), (2000.0, 20.0)], _off
-assert _off["广东"][0] == (2520.0, 23.7), _off          # 「其中：深圳」并入广东且排最前
+assert _off["广东"][0] == (2700.0, 25.4), _off          # 「其中：深圳」并入广东且排最前
 assert _off["上海"] == [(9999.0, 25.0)], _off
 _issues = _um.compare(_off)
 assert any(s.startswith("[错] 上海") for s in _issues), _issues        # 错值必须被抓出
 assert any(s.startswith("[缺] 天津") for s in _issues), _issues        # 缺省必须被抓出
 assert not any(s.startswith("[错]") and "安徽" in s for s in _issues), _issues
+assert any(s.startswith("[注] 安徽") for s in _issues), _issues        # 省级新标准：只提示不报错
 assert not any(s.startswith("[错]") and "广东" in s for s in _issues), _issues
 print("min-wage updater OK")
 

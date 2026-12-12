@@ -17,8 +17,8 @@ describe('minwage.data（与桌面版一致）', () => {
     expect(MIN_WAGE_PROVINCES.length).toBe(31);
   });
 
-  it('地区 394 条', () => {
-    expect(MIN_WAGE_ROWS.length).toBe(394);
+  it('地区 395 条', () => {
+    expect(MIN_WAGE_ROWS.length).toBe(395);
   });
 
   it('省份顺序：常用省在前（北京、上海、广东…）', () => {
@@ -39,11 +39,11 @@ describe('minwage.data（与桌面版一致）', () => {
     expect(r?.hour).toBe(27.7);
   });
 
-  it('广州 2500 / 深圳 2520（同省不同档）', () => {
-    expect(minWageOf('广东', '广州')?.month).toBe(2500);
-    expect(minWageOf('广东', '广州')?.hour).toBe(23.7);
-    expect(minWageOf('广东', '深圳')?.month).toBe(2520);
-    expect(minWageOf('广东', '深圳')?.hour).toBe(23.7);
+  it('广州 2680 / 深圳 2700（同省不同档）', () => {
+    expect(minWageOf('广东', '广州')?.month).toBe(2680);
+    expect(minWageOf('广东', '广州')?.hour).toBe(25.4);
+    expect(minWageOf('广东', '深圳')?.month).toBe(2700);
+    expect(minWageOf('广东', '深圳')?.hour).toBe(25.4);
   });
 
   it('查不到的地区返回 null（不静默换成别的城市）', () => {

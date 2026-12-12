@@ -264,8 +264,8 @@ export class MonthBook {
   personal_fund_rate: number = 0;
   company_social_rate: number = 0;
   company_fund_rate: number = 0;
-  min_wage: number = 2170;
-  parttime_min: number = 22;
+  min_wage: number = 2330;
+  parttime_min: number = 23.5;
   agreed_work_days: number = 26;
   hours_per_day: number = 8;
   overtime_base: number = 0;

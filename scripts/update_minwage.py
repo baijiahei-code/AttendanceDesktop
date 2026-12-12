@@ -37,6 +37,16 @@ UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
 # 官方表里省名可能写成 "北 京"，也可能出现 "其中：深圳" 这类子行
 _PROV_ALIAS = {"内蒙": "内蒙古"}
 
+# 省级标准可能比人社部季度表更新（季度表按季发布、有滞后）：
+#   安徽：皖政办秘〔2026〕46号，2026-12-01 起 2450/2330/2220/2110；
+#         人社部「截至 2026-10-01」仍是旧标准 2320/2170/2100/2000。
+# 比对时：若内置值全部落在这里登记的新档位内，就不再报 [错]，改报 [注]。
+# ⚠ 等人社部发布包含新标准的季度表后，把对应条目删掉即可。
+_NEWER_THAN_ISSUE: dict[str, tuple[str, set[tuple[float, float]]]] = {
+    "安徽": ("皖政办秘〔2026〕46号（2026-12-01 起）",
+             {(2450.0, 24.5), (2330.0, 23.5), (2220.0, 22.5), (2110.0, 21.5)}),
+}
+
 
 def fetch(url: str, timeout: int = 30) -> str:
     """抓页面并解码（utf-8 → gb18030 兜底）。"""
@@ -125,6 +135,12 @@ def compare(official: dict[str, list[tuple[float, float]]]) -> list[str]:
         used: dict[tuple[float, float], list[str]] = {}
         for city, val in wages._REGION_DATA.get(prov, {}).items():  # type: ignore[attr-defined]
             used.setdefault((float(val[0]), float(val[1])), []).append(city)
+        extra_note, extra_tiers = _NEWER_THAN_ISSUE.get(prov, ("", set()))
+        if extra_tiers and used and set(used) <= extra_tiers and not set(used) <= off_set:
+            # 官方季表一旦收录新档位（used ⊆ off_set），就回到正常比对，不再提示。
+            issues.append(f"[注] {prov}：已采用省级新标准（{extra_note}），"
+                          f"人社部季表尚未更新")
+            continue
         bad = {v: cs for v, cs in used.items() if v not in off_set}
         unused = [p for p in off if p not in used]
         if bad:
