@@ -71,7 +71,8 @@ def main() -> int:
     # 建不起来（权限/名字被占）不算致命错误 —— 退化为"可多开"，不阻止使用。
     if not allow_multi_instance():
         server = InstanceServer(lambda: _bring_to_front(win), win)
-        if not server.start():
+        # 前面已经做过心跳探测；旧实例无应答时不再重复等 1 秒
+        if not server.start(probe_existing=False):
             print("提示：单实例通道创建失败，本次启动可能允许多开窗口。", file=sys.stderr)
 
     win.show()

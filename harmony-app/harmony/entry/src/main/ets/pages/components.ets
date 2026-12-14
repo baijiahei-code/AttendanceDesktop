@@ -1,7 +1,7 @@
 ﻿/**
  * 可复用的 ArkUI 组件（状态管理 V2：@Param 按引用同步）。
  *
- * ⚠ 两条纪律（踩过两次，见 docs/porting-plan.md 第七节）：
+ * ⚠ 两条纪律（见 ARCHITECTURE.md「鸿蒙端 → 关键约束」）：
  * 1. 会变的值走 @Param 组件，不要通过 @Builder 参数传；
  * 2. 内部别用 layoutWeight：父容器只认直接子组件，调用处再 .layoutWeight(1)。
  */

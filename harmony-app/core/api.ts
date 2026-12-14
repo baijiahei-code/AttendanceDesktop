@@ -291,9 +291,12 @@ export function parseHolidayReply(text: string, year: number): HolidayApiResult 
   return out;
 }
 
-/** 最低工资查询用的 prompt（与桌面版逐字一致）。 */
-export function wagePrompt(province: string, region: string, year: number, month: number): string {
-  return `请查询中国 ${province} ${region} ${year} 年 ${month} 月的最低工资标准。` +
+/** 最低工资查询用的 prompt（与桌面版逐字一致；county 为空时不拼县区）。 */
+export function wagePrompt(province: string, region: string, year: number, month: number,
+                          county: string = ''): string {
+  const place: string = county.length > 0 ? `${province} ${region} ${county}`
+    : `${province} ${region}`;
+  return `请查询中国 ${place} ${year} 年 ${month} 月的最低工资标准。` +
     '返回一个 JSON 对象，只包含两个数值字段：min_wage（月最低工资，单位元）和 parttime_min（非全日制小时最低工资，单位元）。' +
     `如果找不到 ${year} 年 ${month} 月的官方发布标准，就用该地区在 ${year} 年 ${month} 月实际有效的最新标准。` +
     '直接返回 JSON，不要任何解释、不要 markdown、不要代码块。';

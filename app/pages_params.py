@@ -19,6 +19,11 @@ from .ui import (LOCKED_INPUT_QSS, NumberSpin, make_lock_banner, make_lock_butto
 from .widgets import Card
 
 
+def _place_label(province: str, region: str, county: str = "") -> str:
+    """「省 · 市」或「省 · 市 · 县区」的展示文本（状态栏 / 提示共用）。"""
+    return f"{province} · {region}" + (f" · {county}" if county else "")
+
+
 class ParamsPageMixin:
     def _fill_params(self):
         b = self._book
@@ -338,8 +343,10 @@ class ParamsPageMixin:
         return card
 
     def _make_wage_card(self):
-        """工资与工时标准卡：省份+地区级联，切省/切区用内置官方表自动填最低工资。
+        """工资与工时标准卡：省份+城市+县区三级级联，切省/市/县区用内置官方表自动填最低工资。
 
+        县区选「（全市）」表示按市标准；县区级差异（如安徽四档、四川成都县市等）见
+        app/county_wages.py。
         ⚠ 这里不会自动联网：取 API 数据必须用户点「🌐 联网查询」（两个来源各自独立）。
         """
         card = Card("工资与工时标准",
@@ -362,21 +369,25 @@ class ParamsPageMixin:
         card.add_widget(api_btn)
         self._api_settings_btn = api_btn  # 锁定时禁用
 
-        # —— 省份 + 地区 级联行 + 获取按钮 ——
+        # —— 省份 + 地级市 + 县区 三级级联行 + 获取按钮 ——
         prow = QHBoxLayout()
         prow.setSpacing(8)
         plab = QLabel("工作地")
         plab.setObjectName("fldLabel")
         self._province_combo = QComboBox()
-        self._province_combo.setMinimumWidth(120)
+        self._province_combo.setMinimumWidth(100)
         self._province_combo.addItem("请选择省份")
         for p in wages.PROVINCES:
             self._province_combo.addItem(p)
         self._region_combo = QComboBox()
-        self._region_combo.setMinimumWidth(150)
+        self._region_combo.setMinimumWidth(110)
         self._region_combo.setEnabled(False)  # 未选省份前禁用
+        self._county_combo = QComboBox()
+        self._county_combo.setMinimumWidth(120)
+        self._county_combo.setEnabled(False)  # 未选城市前禁用
         self._province_combo.currentTextChanged.connect(self._on_province_changed)
         self._region_combo.currentTextChanged.connect(self._on_region_changed)
+        self._county_combo.currentIndexChanged.connect(self._on_county_changed)
         # —— 两个取数按钮：各自独立，点哪个用哪个（用户 2026-10-07 口径）——
         local_btn = QPushButton("📋 用本地表")
         local_btn.setToolTip("只用软件内置的全国官方最低工资表填入（不联网、最快最准）")
@@ -390,6 +401,7 @@ class ParamsPageMixin:
         prow.addWidget(plab)
         prow.addWidget(self._province_combo, 1)
         prow.addWidget(self._region_combo, 1)
+        prow.addWidget(self._county_combo, 1)
         card.add_layout(prow)
         brow = QHBoxLayout()
         brow.setSpacing(8)
@@ -399,39 +411,28 @@ class ParamsPageMixin:
         self._fetch_wage_btn = local_btn      # 锁定时禁用
         self._fetch_wage_api_btn = net_btn    # 锁定时禁用
 
-        # 从 settings 恢复上次选择；若无则默认 安徽 · 池州
-        # 恢复期间用 blockSignals 跳过级联信号（此时卡片状态变量如 _ot_base_locked 尚未创建）
+        # 从 settings 恢复上次选择；若无则默认 安徽 · 池州（全市）
+        # 恢复期间用 blockSignals 跳过级联信号（此时卡片状态变量如 _ot_base_locked 尚未创建）；
+        # 城市/县区名无效（脏存档）时由下拉自动回退到首项，不影响数据打开。
         self._province_combo.blockSignals(True)
         self._region_combo.blockSignals(True)
+        self._county_combo.blockSignals(True)
         saved_p = apis.get("province")
         saved_r = apis.get("region")
+        saved_c = apis.get("county") or ""
         if saved_p and self._province_combo.findText(saved_p) >= 0:
             self._province_combo.setCurrentText(saved_p)
-            # 重建地区下拉
-            regions = wages.get_regions(saved_p)
-            self._region_combo.clear()
-            for r in regions:
-                self._region_combo.addItem(r)
-            self._region_combo.setEnabled(len(regions) > 0)
-            if saved_r is not None:
-                idx = self._region_combo.findText(saved_r)
-                self._region_combo.setCurrentIndex(max(0, idx))
-            elif regions:
-                self._region_combo.setCurrentIndex(0)
+            self._reload_cities(saved_p, saved_r or None)
+            self._fill_counties(saved_p, self._region_combo.currentText(), saved_c)
         else:
-            # 默认选 安徽 · 池州
             idx_p = self._province_combo.findText("安徽")
             if idx_p >= 0:
                 self._province_combo.setCurrentIndex(idx_p)
-                regions = wages.get_regions("安徽")
-                self._region_combo.clear()
-                for r in regions:
-                    self._region_combo.addItem(r)
-                self._region_combo.setEnabled(True)
-                idx_r = self._region_combo.findText("池州")
-                self._region_combo.setCurrentIndex(max(0, idx_r))
+                self._reload_cities("安徽", "池州")
+                self._fill_counties("安徽", "池州", "")
         self._province_combo.blockSignals(False)
         self._region_combo.blockSignals(False)
+        self._county_combo.blockSignals(False)
 
         # —— 最低工资两行（默认锁定；API 成功填充前值为 model 默认 2330/23.5）——
         self._wage_locked = True
@@ -501,17 +502,62 @@ class ParamsPageMixin:
                       "实际工作的小时数\n正常一个周期就是 24 小时；"
                       "不是 24 小时说明排班有问题")
 
-        # 初始化完成：按已选的省+区填入本地表数值
+        # 初始化完成：按已选的省+市+县区填入本地表数值
         # ⚠ 只有「新建月份」才覆盖；载入已有月份只补空白值 —— 否则每次打开软件
         #   都会把手填的最低工资 / 加班费计算基数 / 公积金缴费基数改回内置表数值。
         default_p = self._province_combo.currentText() if hasattr(self, "_province_combo") else ""
         default_r = self._region_combo.currentText() if hasattr(self, "_region_combo") else ""
+        default_c = self._selected_county()
         if default_p and default_p != "请选择省份" and default_r:
             self._apply_region_local(
-                default_p, default_r,
+                default_p, default_r, default_c,
                 overwrite=bool(getattr(self, "_region_fill_on_build", False)))
 
         return card
+
+    def _reload_cities(self, province: str, selected: str | None = None) -> str:
+        """重建城市下拉（省→市），返回当前城市文本。
+
+        用 `wages.get_regions`（官方档位顺序，与鸿蒙端一致）：默认第一市
+        广东=深圳、福建=厦门；`get_cities` 是名录（行政区划）顺序，只用于校验/展示。
+        """
+        cities = wages.get_regions(province)
+        cb = self._region_combo
+        cb.blockSignals(True)
+        cb.clear()
+        for c in cities:
+            cb.addItem(c)
+        cb.setEnabled(bool(cities))
+        if selected:
+            idx = cb.findText(selected)
+            if idx >= 0:
+                cb.setCurrentIndex(idx)
+        elif cities:
+            cb.setCurrentIndex(0)
+        cb.blockSignals(False)
+        return cb.currentText() if cities else ""
+
+    def _fill_counties(self, province: str, city: str, selected: str = "") -> str:
+        """重建县区下拉；首项「（全市）」data 为空（按市标准）。返回选中的县区名。"""
+        counties = wages.get_counties(province, city)
+        cb = self._county_combo
+        cb.blockSignals(True)
+        cb.clear()
+        cb.addItem("（全市）", "")
+        for c in counties:
+            cb.addItem(c, c)
+        cb.setEnabled(bool(counties))
+        idx = cb.findData(selected) if selected else -1
+        cb.setCurrentIndex(idx if idx >= 0 else 0)
+        cb.blockSignals(False)
+        return str(cb.currentData() or "")
+
+    def _selected_county(self) -> str:
+        """当前县区；「（全市）」的 data 为空 → 返回 ""（按市标准）。"""
+        cb = getattr(self, "_county_combo", None)
+        if cb is None or not cb.isEnabled():
+            return ""
+        return str(cb.currentData() or "")
 
     def _on_fill_agreed_work_days(self):
         """点击「一键填入提供正常劳动天数」：用 calc 统计出的 normal_labor_days 填充。"""
@@ -544,7 +590,7 @@ class ParamsPageMixin:
         if not province or province == "请选择省份" or not region:
             self._set_status("请先选择省份和地区", False)
             return
-        self._apply_region_local(province, region)
+        self._apply_region_local(province, region, self._selected_county())
 
     def _on_click_fetch_wage_api(self):
         """「🌐 联网查询」：只走 API，失败就报原因（不回退内置表）。"""
@@ -555,22 +601,26 @@ class ParamsPageMixin:
         if not province or province == "请选择省份" or not region:
             self._set_status("请先选择省份和地区", False)
             return
-        self._fetch_wage_api(province, region)
+        self._fetch_wage_api(province, region, self._selected_county())
 
-    def _apply_region_local(self, province: str, region: str, *, overwrite: bool = True):
-        """只从内置静态表取值填入（切省/区、「📋 用本地表」时使用），不调 API。
+    def _apply_region_local(self, province: str, region: str, county: str = "",
+                            *, overwrite: bool = True):
+        """只从内置静态表取值填入（切省/市/县区、「📋 用本地表」时使用），不调 API。
 
+        ``county`` 为空表示按市标准（新标准下的「（全市）」）；县区级差异见
+        app/county_wages.py。
         ``overwrite=False`` 只给「参数页重建」用：只补空白（<=0）的字段，不覆盖已保存的
         数值 —— 否则每次打开软件 / 切月回来，手填的最低工资、加班费计算基数、公积金
         缴费基数都会被内置表数值改掉。
         """
         if self._book is None:
             return
-        local = wages.fetch_local(province, region)
+        place = _place_label(province, region, county)
+        local = wages.fetch_local(province, region, county or None)
         if local is None:
             if overwrite:
                 self._set_status(
-                    f"{province} · {region} 不在内置表里，请用「🌐 联网查询」或手动输入", False)
+                    f"{place} 不在内置表里，请用「🌐 联网查询」或手动输入", False)
             return
         monthly = float(local["min_wage"])
         hourly = float(local["parttime_min"])
@@ -603,7 +653,7 @@ class ParamsPageMixin:
                     and float(getattr(self._book, "fund_base") or 0.0) <= 0):
                 self._sync_fund_base_with_min_wage(mw)
         self._changed()
-        self._set_status(f"已按 {province} · {region} 填入本地官方最低工资标准", True)
+        self._set_status(f"已按 {place} 填入本地官方最低工资标准", True)
 
     def _open_api_settings(self):
         """弹出 API 设置对话框：服务商模板 + API 地址 + 模型名 + Key + 测试连接。"""
@@ -763,50 +813,58 @@ class ParamsPageMixin:
                 "未公布年份（如次年）可配 API 后用「🌐 联网查询」获取")
 
     def _on_province_changed(self, text: str):
-        """省份下拉切换 → 重建地区列表 → 保存 settings → 自动用本地表填最低工资。"""
+        """省份下拉切换 → 重建城市/县区列表 → 保存 settings → 自动用本地表填最低工资。"""
         if getattr(self, "_is_locked", False):
             return
         settings = self.store.load_settings()
         if text and text != "请选择省份":
             settings["province"] = text
-            # 重建地区下拉
-            regions = wages.get_regions(text)
-            self._region_combo.blockSignals(True)
-            self._region_combo.clear()
-            for r in regions:
-                self._region_combo.addItem(r)
-            self._region_combo.setEnabled(len(regions) > 0)
-            self._region_combo.blockSignals(False)
-            # 默认选第一个地区
-            if regions:
-                default_r = regions[0]
+            default_r = self._reload_cities(text)
+            if default_r:
+                county = self._fill_counties(text, default_r, "")
                 settings["region"] = default_r
-                self._region_combo.blockSignals(True)
-                self._region_combo.setCurrentIndex(0)
-                self._region_combo.blockSignals(False)
-                self._apply_region_local(text, default_r)
+                settings.pop("county", None)
+                self._apply_region_local(text, default_r, county)
         else:
             settings.pop("province", None)
             settings.pop("region", None)
-            self._region_combo.blockSignals(True)
-            self._region_combo.clear()
-            self._region_combo.setEnabled(False)
-            self._region_combo.blockSignals(False)
+            settings.pop("county", None)
+            self._reload_cities("")
+            self._fill_counties("", "", "")
         self.store.save_settings(settings)
 
     def _on_region_changed(self, text: str):
-        """地区下拉切换 → 保存 settings → 自动用本地表填最低工资。"""
+        """城市下拉切换 → 重建县区列表 → 保存 settings → 自动用本地表填最低工资。"""
         if getattr(self, "_is_locked", False):
             return
         province = self._province_combo.currentText()
         if not province or province == "请选择省份" or not text:
             return
+        county = self._fill_counties(province, text, "")
         settings = self.store.load_settings()
         settings["region"] = text
+        settings.pop("county", None)
         self.store.save_settings(settings)
-        self._apply_region_local(province, text)
+        self._apply_region_local(province, text, county)
 
-    def _fetch_wage_api(self, province: str, region: str):
+    def _on_county_changed(self, _idx: int = 0):
+        """县区下拉切换 → 保存 settings → 自动用本地表填最低工资。"""
+        if getattr(self, "_is_locked", False):
+            return
+        province = self._province_combo.currentText()
+        region = self._region_combo.currentText()
+        if not province or province == "请选择省份" or not region:
+            return
+        county = self._selected_county()
+        settings = self.store.load_settings()
+        if county:
+            settings["county"] = county
+        else:
+            settings.pop("county", None)
+        self.store.save_settings(settings)
+        self._apply_region_local(province, region, county)
+
+    def _fetch_wage_api(self, province: str, region: str, county: str = ""):
         """联网查询最低工资（异步）：只认 API 结果，失败则报原因，不拿内置表顶上。
 
         网络请求放后台线程：API 调用可能等十几秒，若在主线程同步调用
@@ -819,13 +877,14 @@ class ParamsPageMixin:
         api_key = settings.get("api_key", "")
         api_model = settings.get("api_model") or None
         year, month = self._book.year, self._book.month
+        place = _place_label(province, region, county)
         self._set_busy_wage_btn(True)
-        self._set_status(f"正在联网查询 {province} · {region} 的最低工资…", True)
+        self._set_status(f"正在联网查询 {place} 的最低工资…", True)
         self._wage_call = worker.run_async(
             lambda: wages.fetch_wage_api(api_url, api_key, year, month, province, region,
-                                         api_model=api_model),
+                                         api_model=api_model, county=county),
             on_done=lambda data: self._on_wage_fetched(
-                province, region, year, month, data),
+                province, region, year, month, data, county),
             on_failed=lambda msg: self._set_status(f"联网查询最低工资失败：{msg}", False),
             on_finished=lambda: self._set_busy_wage_btn(False),
         )
@@ -837,10 +896,12 @@ class ParamsPageMixin:
                         enabled=not getattr(self, "_is_locked", False))
 
     def _on_wage_fetched(self, province: str, region: str,
-                         year: int, month: int, data: dict | None):
+                         year: int, month: int, data: dict | None,
+                         county: str = ""):
         """后台取回最低工资后的落值（主线程执行）。"""
         if self._book is None:
             return
+        place = _place_label(province, region, county)
         # 等待期间用户可能切走了月份：丢弃结果，避免覆盖其它月份的数据
         if (self._book.year, self._book.month) != (year, month):
             self._set_status(
@@ -853,7 +914,7 @@ class ParamsPageMixin:
                 f"{year}-{month:02d} 的最低工资已取回，但本月已锁定，结果未套用", False)
             return
         if data is None:
-            self._set_status(f"联网查询 {province} · {region} 未返回数据", False)
+            self._set_status(f"联网查询 {place} 未返回数据", False)
             return
         monthly = float(data.get("min_wage") or 0)
         hourly = float(data.get("parttime_min") or 0)
@@ -861,7 +922,7 @@ class ParamsPageMixin:
             # 联网失败 / 数值被合理性校验挡下 → 不写 0 进账本，也不拿内置表顶上
             reason = data.get("api_error")
             self._set_status(f"联网查询失败：{reason or '未返回有效数值'}"
-                             f"（{province} · {region} 的数值未改动）", False)
+                             f"（{place} 的数值未改动）", False)
             return
         for attr, v in [("min_wage", monthly), ("parttime_min", hourly)]:
             spin = self._param_spins.get(attr)
@@ -876,13 +937,13 @@ class ParamsPageMixin:
         if getattr(self, "_fund_base_locked", False):
             self._sync_fund_base_with_min_wage(monthly)
         self._changed()
-        msg = f"已联网取数（{province} · {region} · {year}-{month:02d}）"
+        msg = f"已联网取数（{place} · {year}-{month:02d}）"
         # ⚠ 实测（2026-10-07）：模型可能给成别省/过期的数字（例：安徽·合肥 应 2320，
         # 模型给 2490）—— 两个数额都要显示；与内置官方表不一致时必须提醒核对。
         nums = f"月 {monthly:g} / 时 {hourly:g} 元"
         # local 为 None = 「指定了地区但内置表里没这个城市」→ 不做比对：
         # 不能拿省内第一个城市的数字来判定 API 结果对错（那是另一个地方的标准）。
-        local = wages.get(province, region)
+        local = wages.get(province, region, county or None)
         if local is not None and (abs(local[0] - monthly) >= 1.0
                                   or abs(local[1] - hourly) >= 0.5):
             msg += (f" · API {nums} · ⚠ 与内置官方表（{local[0]:g}/{local[1]:g}）"

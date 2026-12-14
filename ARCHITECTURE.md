@@ -25,7 +25,10 @@ app/
 ├── gm.py                    # 国密算法封装（SM2/SM3/SM4/KDF/HMAC-SM3）+ 自证清单
 ├── holidays.py              # 法定节假日 / 调休表（按年查，本地表与 API 两个独立入口）
 ├── i18n.py                  # Qt 内置文案汉化（右键菜单 / 对话框标准按钮；启动时装一次）
-├── wages.py                 # 全国最低工资标准（省/地二级；本地表与 API 两个独立入口）
+├── wages.py                 # 最低工资查询（省/市/县区三级；本地表与 API 两个独立入口）
+├── wage_table.py            # 省级/地级市最低工资档位表（纯数据：PROVINCES / PROVINCE_TIERS）
+├── divisions.py             # 省 → 市 → 县区名录（项目自行整理；公开行政区划名称）
+├── county_wages.py          # 县区级差异表：只记录与市档不同的县区（同档合并；未列出继承市档）
 ├── worker.py                # 后台任务（QThreadPool）：网络请求不阻塞界面
 ├── single_instance.py       # 单实例保护（QLocalServer/Socket）：第二次启动只唤醒已有窗口
 ├── excel_style.py           # Excel 导出的统一样式（HEADER_FILL/BODY_FONT/...）
@@ -239,8 +242,8 @@ from .excel_style import HEADER_FILL, BODY_FONT, MONEY_FMT, ...
 | 角色 | 动作 |
 |---|---|
 | 第一个实例 | `InstanceServer.start()` → `QLocalServer.listen(<名字>)`，并**持有引用** |
-| 后续实例 | `notify_existing()` 先用 `QLocalSocket` 连一次；连上 → 发 1 个字节 → **自己立刻退出**（退出码 0） |
-| 第一个实例收到连接 | 回调 `main.py::_bring_to_front(win)`：清 `WindowMinimized` → `show/raise_/activateWindow` |
+| 后续实例 | `notify_existing()` 用 `QLocalSocket` 连上 → 发 `activate` → 等旧实例回 `ok` 心跳；收到则**自己退出**（退出码 0），超过 1 秒无应答则视为旧实例卡死，**直接启动新窗口** |
+| 第一个实例收到连接 | 先回 `ok` 心跳，再回调 `main.py::_bring_to_front(win)`：清 `WindowMinimized` → `show/raise_/activateWindow` |
 
 要点：
 
@@ -248,8 +251,12 @@ from .excel_style import HEADER_FILL, BODY_FONT, MONEY_FMT, ...
   新旧版本互不干扰）+ 带用户名（同机不同用户互不抢占）。名字由 `server_name()` 单点定义。
 - **`InstanceServer` 被回收 = 监听消失**，所以 `main.py` 里它以 `win` 为 parent 持有；
   测试里也必须存变量。
-- 「名字被占」分两种情况，`start()` 会自己分辨：真有人在跑 → 返回 `False` 让位；
-  上一实例被强杀（Linux/macOS 残留 socket 文件）→ `removeServer()` 清掉重试。
+- **心跳超时自愈**：旧实例进程卡死、事件循环不处理 `newConnection` 时不会回 `ok`；
+  新实例等待 `_ACK_TIMEOUT_MS`（1 秒）后返回 `False` 并照常创建窗口，不再出现
+  「后台残留一个无窗口进程 → 之后双击 exe 全部静默退出」的假死。
+- 「名字被占」分两种情况，`start(probe_existing=False)` 由 `main.py` 在已探测后调用：
+  心跳正常 → 返回 `False` 让位；未应答（卡死 / 残留 socket）→ `removeServer()` 清理后重试，
+  仍失败也照常启动（退化为可多开）。
 - 建不起 IPC 通道**不算致命错**：打印一行提示后照常启动（退化为可多开），
   不让"保护机制"反而把程序卡在打不开。
 - 逃生开关：环境变量 `ATT_ALLOW_MULTI=1` 直接关掉保护（对照/调试用）。
@@ -470,16 +477,16 @@ harmony-app/
 │   ├─ calc.ts              compute(book) -> Result（逐项对齐 app/calc.py）
 │   ├─ config.ts            计算常量（OT 倍率 / 合规阈值）+ 界面色板
 │   ├─ holidays.ts          法定节假日 / 调休（本地表 + 分类入口 classifyDay）
-│   ├─ minwage.data.ts      全国最低工资表（由 scripts/export_minwage.py 从 app/wages.py 导出）
+│   ├─ minwage.data.ts      全国最低工资表：341 地级 + 2866 县区（由 scripts/export_minwage.py
+│   │                       从 app/wage_table.py / divisions.py / county_wages.py 经 wages 导出）
 │   ├─ paycatalog.ts        工资项目录（由 scripts/export_paycatalog.py 从 app/model.py 导出）
 │   ├─ units.ts             11 种相关单位类型
 │   ├─ api.ts               OpenAI 兼容 API 的纯逻辑（端点拼接 / JSON 提取 / 合理性校验）
 │   ├─ csv.ts               月度报表 / 年度汇总的 CSV 生成（桌面版是 xlsx，内容结构一致）
 │   ├─ num.ts               与 Python 一致的取整 / 分组格式化（避免 0.01 差异）
 │   └─ index.ts             统一出口（便于一次性 import）
-├─ tests/                   vitest：87 个纯逻辑用例 + `parity.test.ts` 54 例与 Python 数值对拍
+├─ tests/                   vitest：93 个纯逻辑用例 + `parity.test.ts` 54 例与 Python 数值 对拍
 ├─ fixtures/baseline.json   对拍基准（由 scripts/dump_baseline.py 从 Python 版生成；含真实工资，**不入库**）
-├─ docs/porting-plan.md    移植方案与实施记录（设计取舍 / 里程碑 / 踩坑规则）
 ├─ scripts/
 │   ├─ pack_hap.ps1         Windows 一键打包 HAP（找 DevEco → 构建 → 收产物 → 可选安装）
 │   ├─ pack_hap.sh          POSIX 版（macOS / Git Bash；注意 hdc 不认 MSYS 路径，要用 cygpath）
@@ -517,7 +524,7 @@ harmony-app/
 | | `api_config` | API 配置单键 JSON：`{"u":地址,"m":模型,"k":令牌}` | 只有 `k` 是 **HUKS** AES-256-GCM，其余明文 |
 | | `locked_months` | 已锁定月份（逗号分隔的 `YYYY-MM`） | 明文 |
 | | `templates` | 参数模板（每行一个：名称\t参数 JSON） | 明文 |
-| | `work_region` | 工作地：两行文本（省 / 地区） | 明文 |
+| | `work_region` | 工作地：三行文本（省 / 市 / 县区；县区可空 = 全市） | 明文 |
 | | `seed_imported` | 示例数据是否已导入（一次性） | 明文 |
 
 ✅ 与桌面版口径一致：只加密 API Key（桌面版是 `storage._SENSITIVE_KEYS`）。
@@ -534,7 +541,7 @@ harmony-app/
 | 项 | 桌面版 | 鸿蒙版 |
 | --- | --- | --- |
 | 核算公式 | `app/calc.py` | `core/calc.ts`（`tests/parity.test.ts` 对拍） |
-| 最低工资表 | `app/wages.py` | `core/minwage.data.ts`（脚本导出，勿手改） |
+| 最低工资表 | `app/wage_table.py` + `app/divisions.py` + `app/county_wages.py`（经 `app/wages.py` 查询） | `core/minwage.data.ts`（脚本导出，勿手改） |
 | 节假日 / 调休 | `app/holidays.py` | `core/holidays.ts` |
 | 工资项目录 | `app/model.py` + `pay_item_menu` | `core/paycatalog.ts`（脚本导出） |
 | 应用图标 | `app/icon.png` → `app/icon.ico`（`scripts/make_icon.py`） | 同一张 `app/icon.png` → `harmony-app/scripts/make_harmony_icon.py` 生成的 5 张 PNG |
@@ -556,6 +563,14 @@ harmony-app/
   普通工作日的状态**不动**（否则手填的请假会被冲成「上班」）；「法定节假日」标记整月重写。
 - **HAP 不能在鸿蒙 PC 上构建**：设备上没有 DevEco SDK / hvigor / node，必须在 Windows 或 macOS 上构建。
 - **脚本编码**：`.ps1` / `.bat` 一律**纯 ASCII**（PS 5.1 把无 BOM UTF-8 当 ANSI）；`.sh` 必须 **LF**。
+- **ArkUI V2 局部刷新只跟踪状态变量**：界面一律读 `@Local snap`（不直接读 `book`），
+  改数据后 `book → refresh() → snap = Snap.from(book, selDay)`；`ForEach` key 必须包含所有
+  影响显示的字段（含选中态），占位项要带索引，否则重复 key 会让节点直接消失。
+- **`@Builder` 按值传参不会随状态刷新**：会变的值一律走 `@Param` 组件（见 `pages/components.ets`），
+  `@Builder` 只用于不带变化参数的静态结构。
+- **组件内部 `layoutWeight` 不参与父容器分配**：组件内部根节点用 `.width('100%')`，
+  在调用处再 `.layoutWeight(1)`；否则父 `Row` 看不到权重。
+- **`TextInput` 先写回 `@Local` 再改模型**：否则重绘会用旧值把用户输入顶掉。
 
 ---
 
@@ -596,12 +611,22 @@ spin.valueChanged  →  `_on_salary_attr(attr)`
 - **数据源**：人社部《全国各省、自治区、直辖市最低工资标准情况（截至 YYYY-MM-01）》，
   每季度一期；`www.mohrss.gov.cn` 有 WAF，脚本走同一服务器的 **IP 镜像**
   `http://114.255.111.180/SYrlzyhshbzb/laodongguanxi_/fwyd/` 并自动选最新一期。
-- **输出**：官方各档的月/时数值 + 与内置表的比对结果：
-  `[错]` = 某市用的数值不在官方档位里（映射写错/过期，**必须修**）；
+- **输出**：官方各档的月/时数值 + 与内置表的比对结果（**地级市与县区档都参与比对**）：
+  `[错]` = 某市 / 某县区用的数值不在官方档位里（映射写错/过期，**必须修**）；
   `[缺]` = 官方表里没有该省（省名写法变了或解析失败）；
   `[注]` = 官方有但内置没用的低档（一般只适用部分县，属于正常）。
 - **退出码**：只在出现 `[错]/[缺]` 时返回 1，适合放进发布前检查。
 - 改完数字后照旧跑一遍脚本确认 0 处 `[错]`，再跑 `scripts/smoke_test.py`。
+  县区档录入后，官方低档不会再被误报为「未使用」；反过来说，县区值写错也会报 `[错]`。
+- **县区档**：地级市取「市区」所在档（`app/wage_table.py` 的 `PROVINCE_TIERS`）；与市档不同的
+  县区（含省级通知单列的风景区 / 管理区 / 实验区 / 特区 / 新区）写到 `app/county_wages.py`
+  的 `_COUNTY_TIERS`（相同档位的县区合并成一组），未列出的县区自动继承市档。改完运行
+  `python scripts/sync_minwage.py`：校验源数据 → 重新生成 `harmony-app/core/minwage.data.ts`
+  → 同步 `core/*.ts` 到鸿蒙工程 `ets/core/` → 再校验生成物与文档/测试里的数量
+  （341 地级 + 2866 县区）。只检查不改文件用 `python scripts/sync_minwage.py --check`。
+- **县区名录**：`app/divisions.py` 为本项目自行整理的省 / 市 / 县区名录（来源为民政部 /
+  国家统计局公布的县级以上行政区划名称），剔除开发区 / 示范区 / 工业园区 / 高新区等
+  非正式功能区，但保留省级最低工资通知单列的风景区 / 管理区 / 实验区 / 特区 / 新区等。
 
 ### 节假日
 
@@ -624,8 +649,10 @@ spin.valueChanged  →  `_on_salary_attr(attr)`
   要拿原始集合用公开的 `holidays.year_sets()`
 - **铺表只覆盖「法定 / 放假调休 / 补班 + 普通周末」**：普通工作日的状态不动（保留手填的请假），
   「法定节假日」标记整月重写。桌面版 `_apply_holidays` 与鸿蒙版 `applyHolidaySets` 必须是同一口径
-- **工作地是全局设置**，不在月度账本里：桌面存 `settings.json` 的 `province` / `region`，
-  鸿蒙存 Preferences 的 `work_region`；首次安装默认「安徽 · 池州」（桌面 `pages_params` 的兜底）
+- **工作地是全局设置**，不在月度账本里：桌面存 `settings.json` 的 `province` / `region` / `county`，
+  鸿蒙存 Preferences 的 `work_region`（三行文本）；首次安装默认「安徽 · 池州 · （全市）」
+  （桌面 `pages_params` 的兜底）。不兼容旧版二级存档；城市/县区名无效时下拉自动回退首项，
+  不影响账本数据打开。
 
 ---
 
@@ -635,12 +662,13 @@ spin.valueChanged  →  `_on_salary_attr(attr)`
 | --- | --- |
 | 调整 Excel 颜色 / 字体 / 边框 | `app/excel_style.py` |
 | 加一个工作区（例如"公积金台账"） | 新建 `pages_xxx.py` mixin + `main_window.py` 多继承 |
-| 修改最低工资数据 | 先跑 `python scripts/update_minwage.py` 看官方最新一期与内置表的差异，再改 `app/wages.py`（每个省一个 `_XX_GRADEn` + `_CITY_XX_n`） |
+| 修改最低工资数据 | 先跑 `python scripts/update_minwage.py` 看官方最新一期与内置表的差异，再改 `app/wage_table.py` 的 `PROVINCE_TIERS`（每省一个档位列表，元素为 `(月, 时, (城市...))`）；改完运行 `python scripts/sync_minwage.py` 校验并同步鸿蒙表/核心副本 |
 | 添加工资项类型 | `app/model.py:PayItem` + `app/model.py:PAYITEM_TYPES` + 各行 _refresh_chip |
 | 改加密后端 / 令牌格式 | `app/crypto.py`（+ `app/gm.py` 算法层）；自证清单在 `gm.selftest()` |
 | 改数据目录位置 / 权限 | `app/storage.py` 的 `default_data_dir()` / `secure_path()` |
 | 改导出默认目录 | `app/ui.py:default_export_path()`（默认系统「文档」，回退 `~`） |
-| 改打包入口 / 格式分派 | `scripts/pack_all.py`（唯一入口）；薄壳：`一键打包.bat`（ASCII）/ `一键打包.sh`（LF，默认 deb） |
+| 改打包入口 / 格式分派 | `scripts/pack_all.py`（唯一入口，打包前自动运行 `scripts/preflight.py`，失败中止；`--skip-preflight` 跳过）；薄壳：`一键打包.bat`（ASCII）/ `一键打包.sh`（LF，默认 deb） |
+| 改检查流程 | `scripts/check_all.py`（统一检查）、`scripts/preflight.py`（发布前检查，`--full` 跑全量）、`scripts/sync_minwage.py`（最低工资校验/导出/同步） |
 | 改 Windows 打包 | `scripts/pack_windows.py`（PyInstaller + Inno Setup） |
 | 改 Linux 打包 / 验证 | `scripts/pack_deb.py`、`scripts/pack_rpm.py`（构建，后者复用前者）、`scripts/verify_deb.sh` / `verify_rpm.sh`（免 root 验证）、`scripts/setup_linux.sh`（环境） |
 | 修改锁定行为 | `main_window._apply_lock_state` + `Card.set_locked()` |
@@ -700,6 +728,7 @@ spin.valueChanged  →  `_on_salary_attr(attr)`
     改为按后端给出真实描述；`key_ready` 在非 `gm` 后端恒为 True（不存在的密钥文件不再被当成“未就绪”）
 11. **最低工资静默换成别的城市**：`wages.get(省, 市)` 在「指定了市但内置表里没有」时会返回该省**第一个**
     城市的数字 → 相当于把另一个地方的标准写进账本（还联动加班费计算基数 / 公积金基数），用户看不出来）。
+    三级改造后同样适用：`get(省, 市, 县区)` 对未知县区也返回 `None`，不静默退回市档之外的任何城市。
     改为返回 `None`（调用方本来就判 `is not None`；顺带去掉这类误报的“与内置表不一致”提醒）
 12. **节假日日型判定有两套优先级**：内置表走 `day_kind()`（法定→补班→放假），API 铺设写的是
     （补班→法定→放假）→ 同一天在两处会得到不同结论。抽出 `holidays.classify_day()`（关键字传参，
@@ -785,7 +814,7 @@ spin.valueChanged  →  `_on_salary_attr(attr)`
 
 32. **工作地选了却不保存**：`pickProvince` / `pickRegion` 只改界面变量（`@Local fProvince/fRegion`），
     从未写盘 —— 重启就回到「请选择省份」。桌面版本来就存在 `settings.json` 的 `province` / `region`。
-    改为写入 `SettingsStorage` 的 `work_region`（两行文本）并在启动时读回；
+    改为写入 `SettingsStorage` 的 `work_region`（三级改造后为三行文本：省 / 市 / 县区）并在启动时读回；
     首次安装默认「安徽 · 池州」（与桌面 `pages_params` 的兜底一致，只影响显示、不改账本）
 33. **「铺本地表」把整月都改成上班 / 休息**：`fillOfficial` 对**每一天**都赋状态，
     用户手填的请假（事假 / 病假…）被冲成「上班」。桌面版只在「法定 / 放假调休 / 补班 + 周末」范围内覆盖。

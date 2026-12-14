@@ -1013,7 +1013,8 @@ locked_widgets += [w for w in win4._param_spins.values()]
 locked_widgets += [win4._fill_agreed_btn, win4._api_settings_btn,
                    win4._fetch_wage_btn, win4._fetch_wage_api_btn, win4._wage_lock_btn,
                    win4._ot_base_lock_btn, win4._fund_base_lock_btn,
-                   win4._province_combo, win4._region_combo, win4._note_edit]
+                   win4._province_combo, win4._region_combo, win4._county_combo,
+                   win4._note_edit]
 locked_widgets += [w for w in win4._calendar_modify_widgets if w is not None]
 # 考勤页 2 张 Card 内部所有可交互控件
 for card in getattr(win4, "_calendar_cards", []):
@@ -1542,6 +1543,21 @@ assert _si.notify_existing() is False, "实例退出后应能再次启动"
 _srv3 = _si.InstanceServer(lambda: None)
 assert _srv3.start() is True, "实例退出后应能重新监听"
 _srv3.close()
+
+# ⑦ 旧实例存活但卡死（只占着名字、不回心跳）：新实例必须在超时后放行，
+#   不能像以前那样永远被假死实例拦住（表现为双击 exe 毫无反应）。
+from PySide6.QtNetwork import QLocalServer as _QLocalSrv  # noqa: E402
+_stale = _QLocalSrv()
+assert _stale.listen(_si.server_name()) is True, "测试用假死服务端应能监听"
+_t_hb = _time.monotonic()
+assert _si.notify_existing(timeout_ms=200, ack_timeout_ms=200) is False, \
+    "旧实例无心跳应答时必须返回 False（允许新实例直接启动）"
+assert _time.monotonic() - _t_hb >= 0.15, "应等待心跳超时后才放行"
+_stale.close()
+_QLocalSrv.removeServer(_si.server_name())
+_srv4 = _si.InstanceServer(lambda: None)
+assert _srv4.start() is True, "假死实例清理后，新实例应能重新监听"
+_srv4.close()
 print("single instance OK")
 
 
@@ -1572,6 +1588,19 @@ _hp.setValue(-5)
 assert _hp.value() == 0.0, f"负值应被夹到 0：{_hp.value()}"
 print("param spin non-negative OK")
 
+# ---- ②b 参数页：省 → 市 → 县区 三级级联（县区选「（全市）」按市标准）----
+assert _w._province_combo.currentText() == "安徽", _w._province_combo.currentText()
+assert _w._region_combo.currentText() == "池州", _w._region_combo.currentText()
+_counties = [_w._county_combo.itemData(i) for i in range(_w._county_combo.count())]
+assert "东至县" in _counties, _counties
+_idx_dz = _w._county_combo.findData("东至县")
+_w._county_combo.setCurrentIndex(_idx_dz)
+assert abs(float(_w._book.min_wage) - 2220.0) < 1e-6, _w._book.min_wage
+assert abs(float(_w._book.parttime_min) - 22.5) < 1e-6, _w._book.parttime_min
+_w._county_combo.setCurrentIndex(0)          # 第 0 项 = （全市）
+assert abs(float(_w._book.min_wage) - 2330.0) < 1e-6, _w._book.min_wage
+print("params region cascade OK")
+
 # ---- ③ wages.get：指定地区查不到时必须返回 None ----
 # 修复前：非空 region 查不到会静默返回「该省第一个城市」的数字 ——
 #   相当于把另一个地方的最低工资写进账本（还联动加班基数/公积金基数）。
@@ -1580,6 +1609,47 @@ assert _wg.get("广东", "这个市不存在") is None, "未知城市必须返�
 assert _wg.get("广东") is not None, "不指定城市时仍取该省第一个"
 assert _wg.get("这个省不存在") is None
 print("wages unknown-region OK")
+
+# ---- ③b 三级：省 → 市 → 县区，县区未列出的继承市档 ----
+assert _wg.get_counties("广东", "东莞") == []          # 不设县级区划
+assert len(_wg.get_counties("安徽", "池州")) == 5
+assert _wg.get("安徽", "池州", "东至县") == (2220.0, 22.5)
+assert _wg.get("安徽", "池州", "青阳县") == (2330.0, 23.5)   # 与市档同值
+assert _wg.get("安徽", "池州", "九华山风景区") == (2330.0, 23.5)
+assert _wg.get("安徽", "黄山", "黄山风景区") == (2220.0, 22.5)
+assert _wg.get("安徽", "淮南", "毛集实验区") == (2330.0, 23.5)
+assert _wg.get("江西", "九江", "庐山风景名胜区（庐山管理局）") == (2090.0, 20.9)
+assert _wg.get("江西", "上饶", "三清山风景名胜区") == (1950.0, 19.5)
+assert _wg.get("湖北", "十堰", "武当山旅游经济特区") == (1970.0, 20.0)
+assert _wg.get("湖南", "岳阳", "屈原管理区") == (1800.0, 18.0)
+assert _wg.get("湖南", "常德", "柳叶湖旅游度假区") == (2000.0, 20.0)
+assert _wg.get("吉林", "延边", "长白山保护开发区") == (2020.0, 20.5)
+assert _wg.get("四川", "广安", "川渝高竹新区") == (2500.0, 25.0)
+assert _wg.get("黑龙江", "黑河", "五大连池风景区") == (2050.0, 20.0)
+assert _wg.get("安徽", "池州", "不存在县") is None
+assert _wg.get("重庆", "重庆市", "城口县") == (2360.0, 24.0)
+assert _wg.get("重庆", "重庆市", "渝中区") == (2500.0, 25.0)
+assert _wg.get("四川", "成都", "简阳市") == (2360.0, 24.0)
+assert _wg.get("四川", "甘孜", "色达县") == (2500.0, 25.0)
+assert _wg.get("黑龙江", "哈尔滨", "尚志市") == (2050.0, 20.0)
+assert _wg.get("内蒙古", "乌兰察布", "四子王旗") == (2360.0, 23.3)
+assert _wg.get("新疆", "自治区直辖县级行政区", "北屯市") == (1930.0, 19.3)
+assert _wg.get("吉林", "辽源") == (1870.0, 19.0)
+assert _wg.get("甘肃", "嘉峪关") == (2200.0, 22.0)
+assert _wg.get("天津", "和平区") is None     # 只认三级：县区名不能直接当市名
+assert _wg.get("天津", "天津市", "和平区") == (2510.0, 26.6)
+_local3 = _wg.fetch_local("安徽", "池州", "东至县")
+assert _local3 is not None and _local3["min_wage"] == 2220.0, _local3
+# 名录规模锁定（漏县区 / 误删会立刻变红）；县区档必须都是名录里的名字
+assert sum(len(_wg.get_counties(p, c))
+           for p in _wg.PROVINCES for c in _wg.get_cities(p)) == 2866
+for _p, _by_city in _wg.COUNTY_WAGES.items():
+    for _c, _by_county in _by_city.items():
+        assert set(_by_county) <= set(_wg.get_counties(_p, _c)), (_p, _c)
+        # 差异表约定：COUNTY_WAGES 只记录与市档不同的县区
+        for _x, _v in _by_county.items():
+            assert _v != _wg.get(_p, _c), (_p, _c, _x, _v)
+print("wages three-level OK")
 
 # ---- ④ holidays：内置表与 API 两条链路共用同一套日型判定 ----
 assert holidays.classify_day("01-01", statutory={"01-01"}, rest={"01-01", "01-02"},

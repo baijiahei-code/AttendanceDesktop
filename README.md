@@ -76,7 +76,10 @@ python -m venv .venv
 .\.venv\Scripts\pip install -r requirements.txt
 .\.venv\Scripts\python.exe main.py          # 启动桌面应用
 .\.venv\Scripts\python.exe scripts\smoke_test.py      # 离屏冒烟测试（QT_QPA_PLATFORM=offscreen）
+.\.venv\Scripts\python.exe scripts\check_all.py      # 统一检查：静态检查 + 冒烟 + 最低工资数据 + 鸿蒙单测
 ```
+
+> `--skip-npm` 可跳过鸿蒙单测。
 
 **Linux（需 glibc ≥ 2.34 —— PySide6 6.11 的 wheel 标签，比预编译安装包的要求低）**：
 
@@ -84,6 +87,7 @@ python -m venv .venv
 bash scripts/setup_linux.sh       # 建 venv + 装依赖 + 跑国密自证
 .venv/bin/python main.py
 QT_QPA_PLATFORM=offscreen .venv/bin/python scripts/smoke_test.py
+.venv/bin/python scripts/check_all.py   # 统一检查（同上；依赖 npm 时先在 harmony-app 执行 npm install）
 ```
 
 > Debian 系需先 `sudo apt install -y python3.12-venv`（venv 是独立包，缺了报
@@ -148,8 +152,13 @@ Windows 无需处理：`%LOCALAPPDATA%` 的 ACL 本身按用户隔离。
 ### Windows（免安装版 + Inno 安装程序）
 
 双击根目录 **`一键打包.bat`**，或运行 `python scripts/pack_all.py`（等价：`python scripts/pack_windows.py`），
-会依次完成：清理旧产物 → PyInstaller（按 `AttendanceDesktop.spec`）→ Inno Setup →
-把免安装版复制到 `release\AttendanceDesktop`，安装程序输出到 `release\`，最后启动 3 秒冒烟。
+会依次完成：**发布前检查（`scripts/preflight.py`，失败则中止）** → 清理旧产物 → PyInstaller（按 `AttendanceDesktop.spec`）→
+Inno Setup → 把免安装版复制到 `release\AttendanceDesktop`，安装程序输出到 `release\`，最后启动 3 秒冒烟。
+
+> 发布前检查默认只做快的几项：三处版本号一致（`installer.iss` / `harmony-app/package.json` /
+> `harmony-app/harmony/AppScope/app.json5`）、`git diff --check`、最低工资数据一致性
+> （`scripts/sync_minwage.py --check`）。确需跳过可在命令后追加 `--skip-preflight`（不推荐）；
+> 要连同冒烟测试和鸿蒙单测一起跑，请手动执行 `scripts\check_all.py` 或 `scripts\preflight.py --full`。
 
 等价手动命令：
 
@@ -217,7 +226,7 @@ bash scripts/setup_linux.sh       # 首次：建 venv + 装依赖 + 跑国密自
 PySide6==6.11.2
 openpyxl==3.1.5
 gmssl==3.2.2       # 国密算法（本体纯 Python；会带 pycryptodomex 这个 C 扩展）
-pyinstaller==6.22.2
+pyinstaller==6.22.3
 ```
 
 ### HarmonyOS（HAP）
@@ -261,7 +270,10 @@ macOS / Linux 用 `./一键打包.sh harmony`（参数：`--install` / `--check`
 │   ├── gm.py                国密算法封装（SM2 / SM3 / SM4 + 自证清单）
 │   ├── holidays.py          法定节假日 / 调休表（按年查）+ API 调用
 │   ├── i18n.py              Qt 内置文案汉化（右键菜单 / 对话框按钮）
-│   ├── wages.py             全国最低工资标准（省 / 地二级，查 + API 回填）
+│   ├── wages.py             全国最低工资标准查询（省 / 市 / 县区三级 + API 回填）
+│   ├── wage_table.py        省级 / 地级市最低工资档位表（纯数据）
+│   ├── divisions.py         省 → 市 → 县区名录（项目自行整理）
+│   ├── county_wages.py      县区级差异表（只记录与市档不同的县区，其余继承市档）
 │   ├── worker.py            后台任务（网络请求不阻塞界面）
 │   ├── single_instance.py   单实例保护（QLocalServer 本地 IPC；第二次启动只唤醒已有窗口）
 │   ├── excel_style.py       Excel 导出统一样式（openpyxl）
@@ -283,7 +295,10 @@ macOS / Linux 用 `./一键打包.sh harmony`（参数：`--install` / `--check`
 ├── 一键打包.bat              一键打包（Windows 壳：默认桌面版；`harmony` 子命令打鸿蒙 HAP）
 ├── 一键打包.sh              一键打包（Linux/macOS 壳：默认 deb，可传 rpm / all；`harmony` 打鸿蒙 HAP）
 ├── scripts/                 构建与测试脚本（不参与运行时打包）
-│   ├── pack_all.py          统一打包入口（按平台 / 格式分派：win / deb / rpm / all）
+│   ├── pack_all.py          统一打包入口（按平台 / 格式分派：win / deb / rpm / all；打包前自动 preflight）
+│   ├── preflight.py         发布前检查（版本号 / git diff --check / 最低工资数据；--full 含全量检查）
+│   ├── check_all.py         统一检查（pyflakes / compileall / 冒烟 / 最低工资 / 鸿蒙单测）
+│   ├── sync_minwage.py      最低工资数据校验 + 导出鸿蒙表 + 同步 core → ets/core（--check 只校验）
 │   ├── pack_windows.py      Windows 构建实现（PyInstaller + Inno Setup）
 │   ├── pack_deb.py          Debian 系 deb 构建实现
 │   ├── pack_rpm.py          rpm 系 rpm 构建实现（复用 pack_deb 的产物与裁剪逻辑）
@@ -292,12 +307,11 @@ macOS / Linux 用 `./一键打包.sh harmony`（参数：`--install` / `--check`
 │   ├── verify_rpm.sh        rpm 免 root 验证（同上，解包用 rpm2cpio | cpio）
 │   ├── make_icon.py         app/icon.png → 多尺寸 app/icon.ico（12 帧，面积平均缩放）
 │   ├── update_minwage.py    抓人社部最新一期最低工资表并与内置表比对
-│   └── smoke_test.py        离屏冒烟测试（30+ 组回归断言）
+│   └── smoke_test.py        离屏冒烟测试（60+ 组回归断言）
 ├── harmony-app/             **鸿蒙版**（HarmonyOS / ArkTS，与桌面版同一套核算口径）
 │   ├── core/                纯 TS 逻辑层（模型 / 核算 / 节假日 / 最低工资表 / 单位 / API / CSV）
-│   ├── tests/               Vitest 单测 + 与桌面版 Python 的数值对拍（141 例，对拍需本地生成基准）
+│   ├── tests/               Vitest 单测 + 与桌面版 Python 的数值对拍（147 例，对拍需本地生成基准）
 │   ├── scripts/             对拍导出、数据表导出、HAP 构建脚本
-│   ├── docs/                移植方案与进度
 │   └── harmony/             DevEco Studio 工程（2in1 / target API 26，兼容 API 24）
 ├── ARCHITECTURE.md          架构说明（开发者视角）
 ├── THIRD_PARTY_NOTICES.md   第三方组件许可与全文（Qt / PySide6、openpyxl 等）
@@ -328,7 +342,7 @@ macOS / Linux 用 `./一键打包.sh harmony`（参数：`--install` / `--check`
 - 桌面版存每月一个 JSON（**明文**，靠文件权限 0600 保护；只有 API 凭据用 DPAPI / 国密加密）；
   鸿蒙版存应用沙箱内的 Preferences：账本 / 模板 / 单位 / 工作地为明文（沙箱隔离），**仅 API Key**（存在 `api_config` 单键里）由 HUKS 加密 —— `HUKS AES-256-GCM（由系统密钥库托管密钥，不可导出，无密钥文件）`；
   ⚠ 两端字段结构同构（`MonthBook.to_dict()`），但**存储格式不同，存档不能直接互换**；
-- 内置**全国省级官方最低工资表**（省 / 地区二级，数据截至 **2026 年 12 月 1 日**，来源：人社部《全国各省、自治区、直辖市最低工资标准情况》+ 各省人社厅调整通知）；
+- 内置**全国官方最低工资表**（省 / 市 / 县区三级，341 个地级 + 2866 个县区；数据截至 **2026 年 12 月 1 日**，来源：人社部《全国各省、自治区、直辖市最低工资标准情况》+ 各省人社厅调整通知；县区级以差异表按官方文件录入与市档不同的县区（含省级通知单列的风景区/管理区/实验区/特区/新区），其余县区继承所属市标准）；
   维护/核对用 `python scripts/update_minwage.py`（自动抓人社部最新一期并比对内置表，详见 ARCHITECTURE.md）；
 - 可选：配置自有「节假日 / 最低工资」API 地址（**无内置默认 API**，模型名也要自己填；不填就不会发请求），点击「🌐 联网查询 / 🌐 API 一键铺」时才联网拉取（凭据加密落盘，见上文平台与加密说明）；
 - 软件不会主动上报任何数据。

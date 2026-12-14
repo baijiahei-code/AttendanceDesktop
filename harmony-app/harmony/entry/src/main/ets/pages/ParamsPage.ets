@@ -5,7 +5,7 @@
  * 输入/点击通过 `@Event` 上报（父级负责改模型、重算快照、防抖落盘）。
  * 模板弹窗（保存 / 重命名 / 删除）仍在 `Index.ets` 的浮层里，这里只管模板条。
  */
-import { MIN_WAGE_PROVINCES, minWageRegions } from '../core/minwage.data';
+import { MIN_WAGE_PROVINCES, minWageCounties, minWageRegions } from '../core/minwage.data';
 import { FieldRow } from './components';
 import {
   BG_CARD, C_ACCENT, C_HINT, C_INPUT_BG, C_LABEL, C_LINE, C_OK, C_ROW_BG, C_SUB, C_TEXT
@@ -25,6 +25,8 @@ export struct ParamsPage {
   @Param wageHint: string = '';
   @Param province: string = '';
   @Param region: string = '';
+  /** 县区；空字符串 = 「（全市）」，按市标准。 */
+  @Param county: string = '';
   // ---- 表单字段 ----
   @Param socialBase: string = '';
   @Param personalSocialRate: string = '';
@@ -67,6 +69,8 @@ export struct ParamsPage {
   @Event onPickProvince: (p: string) => void = (p: string) => {
   };
   @Event onPickRegion: (r: string) => void = (r: string) => {
+  };
+  @Event onPickCounty: (c: string) => void = (c: string) => {
   };
   // ---- 模板条 ----
   @Event onTplSelect: (name: string) => void = (name: string) => {
@@ -113,7 +117,7 @@ export struct ParamsPage {
     return out;
   }
 
-  /** 地区菜单：未选省时只给提示。 */
+  /** 城市菜单：未选省时只给提示。 */
   private regionMenu(): MenuElement[] {
     const out: MenuElement[] = [];
     if (this.province.length === 0) {
@@ -127,6 +131,31 @@ export struct ParamsPage {
       out.push({
         value: r, action: () => {
           this.onPickRegion(r);
+        }
+      });
+    }
+    return out;
+  }
+
+  /** 县区菜单：首项「（全市）」传空字符串（按市标准）；未选市时只给提示。 */
+  private countyMenu(): MenuElement[] {
+    const out: MenuElement[] = [];
+    if (this.province.length === 0 || this.region.length === 0) {
+      out.push({
+        value: '请先选择城市', action: () => {
+        }
+      });
+      return out;
+    }
+    out.push({
+      value: '（全市）', action: () => {
+        this.onPickCounty('');
+      }
+    });
+    for (const c of minWageCounties(this.province, this.region)) {
+      out.push({
+        value: c, action: () => {
+          this.onPickCounty(c);
         }
       });
     }
@@ -301,28 +330,38 @@ export struct ParamsPage {
       }
       .width('100%')
 
-      Row({ space: 8 }) {
-        Text('工作地').fontSize(11).fontColor(C_LABEL).width(48)
-        Text(this.province.length === 0 ? '请选择省份 ▾' : `${this.province} ▾`)
+      Row({ space: 6 }) {
+        Text('工作地').fontSize(11).fontColor(C_LABEL).width(44)
+        Text(this.province.length === 0 ? '省份 ▾' : `${this.province} ▾`)
           .fontSize(12)
           .fontColor(this.locked ? C_LABEL : (this.province.length === 0 ? C_HINT : C_TEXT))
-          .padding({ left: 8, right: 8, top: 5, bottom: 5 })
+          .padding({ left: 6, right: 6, top: 5, bottom: 5 })
           .layoutWeight(1)
           .borderRadius(8)
           .enabled(!this.locked)
           .backgroundColor(this.locked ? C_INPUT_BG : '#FFFFFF')
           .border({ width: 1, color: C_LINE })
           .bindMenu(this.provinceMenu())
-        Text(this.region.length === 0 ? '请选择地区 ▾' : `${this.region} ▾`)
+        Text(this.region.length === 0 ? '城市 ▾' : `${this.region} ▾`)
           .fontSize(12)
           .fontColor(this.locked ? C_LABEL : (this.region.length === 0 ? C_HINT : C_TEXT))
-          .padding({ left: 8, right: 8, top: 5, bottom: 5 })
+          .padding({ left: 6, right: 6, top: 5, bottom: 5 })
           .layoutWeight(1)
           .borderRadius(8)
           .enabled(!this.locked)
           .backgroundColor(this.locked ? C_INPUT_BG : '#FFFFFF')
           .border({ width: 1, color: C_LINE })
           .bindMenu(this.regionMenu())
+        Text(this.county.length === 0 ? '（全市） ▾' : `${this.county} ▾`)
+          .fontSize(12)
+          .fontColor(this.locked ? C_LABEL : (this.county.length === 0 ? C_HINT : C_TEXT))
+          .padding({ left: 6, right: 6, top: 5, bottom: 5 })
+          .layoutWeight(1)
+          .borderRadius(8)
+          .enabled(!this.locked)
+          .backgroundColor(this.locked ? C_INPUT_BG : '#FFFFFF')
+          .border({ width: 1, color: C_LINE })
+          .bindMenu(this.countyMenu())
       }
       .width('100%')
 

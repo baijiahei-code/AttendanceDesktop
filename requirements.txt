@@ -3,4 +3,4 @@ openpyxl==3.1.5
 # 国密算法（SM2/SM3/SM4）：算法本体纯 Python，但依赖 pycryptodomex（C 扩展，
 # x86_64/aarch64 有 wheel，loongarch64 需自行编译）
 gmssl==3.2.2
-pyinstaller==6.22.2
+pyinstaller==6.22.3

@@ -1,8 +1,9 @@
 /**
- * 最低工资标准表（月最低工资 / 非全日制小时最低工资）。
+ * 最低工资标准表（省 → 地级市 → 县区；月最低工资 / 非全日制小时最低工资）。
  *
- * ⚠ 本文件由 scripts/export_minwage.py 从桌面版 app/wages.py 自动生成，
- *   **不要手改**：改数据请改桌面版再重跑脚本，否则两边会不一致。
+ * ⚠ 本文件由 harmony-app/scripts/export_minwage.py 从桌面版 app/wage_table.py
+ *   （+ divisions.py / county_wages.py）自动生成，**不要手改**：
+ *   改数据请改桌面版后重新运行导出脚本。
  */
 
 export class MinWageRow {
@@ -17,6 +18,46 @@ export class MinWageRow {
     this.month = month;
     this.hour = hour;
   }
+}
+
+/** 县区级标准行（province/city/county 三级主键）。 */
+export class MinWageCountyRow {
+  province: string;
+  city: string;
+  county: string;
+  month: number;
+  hour: number;
+
+  constructor(province: string, city: string, county: string,
+              month: number, hour: number) {
+    this.province = province;
+    this.city = city;
+    this.county = county;
+    this.month = month;
+    this.hour = hour;
+  }
+}
+
+/** 同一档位下的地名（城市或县区）列表。 */
+interface RateTier {
+  month: number;
+  hour: number;
+  names: string[];
+}
+
+interface RegionProvince {
+  province: string;
+  tiers: RateTier[];
+}
+
+interface CountyCity {
+  city: string;
+  tiers: RateTier[];
+}
+
+interface CountyProvince {
+  province: string;
+  cities: CountyCity[];
 }
 
 /** 省份显示顺序（常用省在前，与桌面版一致）。 */
@@ -54,439 +95,1050 @@ export const MIN_WAGE_PROVINCES: string[] = [
   '黑龙江',
 ];
 
-/** 全部地区（顺序：省份顺序 + 省内原顺序）。 */
-export const MIN_WAGE_ROWS: MinWageRow[] = [
-  new MinWageRow('北京', '全市统一', 2540.0, 27.7),
-  new MinWageRow('上海', '全市统一', 2740.0, 25.0),
-  new MinWageRow('广东', '深圳', 2700.0, 25.4),
-  new MinWageRow('广东', '广州', 2680.0, 25.4),
-  new MinWageRow('广东', '珠海', 2300.0, 21.9),
-  new MinWageRow('广东', '佛山', 2300.0, 21.9),
-  new MinWageRow('广东', '东莞', 2300.0, 21.9),
-  new MinWageRow('广东', '中山', 2300.0, 21.9),
-  new MinWageRow('广东', '汕头', 2040.0, 20.2),
-  new MinWageRow('广东', '韶关', 2040.0, 20.2),
-  new MinWageRow('广东', '河源', 2040.0, 20.2),
-  new MinWageRow('广东', '梅州', 2040.0, 20.2),
-  new MinWageRow('广东', '惠州', 2040.0, 20.2),
-  new MinWageRow('广东', '汕尾', 2040.0, 20.2),
-  new MinWageRow('广东', '江门', 2040.0, 20.2),
-  new MinWageRow('广东', '阳江', 2040.0, 20.2),
-  new MinWageRow('广东', '湛江', 2040.0, 20.2),
-  new MinWageRow('广东', '茂名', 2040.0, 20.2),
-  new MinWageRow('广东', '肇庆', 2040.0, 20.2),
-  new MinWageRow('广东', '清远', 2040.0, 20.2),
-  new MinWageRow('广东', '潮州', 2040.0, 20.2),
-  new MinWageRow('广东', '揭阳', 2040.0, 20.2),
-  new MinWageRow('广东', '云浮', 2040.0, 20.2),
-  new MinWageRow('江苏', '南京', 2660.0, 25.0),
-  new MinWageRow('江苏', '苏州', 2660.0, 25.0),
-  new MinWageRow('江苏', '无锡', 2660.0, 25.0),
-  new MinWageRow('江苏', '常州', 2660.0, 25.0),
-  new MinWageRow('江苏', '镇江', 2660.0, 25.0),
-  new MinWageRow('江苏', '徐州', 2430.0, 23.0),
-  new MinWageRow('江苏', '南通', 2430.0, 23.0),
-  new MinWageRow('江苏', '连云港', 2430.0, 23.0),
-  new MinWageRow('江苏', '淮安', 2430.0, 23.0),
-  new MinWageRow('江苏', '盐城', 2430.0, 23.0),
-  new MinWageRow('江苏', '扬州', 2430.0, 23.0),
-  new MinWageRow('江苏', '泰州', 2430.0, 23.0),
-  new MinWageRow('江苏', '宿迁', 2180.0, 21.0),
-  new MinWageRow('浙江', '杭州', 2660.0, 25.0),
-  new MinWageRow('浙江', '宁波', 2660.0, 25.0),
-  new MinWageRow('浙江', '温州', 2660.0, 25.0),
-  new MinWageRow('浙江', '嘉兴', 2430.0, 23.0),
-  new MinWageRow('浙江', '湖州', 2430.0, 23.0),
-  new MinWageRow('浙江', '绍兴', 2430.0, 23.0),
-  new MinWageRow('浙江', '金华', 2430.0, 23.0),
-  new MinWageRow('浙江', '舟山', 2430.0, 23.0),
-  new MinWageRow('浙江', '台州', 2430.0, 23.0),
-  new MinWageRow('浙江', '衢州', 2180.0, 21.0),
-  new MinWageRow('浙江', '丽水', 2180.0, 21.0),
-  new MinWageRow('天津', '和平区', 2510.0, 26.6),
-  new MinWageRow('天津', '河东区', 2510.0, 26.6),
-  new MinWageRow('天津', '河西区', 2510.0, 26.6),
-  new MinWageRow('天津', '南开区', 2510.0, 26.6),
-  new MinWageRow('天津', '河北区', 2510.0, 26.6),
-  new MinWageRow('天津', '红桥区', 2510.0, 26.6),
-  new MinWageRow('天津', '东丽区', 2510.0, 26.6),
-  new MinWageRow('天津', '西青区', 2510.0, 26.6),
-  new MinWageRow('天津', '津南区', 2510.0, 26.6),
-  new MinWageRow('天津', '北辰区', 2510.0, 26.6),
-  new MinWageRow('天津', '武清区', 2510.0, 26.6),
-  new MinWageRow('天津', '宝坻区', 2510.0, 26.6),
-  new MinWageRow('天津', '滨海新区', 2510.0, 26.6),
-  new MinWageRow('天津', '宁河区', 2510.0, 26.6),
-  new MinWageRow('天津', '静海区', 2510.0, 26.6),
-  new MinWageRow('天津', '蓟州区', 2510.0, 26.6),
-  new MinWageRow('重庆', '渝中区', 2330.0, 23.0),
-  new MinWageRow('重庆', '大渡口区', 2330.0, 23.0),
-  new MinWageRow('重庆', '江北区', 2330.0, 23.0),
-  new MinWageRow('重庆', '沙坪坝区', 2330.0, 23.0),
-  new MinWageRow('重庆', '九龙坡区', 2330.0, 23.0),
-  new MinWageRow('重庆', '南岸区', 2330.0, 23.0),
-  new MinWageRow('重庆', '北碚区', 2330.0, 23.0),
-  new MinWageRow('重庆', '渝北区', 2330.0, 23.0),
-  new MinWageRow('重庆', '巴南区', 2330.0, 23.0),
-  new MinWageRow('重庆', '万州区', 2330.0, 23.0),
-  new MinWageRow('重庆', '涪陵区', 2330.0, 23.0),
-  new MinWageRow('重庆', '长寿区', 2330.0, 23.0),
-  new MinWageRow('重庆', '江津区', 2330.0, 23.0),
-  new MinWageRow('重庆', '合川区', 2330.0, 23.0),
-  new MinWageRow('重庆', '永川区', 2330.0, 23.0),
-  new MinWageRow('重庆', '璧山区', 2330.0, 23.0),
-  new MinWageRow('重庆', '黔江区', 2330.0, 23.0),
-  new MinWageRow('重庆', '南川区', 2330.0, 23.0),
-  new MinWageRow('重庆', '开州区', 2330.0, 23.0),
-  new MinWageRow('重庆', '梁平区', 2330.0, 23.0),
-  new MinWageRow('重庆', '武隆区', 2330.0, 23.0),
-  new MinWageRow('重庆', '城口县', 2200.0, 22.0),
-  new MinWageRow('重庆', '丰都县', 2200.0, 22.0),
-  new MinWageRow('重庆', '垫江县', 2200.0, 22.0),
-  new MinWageRow('重庆', '忠县', 2200.0, 22.0),
-  new MinWageRow('重庆', '云阳县', 2200.0, 22.0),
-  new MinWageRow('重庆', '奉节县', 2200.0, 22.0),
-  new MinWageRow('重庆', '巫山县', 2200.0, 22.0),
-  new MinWageRow('重庆', '巫溪县', 2200.0, 22.0),
-  new MinWageRow('重庆', '石柱县', 2200.0, 22.0),
-  new MinWageRow('重庆', '秀山县', 2200.0, 22.0),
-  new MinWageRow('重庆', '酉阳县', 2200.0, 22.0),
-  new MinWageRow('重庆', '彭水县', 2200.0, 22.0),
-  new MinWageRow('四川', '成都', 2330.0, 23.0),
-  new MinWageRow('四川', '攀枝花', 2330.0, 23.0),
-  new MinWageRow('四川', '自贡', 2200.0, 22.0),
-  new MinWageRow('四川', '泸州', 2200.0, 22.0),
-  new MinWageRow('四川', '德阳', 2200.0, 22.0),
-  new MinWageRow('四川', '绵阳', 2200.0, 22.0),
-  new MinWageRow('四川', '广元', 2200.0, 22.0),
-  new MinWageRow('四川', '乐山', 2200.0, 22.0),
-  new MinWageRow('四川', '南充', 2200.0, 22.0),
-  new MinWageRow('四川', '宜宾', 2200.0, 22.0),
-  new MinWageRow('四川', '达州', 2200.0, 22.0),
-  new MinWageRow('四川', '内江', 2200.0, 22.0),
-  new MinWageRow('四川', '雅安', 2200.0, 22.0),
-  new MinWageRow('四川', '巴中', 2200.0, 22.0),
-  new MinWageRow('四川', '资阳', 2200.0, 22.0),
-  new MinWageRow('四川', '眉山', 2200.0, 22.0),
-  new MinWageRow('四川', '遂宁', 2200.0, 22.0),
-  new MinWageRow('四川', '甘孜', 2200.0, 22.0),
-  new MinWageRow('四川', '阿坝', 2200.0, 22.0),
-  new MinWageRow('四川', '凉山', 2200.0, 22.0),
-  new MinWageRow('山东', '济南', 2400.0, 24.0),
-  new MinWageRow('山东', '青岛', 2400.0, 24.0),
-  new MinWageRow('山东', '淄博', 2400.0, 24.0),
-  new MinWageRow('山东', '东营', 2400.0, 24.0),
-  new MinWageRow('山东', '烟台', 2400.0, 24.0),
-  new MinWageRow('山东', '潍坊', 2400.0, 24.0),
-  new MinWageRow('山东', '威海', 2400.0, 24.0),
-  new MinWageRow('山东', '枣庄', 2210.0, 22.0),
-  new MinWageRow('山东', '济宁', 2210.0, 22.0),
-  new MinWageRow('山东', '泰安', 2210.0, 22.0),
-  new MinWageRow('山东', '日照', 2210.0, 22.0),
-  new MinWageRow('山东', '临沂', 2210.0, 22.0),
-  new MinWageRow('山东', '德州', 2210.0, 22.0),
-  new MinWageRow('山东', '聊城', 2210.0, 22.0),
-  new MinWageRow('山东', '滨州', 2210.0, 22.0),
-  new MinWageRow('山东', '菏泽', 2020.0, 20.0),
-  new MinWageRow('福建', '厦门', 2265.0, 23.5),
-  new MinWageRow('福建', '福州', 2195.0, 23.0),
-  new MinWageRow('福建', '泉州', 2195.0, 23.0),
-  new MinWageRow('福建', '漳州', 2195.0, 23.0),
-  new MinWageRow('福建', '龙岩', 2195.0, 23.0),
-  new MinWageRow('福建', '莆田', 2045.0, 21.5),
-  new MinWageRow('福建', '三明', 2045.0, 21.5),
-  new MinWageRow('福建', '南平', 2045.0, 21.5),
-  new MinWageRow('福建', '宁德', 2045.0, 21.5),
-  new MinWageRow('安徽', '合肥', 2450.0, 24.5),
-  new MinWageRow('安徽', '淮北', 2330.0, 23.5),
-  new MinWageRow('安徽', '宿州', 2330.0, 23.5),
-  new MinWageRow('安徽', '蚌埠', 2330.0, 23.5),
-  new MinWageRow('安徽', '淮南', 2330.0, 23.5),
-  new MinWageRow('安徽', '滁州', 2330.0, 23.5),
-  new MinWageRow('安徽', '六安', 2330.0, 23.5),
-  new MinWageRow('安徽', '马鞍山', 2330.0, 23.5),
-  new MinWageRow('安徽', '芜湖', 2330.0, 23.5),
-  new MinWageRow('安徽', '宣城', 2330.0, 23.5),
-  new MinWageRow('安徽', '铜陵', 2330.0, 23.5),
-  new MinWageRow('安徽', '池州', 2330.0, 23.5),
-  new MinWageRow('安徽', '安庆', 2330.0, 23.5),
-  new MinWageRow('安徽', '亳州', 2220.0, 22.5),
-  new MinWageRow('安徽', '阜阳', 2220.0, 22.5),
-  new MinWageRow('安徽', '黄山', 2220.0, 22.5),
-  new MinWageRow('湖北', '武汉', 2400.0, 24.0),
-  new MinWageRow('湖北', '襄阳', 2400.0, 24.0),
-  new MinWageRow('湖北', '宜昌', 2400.0, 24.0),
-  new MinWageRow('湖北', '黄石', 2130.0, 21.5),
-  new MinWageRow('湖北', '十堰', 2130.0, 21.5),
-  new MinWageRow('湖北', '荆州', 2130.0, 21.5),
-  new MinWageRow('湖北', '荆门', 2130.0, 21.5),
-  new MinWageRow('湖北', '鄂州', 1970.0, 20.0),
-  new MinWageRow('湖北', '孝感', 1970.0, 20.0),
-  new MinWageRow('湖北', '黄冈', 1970.0, 20.0),
-  new MinWageRow('湖北', '咸宁', 1970.0, 20.0),
-  new MinWageRow('湖北', '随州', 1970.0, 20.0),
-  new MinWageRow('湖北', '恩施', 1970.0, 20.0),
-  new MinWageRow('湖北', '神农架', 1970.0, 20.0),
-  new MinWageRow('湖南', '长沙', 2200.0, 22.0),
-  new MinWageRow('湖南', '株洲', 2200.0, 22.0),
-  new MinWageRow('湖南', '湘潭', 2200.0, 22.0),
-  new MinWageRow('湖南', '衡阳', 2000.0, 20.0),
-  new MinWageRow('湖南', '岳阳', 2000.0, 20.0),
-  new MinWageRow('湖南', '常德', 2000.0, 20.0),
-  new MinWageRow('湖南', '张家界', 2000.0, 20.0),
-  new MinWageRow('湖南', '邵阳', 1800.0, 18.0),
-  new MinWageRow('湖南', '益阳', 1800.0, 18.0),
-  new MinWageRow('湖南', '郴州', 1800.0, 18.0),
-  new MinWageRow('湖南', '永州', 1800.0, 18.0),
-  new MinWageRow('湖南', '怀化', 1800.0, 18.0),
-  new MinWageRow('湖南', '娄底', 1800.0, 18.0),
-  new MinWageRow('湖南', '湘西', 1800.0, 18.0),
-  new MinWageRow('河南', '郑州', 2350.0, 23.0),
-  new MinWageRow('河南', '洛阳', 2350.0, 23.0),
-  new MinWageRow('河南', '开封', 2350.0, 23.0),
-  new MinWageRow('河南', '平顶山', 2350.0, 23.0),
-  new MinWageRow('河南', '南阳', 2150.0, 21.1),
-  new MinWageRow('河南', '信阳', 2150.0, 21.1),
-  new MinWageRow('河南', '周口', 2150.0, 21.1),
-  new MinWageRow('河南', '安阳', 2150.0, 21.1),
-  new MinWageRow('河南', '鹤壁', 2150.0, 21.1),
-  new MinWageRow('河南', '新乡', 2150.0, 21.1),
-  new MinWageRow('河南', '焦作', 2150.0, 21.1),
-  new MinWageRow('河南', '濮阳', 2150.0, 21.1),
-  new MinWageRow('河南', '许昌', 2150.0, 21.1),
-  new MinWageRow('河南', '漯河', 2150.0, 21.1),
-  new MinWageRow('河南', '三门峡', 2150.0, 21.1),
-  new MinWageRow('河南', '驻马店', 2000.0, 19.6),
-  new MinWageRow('河南', '商丘', 2000.0, 19.6),
-  new MinWageRow('河北', '石家庄', 2380.0, 24.0),
-  new MinWageRow('河北', '唐山', 2380.0, 24.0),
-  new MinWageRow('河北', '秦皇岛', 2380.0, 24.0),
-  new MinWageRow('河北', '邯郸', 2230.0, 22.0),
-  new MinWageRow('河北', '邢台', 2230.0, 22.0),
-  new MinWageRow('河北', '保定', 2230.0, 22.0),
-  new MinWageRow('河北', '张家口', 2230.0, 22.0),
-  new MinWageRow('河北', '承德', 2230.0, 22.0),
-  new MinWageRow('河北', '沧州', 2080.0, 20.0),
-  new MinWageRow('河北', '廊坊', 2080.0, 20.0),
-  new MinWageRow('河北', '衡水', 2080.0, 20.0),
-  new MinWageRow('辽宁', '沈阳', 2230.0, 22.0),
-  new MinWageRow('辽宁', '大连', 2230.0, 22.0),
-  new MinWageRow('辽宁', '鞍山', 2080.0, 20.0),
-  new MinWageRow('辽宁', '抚顺', 2080.0, 20.0),
-  new MinWageRow('辽宁', '本溪', 2080.0, 20.0),
-  new MinWageRow('辽宁', '丹东', 2080.0, 20.0),
-  new MinWageRow('辽宁', '锦州', 2080.0, 20.0),
-  new MinWageRow('辽宁', '营口', 2080.0, 20.0),
-  new MinWageRow('辽宁', '阜新', 1930.0, 19.0),
-  new MinWageRow('辽宁', '辽阳', 1930.0, 19.0),
-  new MinWageRow('辽宁', '盘锦', 1930.0, 19.0),
-  new MinWageRow('辽宁', '铁岭', 1930.0, 19.0),
-  new MinWageRow('辽宁', '朝阳', 1930.0, 19.0),
-  new MinWageRow('辽宁', '葫芦岛', 1930.0, 19.0),
-  new MinWageRow('陕西', '西安', 2376.0, 23.0),
-  new MinWageRow('陕西', '咸阳', 2376.0, 23.0),
-  new MinWageRow('陕西', '榆林', 2376.0, 23.0),
-  new MinWageRow('陕西', '宝鸡', 2250.0, 21.7),
-  new MinWageRow('陕西', '铜川', 2250.0, 21.7),
-  new MinWageRow('陕西', '渭南', 2250.0, 21.7),
-  new MinWageRow('陕西', '延安', 2250.0, 21.7),
-  new MinWageRow('陕西', '商洛', 2250.0, 21.7),
-  new MinWageRow('陕西', '汉中', 2250.0, 21.7),
-  new MinWageRow('陕西', '安康', 2140.0, 20.7),
-  new MinWageRow('山西', '太原', 2350.0, 25.3),
-  new MinWageRow('山西', '大同', 2350.0, 25.3),
-  new MinWageRow('山西', '阳泉', 2350.0, 25.3),
-  new MinWageRow('山西', '长治', 2350.0, 25.3),
-  new MinWageRow('山西', '晋城', 2350.0, 25.3),
-  new MinWageRow('山西', '朔州', 2350.0, 25.3),
-  new MinWageRow('山西', '晋中', 2350.0, 25.3),
-  new MinWageRow('山西', '运城', 2350.0, 25.3),
-  new MinWageRow('山西', '忻州', 2350.0, 25.3),
-  new MinWageRow('山西', '临汾', 2350.0, 25.3),
-  new MinWageRow('山西', '吕梁', 2350.0, 25.3),
-  new MinWageRow('江西', '南昌', 2240.0, 22.4),
-  new MinWageRow('江西', '赣州', 2090.0, 20.9),
-  new MinWageRow('江西', '九江', 2090.0, 20.9),
-  new MinWageRow('江西', '上饶', 2090.0, 20.9),
-  new MinWageRow('江西', '景德镇', 2090.0, 20.9),
-  new MinWageRow('江西', '萍乡', 2090.0, 20.9),
-  new MinWageRow('江西', '新余', 2090.0, 20.9),
-  new MinWageRow('江西', '鹰潭', 2090.0, 20.9),
-  new MinWageRow('江西', '抚州', 2090.0, 20.9),
-  new MinWageRow('江西', '吉安', 2090.0, 20.9),
-  new MinWageRow('江西', '宜春', 2090.0, 20.9),
-  new MinWageRow('海南', '海口', 2250.0, 20.0),
-  new MinWageRow('海南', '三亚', 2250.0, 20.0),
-  new MinWageRow('海南', '三沙', 2250.0, 20.0),
-  new MinWageRow('海南', '儋州', 2250.0, 20.0),
-  new MinWageRow('海南', '文昌', 2070.0, 18.4),
-  new MinWageRow('海南', '琼海', 2070.0, 18.4),
-  new MinWageRow('海南', '万宁', 2070.0, 18.4),
-  new MinWageRow('海南', '东方', 2070.0, 18.4),
-  new MinWageRow('海南', '五指山', 2070.0, 18.4),
-  new MinWageRow('海南', '澄迈', 2070.0, 18.4),
-  new MinWageRow('海南', '乐东', 2070.0, 18.4),
-  new MinWageRow('海南', '临高', 2070.0, 18.4),
-  new MinWageRow('海南', '定安', 2070.0, 18.4),
-  new MinWageRow('海南', '屯昌', 2070.0, 18.4),
-  new MinWageRow('海南', '陵水', 2070.0, 18.4),
-  new MinWageRow('海南', '昌江', 2070.0, 18.4),
-  new MinWageRow('海南', '保亭', 2070.0, 18.4),
-  new MinWageRow('海南', '琼中', 2070.0, 18.4),
-  new MinWageRow('海南', '白沙', 2070.0, 18.4),
-  new MinWageRow('内蒙古', '呼和浩特', 2380.0, 23.5),
-  new MinWageRow('内蒙古', '包头', 2380.0, 23.5),
-  new MinWageRow('内蒙古', '鄂尔多斯', 2380.0, 23.5),
-  new MinWageRow('内蒙古', '乌海', 2310.0, 22.8),
-  new MinWageRow('内蒙古', '赤峰', 2310.0, 22.8),
-  new MinWageRow('内蒙古', '通辽', 2310.0, 22.8),
-  new MinWageRow('内蒙古', '呼伦贝尔', 2310.0, 22.8),
-  new MinWageRow('内蒙古', '乌兰察布', 2250.0, 22.2),
-  new MinWageRow('内蒙古', '兴安盟', 2250.0, 22.2),
-  new MinWageRow('内蒙古', '锡林郭勒', 2250.0, 22.2),
-  new MinWageRow('内蒙古', '阿拉善', 2250.0, 22.2),
-  new MinWageRow('内蒙古', '巴彦淖尔', 2250.0, 22.2),
-  new MinWageRow('云南', '昆明', 2270.0, 22.0),
-  new MinWageRow('云南', '曲靖', 2120.0, 21.0),
-  new MinWageRow('云南', '玉溪', 2120.0, 21.0),
-  new MinWageRow('云南', '大理', 2120.0, 21.0),
-  new MinWageRow('云南', '昭通', 2120.0, 21.0),
-  new MinWageRow('云南', '丽江', 2120.0, 21.0),
-  new MinWageRow('云南', '普洱', 2120.0, 21.0),
-  new MinWageRow('云南', '保山', 2120.0, 21.0),
-  new MinWageRow('云南', '临沧', 2120.0, 21.0),
-  new MinWageRow('云南', '德宏', 2120.0, 21.0),
-  new MinWageRow('云南', '西双版纳', 2120.0, 21.0),
-  new MinWageRow('云南', '楚雄', 2120.0, 21.0),
-  new MinWageRow('云南', '红河', 2120.0, 21.0),
-  new MinWageRow('云南', '文山', 2120.0, 21.0),
-  new MinWageRow('云南', '怒江', 2120.0, 21.0),
-  new MinWageRow('云南', '迪庆', 2120.0, 21.0),
-  new MinWageRow('贵州', '贵阳', 2130.0, 22.4),
-  new MinWageRow('贵州', '遵义', 1980.0, 20.8),
-  new MinWageRow('贵州', '六盘水', 1980.0, 20.8),
-  new MinWageRow('贵州', '安顺', 1980.0, 20.8),
-  new MinWageRow('贵州', '毕节', 1890.0, 19.8),
-  new MinWageRow('贵州', '铜仁', 1890.0, 19.8),
-  new MinWageRow('贵州', '黔东南', 1890.0, 19.8),
-  new MinWageRow('贵州', '黔南', 1890.0, 19.8),
-  new MinWageRow('贵州', '黔西南', 1890.0, 19.8),
-  new MinWageRow('广西', '南宁', 2200.0, 22.4),
-  new MinWageRow('广西', '柳州', 2200.0, 22.4),
-  new MinWageRow('广西', '桂林', 2200.0, 22.4),
-  new MinWageRow('广西', '梧州', 2200.0, 22.4),
-  new MinWageRow('广西', '北海', 2040.0, 20.7),
-  new MinWageRow('广西', '防城港', 2040.0, 20.7),
-  new MinWageRow('广西', '钦州', 2040.0, 20.7),
-  new MinWageRow('广西', '贵港', 2040.0, 20.7),
-  new MinWageRow('广西', '玉林', 2040.0, 20.7),
-  new MinWageRow('广西', '百色', 1870.0, 19.0),
-  new MinWageRow('广西', '贺州', 1870.0, 19.0),
-  new MinWageRow('广西', '河池', 1870.0, 19.0),
-  new MinWageRow('广西', '来宾', 1870.0, 19.0),
-  new MinWageRow('广西', '崇左', 1870.0, 19.0),
-  new MinWageRow('新疆', '乌鲁木齐', 2270.0, 22.7),
-  new MinWageRow('新疆', '克拉玛依', 2270.0, 22.7),
-  new MinWageRow('新疆', '伊犁', 2080.0, 20.8),
-  new MinWageRow('新疆', '昌吉', 2080.0, 20.8),
-  new MinWageRow('新疆', '石河子', 2080.0, 20.8),
-  new MinWageRow('新疆', '巴音郭楞', 2080.0, 20.8),
-  new MinWageRow('新疆', '阿克苏', 2080.0, 20.8),
-  new MinWageRow('新疆', '喀什', 2080.0, 20.8),
-  new MinWageRow('新疆', '哈密', 2080.0, 20.8),
-  new MinWageRow('新疆', '吐鲁番', 1930.0, 19.3),
-  new MinWageRow('新疆', '塔城', 1930.0, 19.3),
-  new MinWageRow('新疆', '阿勒泰', 1930.0, 19.3),
-  new MinWageRow('新疆', '克州', 1930.0, 19.3),
-  new MinWageRow('新疆', '博尔塔拉', 1930.0, 19.3),
-  new MinWageRow('新疆', '和田', 1930.0, 19.3),
-  new MinWageRow('宁夏', '银川', 2235.0, 22.0),
-  new MinWageRow('宁夏', '石嘴山', 2080.0, 20.0),
-  new MinWageRow('宁夏', '吴忠', 2080.0, 20.0),
-  new MinWageRow('宁夏', '固原', 2080.0, 20.0),
-  new MinWageRow('宁夏', '中卫', 2080.0, 20.0),
-  new MinWageRow('甘肃', '兰州', 2200.0, 22.0),
-  new MinWageRow('甘肃', '天水', 2130.0, 21.5),
-  new MinWageRow('甘肃', '白银', 2130.0, 21.5),
-  new MinWageRow('甘肃', '酒泉', 2130.0, 21.5),
-  new MinWageRow('甘肃', '张掖', 2080.0, 21.0),
-  new MinWageRow('甘肃', '武威', 2080.0, 21.0),
-  new MinWageRow('甘肃', '定西', 2080.0, 21.0),
-  new MinWageRow('甘肃', '陇南', 2080.0, 21.0),
-  new MinWageRow('甘肃', '平凉', 2080.0, 21.0),
-  new MinWageRow('甘肃', '庆阳', 2080.0, 21.0),
-  new MinWageRow('甘肃', '临夏', 2080.0, 21.0),
-  new MinWageRow('甘肃', '甘南', 2080.0, 21.0),
-  new MinWageRow('青海', '西宁', 2080.0, 20.0),
-  new MinWageRow('青海', '海东', 2080.0, 20.0),
-  new MinWageRow('青海', '海北', 2080.0, 20.0),
-  new MinWageRow('青海', '黄南', 2080.0, 20.0),
-  new MinWageRow('青海', '海南', 2080.0, 20.0),
-  new MinWageRow('青海', '果洛', 2080.0, 20.0),
-  new MinWageRow('青海', '玉树', 2080.0, 20.0),
-  new MinWageRow('青海', '海西', 2080.0, 20.0),
-  new MinWageRow('西藏', '拉萨', 2360.0, 23.0),
-  new MinWageRow('西藏', '日喀则', 2360.0, 23.0),
-  new MinWageRow('西藏', '昌都', 2360.0, 23.0),
-  new MinWageRow('西藏', '林芝', 2360.0, 23.0),
-  new MinWageRow('西藏', '山南', 2360.0, 23.0),
-  new MinWageRow('西藏', '那曲', 2360.0, 23.0),
-  new MinWageRow('西藏', '阿里', 2360.0, 23.0),
-  new MinWageRow('吉林', '长春', 2230.0, 22.0),
-  new MinWageRow('吉林', '吉林', 2020.0, 20.5),
-  new MinWageRow('吉林', '四平', 2020.0, 20.5),
-  new MinWageRow('吉林', '通化', 2020.0, 20.5),
-  new MinWageRow('吉林', '延边', 2020.0, 20.5),
-  new MinWageRow('吉林', '白城', 1870.0, 19.0),
-  new MinWageRow('吉林', '松原', 1870.0, 19.0),
-  new MinWageRow('黑龙江', '哈尔滨', 2270.0, 21.0),
-  new MinWageRow('黑龙江', '齐齐哈尔', 2010.0, 18.8),
-  new MinWageRow('黑龙江', '大庆', 2010.0, 18.8),
-  new MinWageRow('黑龙江', '牡丹江', 2010.0, 18.8),
-  new MinWageRow('黑龙江', '佳木斯', 2010.0, 18.8),
-  new MinWageRow('黑龙江', '鸡西', 1910.0, 18.2),
-  new MinWageRow('黑龙江', '双鸭山', 1910.0, 18.2),
-  new MinWageRow('黑龙江', '伊春', 1910.0, 18.2),
-  new MinWageRow('黑龙江', '七台河', 1910.0, 18.2),
-  new MinWageRow('黑龙江', '鹤岗', 1910.0, 18.2),
-  new MinWageRow('黑龙江', '绥化', 1910.0, 18.2),
-  new MinWageRow('黑龙江', '大兴安岭', 1910.0, 18.2),
+/** 地级市档位：省 → [(月, 时, 城市...)]（城市顺序即桌面版顺序）。 */
+const REGION_DATA: RegionProvince[] = [
+  { province: '北京', tiers: [{ month: 2540.0, hour: 27.7, names: ['北京市'] }] },
+  { province: '上海', tiers: [{ month: 2740.0, hour: 25.0, names: ['上海市'] }] },
+  { province: '广东', tiers: [
+    { month: 2700.0, hour: 25.4, names: ['深圳'] },
+    { month: 2680.0, hour: 25.4, names: ['广州'] },
+    { month: 2300.0, hour: 21.9, names: ['珠海', '佛山', '东莞', '中山'] },
+    { month: 2040.0, hour: 20.2, names: ['汕头', '韶关', '河源', '梅州', '惠州', '汕尾', '江门', '阳江', '湛江', '茂名', '肇庆', '清远', '潮州', '揭阳', '云浮'] },
+  ] },
+  { province: '江苏', tiers: [
+    { month: 2660.0, hour: 25.0, names: ['南京', '苏州', '无锡', '常州', '镇江'] },
+    { month: 2430.0, hour: 23.0, names: ['徐州', '南通', '连云港', '淮安', '盐城', '扬州', '泰州'] },
+    { month: 2180.0, hour: 21.0, names: ['宿迁'] },
+  ] },
+  { province: '浙江', tiers: [
+    { month: 2660.0, hour: 25.0, names: ['杭州', '宁波', '温州'] },
+    { month: 2430.0, hour: 23.0, names: ['嘉兴', '湖州', '绍兴', '金华', '舟山', '台州'] },
+    { month: 2180.0, hour: 21.0, names: ['衢州', '丽水'] },
+  ] },
+  { province: '天津', tiers: [{ month: 2510.0, hour: 26.6, names: ['天津市'] }] },
+  { province: '重庆', tiers: [{ month: 2500.0, hour: 25.0, names: ['重庆市'] }] },
+  { province: '四川', tiers: [
+    { month: 2500.0, hour: 25.0, names: ['成都'] },
+    { month: 2360.0, hour: 24.0, names: ['自贡', '攀枝花', '泸州', '德阳', '绵阳', '广元', '乐山', '南充', '宜宾', '达州', '内江', '雅安', '巴中', '资阳', '眉山', '遂宁', '广安', '甘孜', '阿坝', '凉山'] },
+  ] },
+  { province: '山东', tiers: [
+    { month: 2400.0, hour: 24.0, names: ['济南', '青岛', '淄博', '东营', '烟台', '潍坊', '威海'] },
+    { month: 2210.0, hour: 22.0, names: ['枣庄', '济宁', '泰安', '日照', '临沂', '德州', '聊城', '滨州'] },
+    { month: 2020.0, hour: 20.0, names: ['菏泽'] },
+  ] },
+  { province: '福建', tiers: [
+    { month: 2265.0, hour: 23.5, names: ['厦门'] },
+    { month: 2195.0, hour: 23.0, names: ['福州', '泉州', '漳州', '龙岩'] },
+    { month: 2045.0, hour: 21.5, names: ['莆田', '三明', '南平', '宁德'] },
+  ] },
+  { province: '安徽', tiers: [
+    { month: 2450.0, hour: 24.5, names: ['合肥'] },
+    { month: 2330.0, hour: 23.5, names: ['淮北', '宿州', '蚌埠', '淮南', '滁州', '六安', '马鞍山', '芜湖', '宣城', '铜陵', '池州', '安庆'] },
+    { month: 2220.0, hour: 22.5, names: ['亳州', '阜阳', '黄山'] },
+  ] },
+  { province: '湖北', tiers: [
+    { month: 2400.0, hour: 24.0, names: ['武汉', '襄阳', '宜昌'] },
+    { month: 2130.0, hour: 21.5, names: ['黄石', '十堰', '荆州', '荆门'] },
+    { month: 1970.0, hour: 20.0, names: ['鄂州', '孝感', '黄冈', '咸宁', '随州', '恩施', '省直辖县级行政区'] },
+  ] },
+  { province: '湖南', tiers: [
+    { month: 2200.0, hour: 22.0, names: ['长沙', '株洲', '湘潭'] },
+    { month: 2000.0, hour: 20.0, names: ['衡阳', '岳阳', '常德', '张家界'] },
+    { month: 1800.0, hour: 18.0, names: ['邵阳', '益阳', '郴州', '永州', '怀化', '娄底', '湘西'] },
+  ] },
+  { province: '河南', tiers: [
+    { month: 2350.0, hour: 23.0, names: ['郑州', '洛阳', '开封', '平顶山', '省直辖县级行政区'] },
+    { month: 2150.0, hour: 21.1, names: ['南阳', '信阳', '周口', '安阳', '鹤壁', '新乡', '焦作', '濮阳', '许昌', '漯河', '三门峡'] },
+    { month: 2000.0, hour: 19.6, names: ['驻马店', '商丘'] },
+  ] },
+  { province: '河北', tiers: [
+    { month: 2380.0, hour: 24.0, names: ['石家庄', '唐山', '秦皇岛'] },
+    { month: 2230.0, hour: 22.0, names: ['邯郸', '邢台', '保定', '张家口', '承德'] },
+    { month: 2080.0, hour: 20.0, names: ['沧州', '廊坊', '衡水'] },
+  ] },
+  { province: '辽宁', tiers: [
+    { month: 2230.0, hour: 22.0, names: ['沈阳', '大连'] },
+    { month: 2080.0, hour: 20.0, names: ['鞍山', '抚顺', '本溪', '丹东', '锦州', '营口'] },
+    { month: 1930.0, hour: 19.0, names: ['阜新', '辽阳', '盘锦', '铁岭', '朝阳', '葫芦岛'] },
+  ] },
+  { province: '陕西', tiers: [
+    { month: 2376.0, hour: 23.0, names: ['西安', '咸阳', '榆林'] },
+    { month: 2250.0, hour: 21.7, names: ['宝鸡', '铜川', '渭南', '延安', '商洛', '汉中'] },
+    { month: 2140.0, hour: 20.7, names: ['安康'] },
+  ] },
+  { province: '山西', tiers: [{ month: 2350.0, hour: 25.3, names: ['太原', '大同', '阳泉', '长治', '晋城', '朔州', '晋中', '运城', '忻州', '临汾', '吕梁'] }] },
+  { province: '江西', tiers: [
+    { month: 2240.0, hour: 22.4, names: ['南昌'] },
+    { month: 2090.0, hour: 20.9, names: ['赣州', '九江', '上饶', '景德镇', '萍乡', '新余', '鹰潭', '抚州', '吉安', '宜春'] },
+  ] },
+  { province: '海南', tiers: [
+    { month: 2250.0, hour: 20.0, names: ['海口', '三亚', '三沙', '儋州'] },
+    { month: 2070.0, hour: 18.4, names: ['省直辖县级行政区'] },
+  ] },
+  { province: '内蒙古', tiers: [
+    { month: 2500.0, hour: 24.7, names: ['呼和浩特', '包头', '乌海', '鄂尔多斯', '锡林郭勒', '阿拉善'] },
+    { month: 2430.0, hour: 24.0, names: ['呼伦贝尔', '兴安盟', '通辽', '赤峰', '乌兰察布', '巴彦淖尔'] },
+  ] },
+  { province: '云南', tiers: [
+    { month: 2270.0, hour: 22.0, names: ['昆明'] },
+    { month: 2120.0, hour: 21.0, names: ['曲靖', '玉溪', '大理', '昭通', '丽江', '普洱', '保山', '临沧', '德宏', '西双版纳', '楚雄', '红河', '文山', '怒江', '迪庆'] },
+  ] },
+  { province: '贵州', tiers: [
+    { month: 2130.0, hour: 22.4, names: ['贵阳'] },
+    { month: 1980.0, hour: 20.8, names: ['遵义', '六盘水', '安顺'] },
+    { month: 1890.0, hour: 19.8, names: ['毕节', '铜仁', '黔东南', '黔南', '黔西南'] },
+  ] },
+  { province: '广西', tiers: [
+    { month: 2200.0, hour: 22.4, names: ['南宁', '柳州', '桂林', '梧州'] },
+    { month: 2040.0, hour: 20.7, names: ['北海', '防城港', '钦州', '贵港', '玉林'] },
+    { month: 1870.0, hour: 19.0, names: ['百色', '贺州', '河池', '来宾', '崇左'] },
+  ] },
+  { province: '新疆', tiers: [
+    { month: 2270.0, hour: 22.7, names: ['乌鲁木齐', '克拉玛依'] },
+    { month: 2080.0, hour: 20.8, names: ['伊犁', '昌吉', '巴音郭楞', '阿克苏', '喀什', '哈密', '自治区直辖县级行政区'] },
+    { month: 1930.0, hour: 19.3, names: ['吐鲁番', '塔城', '阿勒泰', '克州', '博尔塔拉', '和田'] },
+  ] },
+  { province: '宁夏', tiers: [
+    { month: 2235.0, hour: 22.0, names: ['银川'] },
+    { month: 2080.0, hour: 20.0, names: ['石嘴山', '吴忠', '固原', '中卫'] },
+  ] },
+  { province: '甘肃', tiers: [
+    { month: 2200.0, hour: 22.0, names: ['兰州', '嘉峪关'] },
+    { month: 2130.0, hour: 21.5, names: ['天水', '白银', '酒泉', '金昌'] },
+    { month: 2080.0, hour: 21.0, names: ['张掖', '武威', '定西', '陇南', '平凉', '庆阳', '临夏', '甘南'] },
+  ] },
+  { province: '青海', tiers: [{ month: 2080.0, hour: 20.0, names: ['西宁', '海东', '海北', '黄南', '海南', '果洛', '玉树', '海西'] }] },
+  { province: '西藏', tiers: [{ month: 2520.0, hour: 25.0, names: ['拉萨', '日喀则', '昌都', '林芝', '山南', '那曲', '阿里'] }] },
+  { province: '吉林', tiers: [
+    { month: 2230.0, hour: 22.0, names: ['长春'] },
+    { month: 2020.0, hour: 20.5, names: ['吉林', '白山', '松原', '延边'] },
+    { month: 1870.0, hour: 19.0, names: ['四平', '辽源', '通化', '白城'] },
+  ] },
+  { province: '黑龙江', tiers: [
+    { month: 2350.0, hour: 23.0, names: ['哈尔滨', '大庆'] },
+    { month: 2150.0, hour: 21.0, names: ['齐齐哈尔', '牡丹江', '佳木斯', '鸡西', '双鸭山', '伊春', '七台河', '鹤岗', '黑河', '绥化', '大兴安岭'] },
+  ] },
 ];
 
-/** 省份 → 该省地区（保序）；模块级建一次，查询 O(1)。 */
-const BY_PROVINCE: Map<string, string[]> = (() => {
-  const m: Map<string, string[]> = new Map<string, string[]>();
-  for (const r of MIN_WAGE_ROWS) {
-    const arr: string[] | undefined = m.get(r.province);
-    if (arr === undefined) {
-      m.set(r.province, [r.region]);
-    } else {
-      arr.push(r.region);
+/** 县区档位：省 → 市 → [(月, 时, 县区...)]（保持 divisions.py 中的县区顺序）。 */
+const COUNTY_DATA: CountyProvince[] = [
+  { province: '北京', cities: [
+    { city: '北京市', tiers: [{ month: 2540.0, hour: 27.7, names: ['东城区', '西城区', '朝阳区', '丰台区', '石景山区', '海淀区', '门头沟区', '房山区', '通州区', '顺义区', '昌平区', '大兴区', '怀柔区', '平谷区', '密云区', '延庆区'] }] },
+  ] },
+  { province: '上海', cities: [
+    { city: '上海市', tiers: [{ month: 2740.0, hour: 25.0, names: ['黄浦区', '徐汇区', '长宁区', '静安区', '普陀区', '虹口区', '杨浦区', '闵行区', '宝山区', '嘉定区', '浦东新区', '金山区', '松江区', '青浦区', '奉贤区', '崇明区'] }] },
+  ] },
+  { province: '广东', cities: [
+    { city: '广州', tiers: [{ month: 2680.0, hour: 25.4, names: ['荔湾区', '越秀区', '海珠区', '天河区', '白云区', '黄埔区', '番禺区', '花都区', '南沙区', '从化区', '增城区'] }] },
+    { city: '韶关', tiers: [{ month: 2040.0, hour: 20.2, names: ['武江区', '浈江区', '曲江区', '始兴县', '仁化县', '翁源县', '乳源瑶族自治县', '新丰县', '乐昌市', '南雄市'] }] },
+    { city: '深圳', tiers: [{ month: 2700.0, hour: 25.4, names: ['罗湖区', '福田区', '南山区', '宝安区', '龙岗区', '盐田区', '龙华区', '坪山区', '光明区'] }] },
+    { city: '珠海', tiers: [{ month: 2300.0, hour: 21.9, names: ['香洲区', '斗门区', '金湾区'] }] },
+    { city: '汕头', tiers: [{ month: 2040.0, hour: 20.2, names: ['龙湖区', '金平区', '濠江区', '潮阳区', '潮南区', '澄海区', '南澳县'] }] },
+    { city: '佛山', tiers: [{ month: 2300.0, hour: 21.9, names: ['禅城区', '南海区', '顺德区', '三水区', '高明区'] }] },
+    { city: '江门', tiers: [{ month: 2040.0, hour: 20.2, names: ['蓬江区', '江海区', '新会区', '台山市', '开平市', '鹤山市', '恩平市'] }] },
+    { city: '湛江', tiers: [{ month: 2040.0, hour: 20.2, names: ['赤坎区', '霞山区', '坡头区', '麻章区', '遂溪县', '徐闻县', '廉江市', '雷州市', '吴川市'] }] },
+    { city: '茂名', tiers: [{ month: 2040.0, hour: 20.2, names: ['茂南区', '电白区', '高州市', '化州市', '信宜市'] }] },
+    { city: '肇庆', tiers: [{ month: 2040.0, hour: 20.2, names: ['端州区', '鼎湖区', '高要区', '广宁县', '怀集县', '封开县', '德庆县', '四会市'] }] },
+    { city: '惠州', tiers: [{ month: 2040.0, hour: 20.2, names: ['惠城区', '惠阳区', '博罗县', '惠东县', '龙门县'] }] },
+    { city: '梅州', tiers: [{ month: 2040.0, hour: 20.2, names: ['梅江区', '梅县区', '大埔县', '丰顺县', '五华县', '平远县', '蕉岭县', '兴宁市'] }] },
+    { city: '汕尾', tiers: [{ month: 2040.0, hour: 20.2, names: ['城区', '海丰县', '陆河县', '陆丰市'] }] },
+    { city: '河源', tiers: [{ month: 2040.0, hour: 20.2, names: ['源城区', '紫金县', '龙川县', '连平县', '和平县', '东源县'] }] },
+    { city: '阳江', tiers: [{ month: 2040.0, hour: 20.2, names: ['江城区', '阳东区', '阳西县', '阳春市'] }] },
+    { city: '清远', tiers: [{ month: 2040.0, hour: 20.2, names: ['清城区', '清新区', '佛冈县', '阳山县', '连山壮族瑶族自治县', '连南瑶族自治县', '英德市', '连州市'] }] },
+    { city: '潮州', tiers: [{ month: 2040.0, hour: 20.2, names: ['湘桥区', '潮安区', '饶平县'] }] },
+    { city: '揭阳', tiers: [{ month: 2040.0, hour: 20.2, names: ['榕城区', '揭东区', '揭西县', '惠来县', '普宁市'] }] },
+    { city: '云浮', tiers: [{ month: 2040.0, hour: 20.2, names: ['云城区', '云安区', '新兴县', '郁南县', '罗定市'] }] },
+  ] },
+  { province: '江苏', cities: [
+    { city: '南京', tiers: [{ month: 2660.0, hour: 25.0, names: ['玄武区', '秦淮区', '建邺区', '鼓楼区', '浦口区', '栖霞区', '雨花台区', '江宁区', '六合区', '溧水区', '高淳区'] }] },
+    { city: '无锡', tiers: [{ month: 2660.0, hour: 25.0, names: ['锡山区', '惠山区', '滨湖区', '梁溪区', '新吴区', '江阴市', '宜兴市'] }] },
+    { city: '徐州', tiers: [{ month: 2430.0, hour: 23.0, names: ['鼓楼区', '云龙区', '贾汪区', '泉山区', '铜山区', '丰县', '沛县', '睢宁县', '新沂市', '邳州市'] }] },
+    { city: '常州', tiers: [{ month: 2660.0, hour: 25.0, names: ['天宁区', '钟楼区', '新北区', '武进区', '金坛区', '溧阳市'] }] },
+    { city: '苏州', tiers: [{ month: 2660.0, hour: 25.0, names: ['虎丘区', '吴中区', '相城区', '姑苏区', '吴江区', '常熟市', '张家港市', '昆山市', '太仓市'] }] },
+    { city: '南通', tiers: [{ month: 2430.0, hour: 23.0, names: ['通州区', '崇川区', '海门区', '如东县', '启东市', '如皋市', '海安市'] }] },
+    { city: '连云港', tiers: [{ month: 2430.0, hour: 23.0, names: ['连云区', '海州区', '赣榆区', '东海县', '灌云县', '灌南县'] }] },
+    { city: '淮安', tiers: [{ month: 2430.0, hour: 23.0, names: ['淮安区', '淮阴区', '清江浦区', '洪泽区', '涟水县', '盱眙县', '金湖县'] }] },
+    { city: '盐城', tiers: [{ month: 2430.0, hour: 23.0, names: ['亭湖区', '盐都区', '大丰区', '响水县', '滨海县', '阜宁县', '射阳县', '建湖县', '东台市'] }] },
+    { city: '扬州', tiers: [{ month: 2430.0, hour: 23.0, names: ['广陵区', '邗江区', '江都区', '宝应县', '仪征市', '高邮市'] }] },
+    { city: '镇江', tiers: [{ month: 2660.0, hour: 25.0, names: ['京口区', '润州区', '丹徒区', '丹阳市', '扬中市', '句容市'] }] },
+    { city: '泰州', tiers: [{ month: 2430.0, hour: 23.0, names: ['海陵区', '高港区', '姜堰区', '兴化市', '靖江市', '泰兴市'] }] },
+    { city: '宿迁', tiers: [{ month: 2180.0, hour: 21.0, names: ['宿城区', '宿豫区', '沭阳县', '泗阳县', '泗洪县'] }] },
+  ] },
+  { province: '浙江', cities: [
+    { city: '杭州', tiers: [{ month: 2660.0, hour: 25.0, names: ['上城区', '拱墅区', '西湖区', '滨江区', '萧山区', '余杭区', '富阳区', '临安区', '临平区', '钱塘区', '桐庐县', '淳安县', '建德市'] }] },
+    { city: '宁波', tiers: [{ month: 2660.0, hour: 25.0, names: ['海曙区', '江北区', '北仑区', '镇海区', '鄞州区', '奉化区', '象山县', '宁海县', '余姚市', '慈溪市'] }] },
+    { city: '温州', tiers: [{ month: 2660.0, hour: 25.0, names: ['鹿城区', '龙湾区', '瓯海区', '洞头区', '永嘉县', '平阳县', '苍南县', '文成县', '泰顺县', '瑞安市', '乐清市', '龙港市'] }] },
+    { city: '嘉兴', tiers: [{ month: 2430.0, hour: 23.0, names: ['南湖区', '秀洲区', '嘉善县', '海盐县', '海宁市', '平湖市', '桐乡市'] }] },
+    { city: '湖州', tiers: [{ month: 2430.0, hour: 23.0, names: ['吴兴区', '南浔区', '德清县', '长兴县', '安吉县'] }] },
+    { city: '绍兴', tiers: [{ month: 2430.0, hour: 23.0, names: ['越城区', '柯桥区', '上虞区', '新昌县', '诸暨市', '嵊州市'] }] },
+    { city: '金华', tiers: [{ month: 2430.0, hour: 23.0, names: ['婺城区', '金东区', '武义县', '浦江县', '磐安县', '兰溪市', '义乌市', '东阳市', '永康市'] }] },
+    { city: '衢州', tiers: [{ month: 2180.0, hour: 21.0, names: ['柯城区', '衢江区', '常山县', '开化县', '龙游县', '江山市'] }] },
+    { city: '舟山', tiers: [{ month: 2430.0, hour: 23.0, names: ['定海区', '普陀区', '岱山县', '嵊泗县'] }] },
+    { city: '台州', tiers: [{ month: 2430.0, hour: 23.0, names: ['椒江区', '黄岩区', '路桥区', '三门县', '天台县', '仙居县', '温岭市', '临海市', '玉环市'] }] },
+    { city: '丽水', tiers: [{ month: 2180.0, hour: 21.0, names: ['莲都区', '青田县', '缙云县', '遂昌县', '松阳县', '云和县', '庆元县', '景宁畲族自治县', '龙泉市'] }] },
+  ] },
+  { province: '天津', cities: [
+    { city: '天津市', tiers: [{ month: 2510.0, hour: 26.6, names: ['和平区', '河东区', '河西区', '南开区', '河北区', '红桥区', '东丽区', '西青区', '津南区', '北辰区', '武清区', '宝坻区', '滨海新区', '宁河区', '静海区', '蓟州区'] }] },
+  ] },
+  { province: '重庆', cities: [
+    { city: '重庆市', tiers: [
+      { month: 2500.0, hour: 25.0, names: ['万州区', '涪陵区', '渝中区', '大渡口区', '江北区', '沙坪坝区', '九龙坡区', '南岸区', '北碚区', '綦江区', '大足区', '渝北区', '巴南区', '黔江区', '长寿区', '江津区', '合川区', '永川区', '南川区', '璧山区', '铜梁区', '潼南区', '荣昌区', '开州区', '梁平区', '武隆区'] },
+      { month: 2360.0, hour: 24.0, names: ['城口县', '丰都县', '垫江县', '忠县', '云阳县', '奉节县', '巫山县', '巫溪县', '石柱土家族自治县', '秀山土家族苗族自治县', '酉阳土家族苗族自治县', '彭水苗族土家族自治县'] },
+    ] },
+  ] },
+  { province: '四川', cities: [
+    { city: '成都', tiers: [
+      { month: 2500.0, hour: 25.0, names: ['锦江区', '青羊区', '金牛区', '武侯区', '成华区', '龙泉驿区', '青白江区', '新都区', '温江区', '双流区', '郫都区', '新津区'] },
+      { month: 2360.0, hour: 24.0, names: ['金堂县', '大邑县', '蒲江县', '都江堰市', '彭州市', '邛崃市', '崇州市', '简阳市'] },
+    ] },
+    { city: '自贡', tiers: [{ month: 2360.0, hour: 24.0, names: ['自流井区', '贡井区', '大安区', '沿滩区', '荣县', '富顺县'] }] },
+    { city: '攀枝花', tiers: [{ month: 2360.0, hour: 24.0, names: ['东区', '西区', '仁和区', '米易县', '盐边县'] }] },
+    { city: '泸州', tiers: [{ month: 2360.0, hour: 24.0, names: ['江阳区', '纳溪区', '龙马潭区', '泸县', '合江县', '叙永县', '古蔺县'] }] },
+    { city: '德阳', tiers: [{ month: 2360.0, hour: 24.0, names: ['旌阳区', '罗江区', '中江县', '广汉市', '什邡市', '绵竹市'] }] },
+    { city: '绵阳', tiers: [{ month: 2360.0, hour: 24.0, names: ['涪城区', '游仙区', '安州区', '三台县', '盐亭县', '梓潼县', '北川羌族自治县', '平武县', '江油市'] }] },
+    { city: '广元', tiers: [{ month: 2360.0, hour: 24.0, names: ['利州区', '昭化区', '朝天区', '旺苍县', '青川县', '剑阁县', '苍溪县'] }] },
+    { city: '遂宁', tiers: [{ month: 2360.0, hour: 24.0, names: ['船山区', '安居区', '蓬溪县', '大英县', '射洪市'] }] },
+    { city: '内江', tiers: [{ month: 2360.0, hour: 24.0, names: ['市中区', '东兴区', '威远县', '资中县', '隆昌市'] }] },
+    { city: '乐山', tiers: [{ month: 2360.0, hour: 24.0, names: ['市中区', '沙湾区', '五通桥区', '金口河区', '犍为县', '井研县', '夹江县', '沐川县', '峨边彝族自治县', '马边彝族自治县', '峨眉山市'] }] },
+    { city: '南充', tiers: [{ month: 2360.0, hour: 24.0, names: ['顺庆区', '高坪区', '嘉陵区', '南部县', '营山县', '蓬安县', '仪陇县', '西充县', '阆中市'] }] },
+    { city: '眉山', tiers: [{ month: 2360.0, hour: 24.0, names: ['东坡区', '彭山区', '仁寿县', '洪雅县', '丹棱县', '青神县'] }] },
+    { city: '宜宾', tiers: [{ month: 2360.0, hour: 24.0, names: ['翠屏区', '南溪区', '叙州区', '江安县', '长宁县', '高县', '珙县', '筠连县', '兴文县', '屏山县'] }] },
+    { city: '广安', tiers: [
+      { month: 2360.0, hour: 24.0, names: ['广安区', '前锋区', '岳池县', '武胜县', '邻水县', '华蓥市'] },
+      { month: 2500.0, hour: 25.0, names: ['川渝高竹新区'] },
+    ] },
+    { city: '达州', tiers: [{ month: 2360.0, hour: 24.0, names: ['通川区', '达川区', '宣汉县', '开江县', '大竹县', '渠县', '万源市'] }] },
+    { city: '雅安', tiers: [{ month: 2360.0, hour: 24.0, names: ['雨城区', '名山区', '荥经县', '汉源县', '石棉县', '天全县', '芦山县', '宝兴县'] }] },
+    { city: '巴中', tiers: [{ month: 2360.0, hour: 24.0, names: ['巴州区', '恩阳区', '通江县', '南江县', '平昌县'] }] },
+    { city: '资阳', tiers: [{ month: 2360.0, hour: 24.0, names: ['雁江区', '安岳县', '乐至县'] }] },
+    { city: '阿坝', tiers: [{ month: 2360.0, hour: 24.0, names: ['马尔康市', '汶川县', '理县', '茂县', '松潘县', '九寨沟县', '金川县', '小金县', '黑水县', '壤塘县', '阿坝县', '若尔盖县', '红原县'] }] },
+    { city: '甘孜', tiers: [
+      { month: 2360.0, hour: 24.0, names: ['康定市', '泸定县', '丹巴县', '九龙县', '雅江县', '道孚县', '炉霍县', '甘孜县', '新龙县', '德格县', '白玉县'] },
+      { month: 2500.0, hour: 25.0, names: ['石渠县', '色达县', '理塘县'] },
+      { month: 2360.0, hour: 24.0, names: ['巴塘县', '乡城县'] },
+      { month: 2500.0, hour: 25.0, names: ['稻城县'] },
+      { month: 2360.0, hour: 24.0, names: ['得荣县'] },
+    ] },
+    { city: '凉山', tiers: [{ month: 2360.0, hour: 24.0, names: ['西昌市', '会理市', '木里藏族自治县', '盐源县', '德昌县', '会东县', '宁南县', '普格县', '布拖县', '金阳县', '昭觉县', '喜德县', '冕宁县', '越西县', '甘洛县', '美姑县', '雷波县'] }] },
+  ] },
+  { province: '山东', cities: [
+    { city: '济南', tiers: [{ month: 2400.0, hour: 24.0, names: ['历下区', '市中区', '槐荫区', '天桥区', '历城区', '长清区', '章丘区', '济阳区', '莱芜区', '钢城区', '平阴县', '商河县'] }] },
+    { city: '青岛', tiers: [{ month: 2400.0, hour: 24.0, names: ['市南区', '市北区', '黄岛区', '崂山区', '李沧区', '城阳区', '即墨区', '胶州市', '平度市', '莱西市'] }] },
+    { city: '淄博', tiers: [{ month: 2400.0, hour: 24.0, names: ['淄川区', '张店区', '博山区', '临淄区', '周村区', '桓台县', '高青县', '沂源县'] }] },
+    { city: '枣庄', tiers: [{ month: 2210.0, hour: 22.0, names: ['市中区', '薛城区', '峄城区', '台儿庄区', '山亭区', '滕州市'] }] },
+    { city: '东营', tiers: [{ month: 2400.0, hour: 24.0, names: ['东营区', '河口区', '垦利区', '利津县', '广饶县'] }] },
+    { city: '烟台', tiers: [{ month: 2400.0, hour: 24.0, names: ['芝罘区', '福山区', '牟平区', '莱山区', '蓬莱区', '龙口市', '莱阳市', '莱州市', '招远市', '栖霞市', '海阳市'] }] },
+    { city: '潍坊', tiers: [{ month: 2400.0, hour: 24.0, names: ['潍城区', '寒亭区', '坊子区', '奎文区', '临朐县', '昌乐县', '青州市', '诸城市', '寿光市', '安丘市', '高密市', '昌邑市'] }] },
+    { city: '济宁', tiers: [{ month: 2210.0, hour: 22.0, names: ['任城区', '兖州区', '微山县', '鱼台县', '金乡县', '嘉祥县', '汶上县', '泗水县', '梁山县', '曲阜市', '邹城市'] }] },
+    { city: '泰安', tiers: [{ month: 2210.0, hour: 22.0, names: ['泰山区', '岱岳区', '宁阳县', '东平县', '新泰市', '肥城市'] }] },
+    { city: '威海', tiers: [{ month: 2400.0, hour: 24.0, names: ['环翠区', '文登区', '荣成市', '乳山市'] }] },
+    { city: '日照', tiers: [{ month: 2210.0, hour: 22.0, names: ['东港区', '岚山区', '五莲县', '莒县'] }] },
+    { city: '临沂', tiers: [{ month: 2210.0, hour: 22.0, names: ['兰山区', '罗庄区', '河东区', '沂南县', '郯城县', '沂水县', '兰陵县', '费县', '平邑县', '莒南县', '蒙阴县', '临沭县'] }] },
+    { city: '德州', tiers: [{ month: 2210.0, hour: 22.0, names: ['德城区', '陵城区', '宁津县', '庆云县', '临邑县', '齐河县', '平原县', '夏津县', '武城县', '乐陵市', '禹城市'] }] },
+    { city: '聊城', tiers: [{ month: 2210.0, hour: 22.0, names: ['东昌府区', '茌平区', '阳谷县', '莘县', '东阿县', '冠县', '高唐县', '临清市'] }] },
+    { city: '滨州', tiers: [{ month: 2210.0, hour: 22.0, names: ['滨城区', '沾化区', '惠民县', '阳信县', '无棣县', '博兴县', '邹平市'] }] },
+    { city: '菏泽', tiers: [{ month: 2020.0, hour: 20.0, names: ['牡丹区', '定陶区', '曹县', '单县', '成武县', '巨野县', '郓城县', '鄄城县', '东明县'] }] },
+  ] },
+  { province: '福建', cities: [
+    { city: '福州', tiers: [{ month: 2195.0, hour: 23.0, names: ['鼓楼区', '台江区', '仓山区', '马尾区', '晋安区', '长乐区', '闽侯县', '连江县', '罗源县', '闽清县', '永泰县', '平潭县', '福清市'] }] },
+    { city: '厦门', tiers: [{ month: 2265.0, hour: 23.5, names: ['思明区', '海沧区', '湖里区', '集美区', '同安区', '翔安区'] }] },
+    { city: '莆田', tiers: [{ month: 2045.0, hour: 21.5, names: ['城厢区', '涵江区', '荔城区', '秀屿区', '仙游县'] }] },
+    { city: '三明', tiers: [
+      { month: 2045.0, hour: 21.5, names: ['三元区', '沙县区'] },
+      { month: 1895.0, hour: 20.0, names: ['明溪县', '清流县', '宁化县', '大田县', '尤溪县', '将乐县', '泰宁县', '建宁县'] },
+      { month: 2045.0, hour: 21.5, names: ['永安市'] },
+    ] },
+    { city: '泉州', tiers: [
+      { month: 2195.0, hour: 23.0, names: ['鲤城区', '丰泽区', '洛江区', '泉港区', '惠安县'] },
+      { month: 2045.0, hour: 21.5, names: ['安溪县', '永春县', '德化县'] },
+      { month: 2195.0, hour: 23.0, names: ['金门县', '石狮市', '晋江市', '南安市'] },
+    ] },
+    { city: '漳州', tiers: [
+      { month: 2195.0, hour: 23.0, names: ['芗城区', '龙文区'] },
+      { month: 2045.0, hour: 21.5, names: ['龙海区', '长泰区', '云霄县', '漳浦县', '诏安县', '东山县', '南靖县', '平和县', '华安县'] },
+    ] },
+    { city: '南平', tiers: [
+      { month: 2045.0, hour: 21.5, names: ['延平区', '建阳区'] },
+      { month: 1895.0, hour: 20.0, names: ['顺昌县', '浦城县', '光泽县', '松溪县', '政和县'] },
+      { month: 2045.0, hour: 21.5, names: ['邵武市', '武夷山市', '建瓯市'] },
+    ] },
+    { city: '龙岩', tiers: [
+      { month: 2195.0, hour: 23.0, names: ['新罗区'] },
+      { month: 2045.0, hour: 21.5, names: ['永定区'] },
+      { month: 1895.0, hour: 20.0, names: ['长汀县'] },
+      { month: 2045.0, hour: 21.5, names: ['上杭县'] },
+      { month: 1895.0, hour: 20.0, names: ['武平县', '连城县'] },
+      { month: 2045.0, hour: 21.5, names: ['漳平市'] },
+    ] },
+    { city: '宁德', tiers: [
+      { month: 2045.0, hour: 21.5, names: ['蕉城区'] },
+      { month: 1895.0, hour: 20.0, names: ['霞浦县', '古田县', '屏南县', '寿宁县', '周宁县', '柘荣县'] },
+      { month: 2045.0, hour: 21.5, names: ['福安市', '福鼎市'] },
+    ] },
+  ] },
+  { province: '安徽', cities: [
+    { city: '合肥', tiers: [
+      { month: 2450.0, hour: 24.5, names: ['瑶海区', '庐阳区', '蜀山区', '包河区'] },
+      { month: 2220.0, hour: 22.5, names: ['长丰县', '肥东县', '肥西县', '庐江县', '巢湖市'] },
+    ] },
+    { city: '芜湖', tiers: [
+      { month: 2330.0, hour: 23.5, names: ['镜湖区', '鸠江区', '弋江区', '湾沚区', '繁昌区'] },
+      { month: 2220.0, hour: 22.5, names: ['南陵县', '无为市'] },
+    ] },
+    { city: '蚌埠', tiers: [
+      { month: 2330.0, hour: 23.5, names: ['龙子湖区', '蚌山区', '禹会区', '淮上区'] },
+      { month: 2220.0, hour: 22.5, names: ['怀远县', '五河县', '固镇县'] },
+    ] },
+    { city: '淮南', tiers: [{ month: 2330.0, hour: 23.5, names: ['大通区', '田家庵区', '谢家集区', '八公山区', '潘集区', '凤台县', '寿县', '毛集实验区'] }] },
+    { city: '马鞍山', tiers: [
+      { month: 2330.0, hour: 23.5, names: ['花山区', '雨山区', '博望区'] },
+      { month: 2220.0, hour: 22.5, names: ['当涂县'] },
+      { month: 2110.0, hour: 21.5, names: ['含山县', '和县'] },
+    ] },
+    { city: '淮北', tiers: [
+      { month: 2330.0, hour: 23.5, names: ['杜集区', '相山区', '烈山区'] },
+      { month: 2110.0, hour: 21.5, names: ['濉溪县'] },
+    ] },
+    { city: '铜陵', tiers: [
+      { month: 2330.0, hour: 23.5, names: ['铜官区', '义安区', '郊区'] },
+      { month: 2110.0, hour: 21.5, names: ['枞阳县'] },
+    ] },
+    { city: '安庆', tiers: [
+      { month: 2330.0, hour: 23.5, names: ['迎江区', '大观区', '宜秀区'] },
+      { month: 2220.0, hour: 22.5, names: ['怀宁县'] },
+      { month: 2110.0, hour: 21.5, names: ['太湖县'] },
+      { month: 2220.0, hour: 22.5, names: ['宿松县'] },
+      { month: 2110.0, hour: 21.5, names: ['望江县', '岳西县'] },
+      { month: 2220.0, hour: 22.5, names: ['桐城市', '潜山市'] },
+    ] },
+    { city: '黄山', tiers: [
+      { month: 2220.0, hour: 22.5, names: ['屯溪区'] },
+      { month: 2110.0, hour: 21.5, names: ['黄山区', '徽州区', '歙县', '休宁县', '黟县', '祁门县'] },
+      { month: 2220.0, hour: 22.5, names: ['黄山风景区'] },
+    ] },
+    { city: '滁州', tiers: [
+      { month: 2330.0, hour: 23.5, names: ['琅琊区', '南谯区'] },
+      { month: 2220.0, hour: 22.5, names: ['来安县', '全椒县', '定远县', '凤阳县', '天长市', '明光市'] },
+    ] },
+    { city: '阜阳', tiers: [
+      { month: 2220.0, hour: 22.5, names: ['颍州区', '颍东区', '颍泉区'] },
+      { month: 2110.0, hour: 21.5, names: ['临泉县', '太和县', '阜南县', '颍上县', '界首市'] },
+    ] },
+    { city: '宿州', tiers: [
+      { month: 2330.0, hour: 23.5, names: ['埇桥区'] },
+      { month: 2220.0, hour: 22.5, names: ['砀山县', '萧县', '灵璧县', '泗县'] },
+    ] },
+    { city: '六安', tiers: [
+      { month: 2330.0, hour: 23.5, names: ['金安区', '裕安区'] },
+      { month: 2220.0, hour: 22.5, names: ['叶集区', '霍邱县', '舒城县', '金寨县', '霍山县'] },
+    ] },
+    { city: '亳州', tiers: [
+      { month: 2220.0, hour: 22.5, names: ['谯城区'] },
+      { month: 2110.0, hour: 21.5, names: ['涡阳县', '蒙城县', '利辛县'] },
+    ] },
+    { city: '池州', tiers: [
+      { month: 2330.0, hour: 23.5, names: ['贵池区'] },
+      { month: 2220.0, hour: 22.5, names: ['东至县', '石台县'] },
+      { month: 2330.0, hour: 23.5, names: ['青阳县', '九华山风景区'] },
+    ] },
+    { city: '宣城', tiers: [
+      { month: 2330.0, hour: 23.5, names: ['宣州区'] },
+      { month: 2220.0, hour: 22.5, names: ['郎溪县'] },
+      { month: 2110.0, hour: 21.5, names: ['泾县'] },
+      { month: 2220.0, hour: 22.5, names: ['绩溪县'] },
+      { month: 2110.0, hour: 21.5, names: ['旌德县'] },
+      { month: 2220.0, hour: 22.5, names: ['宁国市'] },
+      { month: 2330.0, hour: 23.5, names: ['广德市'] },
+    ] },
+  ] },
+  { province: '湖北', cities: [
+    { city: '武汉', tiers: [{ month: 2400.0, hour: 24.0, names: ['江岸区', '江汉区', '硚口区', '汉阳区', '武昌区', '青山区', '洪山区', '东西湖区', '汉南区', '蔡甸区', '江夏区', '黄陂区', '新洲区'] }] },
+    { city: '黄石', tiers: [{ month: 2130.0, hour: 21.5, names: ['黄石港区', '西塞山区', '下陆区', '铁山区', '阳新县', '大冶市'] }] },
+    { city: '十堰', tiers: [
+      { month: 2130.0, hour: 21.5, names: ['茅箭区', '张湾区', '郧阳区', '郧西县', '竹山县', '竹溪县', '房县', '丹江口市'] },
+      { month: 1970.0, hour: 20.0, names: ['武当山旅游经济特区'] },
+    ] },
+    { city: '宜昌', tiers: [{ month: 2400.0, hour: 24.0, names: ['西陵区', '伍家岗区', '点军区', '猇亭区', '夷陵区', '远安县', '兴山县', '秭归县', '长阳土家族自治县', '五峰土家族自治县', '宜都市', '当阳市', '枝江市'] }] },
+    { city: '襄阳', tiers: [{ month: 2400.0, hour: 24.0, names: ['襄城区', '樊城区', '襄州区', '南漳县', '谷城县', '保康县', '老河口市', '枣阳市', '宜城市'] }] },
+    { city: '鄂州', tiers: [{ month: 1970.0, hour: 20.0, names: ['梁子湖区', '华容区', '鄂城区'] }] },
+    { city: '荆门', tiers: [{ month: 2130.0, hour: 21.5, names: ['东宝区', '掇刀区', '沙洋县', '钟祥市', '京山市'] }] },
+    { city: '孝感', tiers: [{ month: 1970.0, hour: 20.0, names: ['孝南区', '孝昌县', '大悟县', '云梦县', '应城市', '安陆市', '汉川市'] }] },
+    { city: '荆州', tiers: [{ month: 2130.0, hour: 21.5, names: ['沙市区', '荆州区', '公安县', '江陵县', '石首市', '洪湖市', '松滋市', '监利市'] }] },
+    { city: '黄冈', tiers: [{ month: 1970.0, hour: 20.0, names: ['黄州区', '团风县', '红安县', '罗田县', '英山县', '浠水县', '蕲春县', '黄梅县', '麻城市', '武穴市'] }] },
+    { city: '咸宁', tiers: [{ month: 1970.0, hour: 20.0, names: ['咸安区', '嘉鱼县', '通城县', '崇阳县', '通山县', '赤壁市'] }] },
+    { city: '随州', tiers: [{ month: 1970.0, hour: 20.0, names: ['曾都区', '随县', '广水市'] }] },
+    { city: '恩施', tiers: [{ month: 1970.0, hour: 20.0, names: ['恩施市', '利川市', '建始县', '巴东县', '宣恩县', '咸丰县', '来凤县', '鹤峰县'] }] },
+    { city: '省直辖县级行政区', tiers: [{ month: 1970.0, hour: 20.0, names: ['仙桃市', '潜江市', '天门市', '神农架林区'] }] },
+  ] },
+  { province: '湖南', cities: [
+    { city: '长沙', tiers: [{ month: 2200.0, hour: 22.0, names: ['芙蓉区', '天心区', '岳麓区', '开福区', '雨花区', '望城区', '长沙县', '浏阳市', '宁乡市'] }] },
+    { city: '株洲', tiers: [{ month: 2200.0, hour: 22.0, names: ['荷塘区', '芦淞区', '石峰区', '天元区', '渌口区', '攸县', '茶陵县', '炎陵县', '醴陵市'] }] },
+    { city: '湘潭', tiers: [{ month: 2200.0, hour: 22.0, names: ['雨湖区', '岳塘区', '湘潭县', '湘乡市', '韶山市'] }] },
+    { city: '衡阳', tiers: [{ month: 2000.0, hour: 20.0, names: ['珠晖区', '雁峰区', '石鼓区', '蒸湘区', '南岳区', '衡阳县', '衡南县', '衡山县', '衡东县', '祁东县', '耒阳市', '常宁市'] }] },
+    { city: '邵阳', tiers: [{ month: 1800.0, hour: 18.0, names: ['双清区', '大祥区', '北塔区', '新邵县', '邵阳县', '隆回县', '洞口县', '绥宁县', '新宁县', '城步苗族自治县', '武冈市', '邵东市'] }] },
+    { city: '岳阳', tiers: [
+      { month: 2000.0, hour: 20.0, names: ['岳阳楼区', '云溪区', '君山区', '南湖新区', '城陵矶新港区', '岳阳县', '华容县', '湘阴县', '平江县', '汨罗市', '临湘市'] },
+      { month: 1800.0, hour: 18.0, names: ['屈原管理区'] },
+    ] },
+    { city: '常德', tiers: [
+      { month: 2000.0, hour: 20.0, names: ['武陵区', '鼎城区', '安乡县', '汉寿县', '澧县', '临澧县', '桃源县', '石门县', '津市市', '柳叶湖旅游度假区'] },
+      { month: 1800.0, hour: 18.0, names: ['西湖管理区', '西洞庭管理区', '桃花源旅游管理区'] },
+    ] },
+    { city: '张家界', tiers: [{ month: 2000.0, hour: 20.0, names: ['永定区', '武陵源区', '慈利县', '桑植县'] }] },
+    { city: '益阳', tiers: [{ month: 1800.0, hour: 18.0, names: ['资阳区', '赫山区', '南县', '桃江县', '安化县', '沅江市', '大通湖管理区'] }] },
+    { city: '郴州', tiers: [{ month: 1800.0, hour: 18.0, names: ['北湖区', '苏仙区', '桂阳县', '宜章县', '永兴县', '嘉禾县', '临武县', '汝城县', '桂东县', '安仁县', '资兴市'] }] },
+    { city: '永州', tiers: [{ month: 1800.0, hour: 18.0, names: ['零陵区', '冷水滩区', '东安县', '双牌县', '道县', '江永县', '宁远县', '蓝山县', '新田县', '江华瑶族自治县', '祁阳市'] }] },
+    { city: '怀化', tiers: [{ month: 1800.0, hour: 18.0, names: ['鹤城区', '中方县', '沅陵县', '辰溪县', '溆浦县', '会同县', '麻阳苗族自治县', '新晃侗族自治县', '芷江侗族自治县', '靖州苗族侗族自治县', '通道侗族自治县', '洪江市'] }] },
+    { city: '娄底', tiers: [{ month: 1800.0, hour: 18.0, names: ['娄星区', '双峰县', '新化县', '冷水江市', '涟源市'] }] },
+    { city: '湘西', tiers: [{ month: 1800.0, hour: 18.0, names: ['吉首市', '泸溪县', '凤凰县', '花垣县', '保靖县', '古丈县', '永顺县', '龙山县'] }] },
+  ] },
+  { province: '河南', cities: [
+    { city: '郑州', tiers: [{ month: 2350.0, hour: 23.0, names: ['中原区', '二七区', '管城回族区', '金水区', '上街区', '惠济区', '中牟县', '巩义市', '荥阳市', '新密市', '新郑市', '登封市'] }] },
+    { city: '开封', tiers: [{ month: 2350.0, hour: 23.0, names: ['龙亭区', '顺河回族区', '鼓楼区', '禹王台区', '祥符区', '杞县', '通许县', '尉氏县', '兰考县'] }] },
+    { city: '洛阳', tiers: [{ month: 2350.0, hour: 23.0, names: ['老城区', '西工区', '瀍河回族区', '涧西区', '偃师区', '孟津区', '洛龙区', '新安县', '栾川县', '嵩县', '汝阳县', '宜阳县', '洛宁县', '伊川县'] }] },
+    { city: '平顶山', tiers: [{ month: 2350.0, hour: 23.0, names: ['新华区', '卫东区', '石龙区', '湛河区', '宝丰县', '叶县', '鲁山县', '郏县', '舞钢市', '汝州市'] }] },
+    { city: '安阳', tiers: [{ month: 2150.0, hour: 21.1, names: ['文峰区', '北关区', '殷都区', '龙安区', '安阳县', '汤阴县', '滑县', '内黄县', '林州市'] }] },
+    { city: '鹤壁', tiers: [{ month: 2150.0, hour: 21.1, names: ['鹤山区', '山城区', '淇滨区', '浚县', '淇县'] }] },
+    { city: '新乡', tiers: [{ month: 2150.0, hour: 21.1, names: ['红旗区', '卫滨区', '凤泉区', '牧野区', '新乡县', '获嘉县', '原阳县', '延津县', '封丘县', '卫辉市', '辉县市', '长垣市'] }] },
+    { city: '焦作', tiers: [{ month: 2150.0, hour: 21.1, names: ['解放区', '中站区', '马村区', '山阳区', '修武县', '博爱县', '武陟县', '温县', '沁阳市', '孟州市'] }] },
+    { city: '濮阳', tiers: [{ month: 2150.0, hour: 21.1, names: ['华龙区', '清丰县', '南乐县', '范县', '台前县', '濮阳县'] }] },
+    { city: '许昌', tiers: [{ month: 2150.0, hour: 21.1, names: ['魏都区', '建安区', '鄢陵县', '襄城县', '禹州市', '长葛市'] }] },
+    { city: '漯河', tiers: [{ month: 2150.0, hour: 21.1, names: ['源汇区', '郾城区', '召陵区', '舞阳县', '临颍县'] }] },
+    { city: '三门峡', tiers: [{ month: 2150.0, hour: 21.1, names: ['湖滨区', '陕州区', '渑池县', '卢氏县', '义马市', '灵宝市'] }] },
+    { city: '南阳', tiers: [{ month: 2150.0, hour: 21.1, names: ['宛城区', '卧龙区', '南召县', '方城县', '西峡县', '镇平县', '内乡县', '淅川县', '社旗县', '唐河县', '新野县', '桐柏县', '邓州市'] }] },
+    { city: '商丘', tiers: [{ month: 2000.0, hour: 19.6, names: ['梁园区', '睢阳区', '民权县', '睢县', '宁陵县', '柘城县', '虞城县', '夏邑县', '豫东综合物流产业聚集区', '永城市'] }] },
+    { city: '信阳', tiers: [{ month: 2150.0, hour: 21.1, names: ['浉河区', '平桥区', '罗山县', '光山县', '新县', '商城县', '固始县', '潢川县', '淮滨县', '息县'] }] },
+    { city: '周口', tiers: [{ month: 2150.0, hour: 21.1, names: ['川汇区', '淮阳区', '扶沟县', '西华县', '商水县', '沈丘县', '郸城县', '太康县', '鹿邑县', '项城市'] }] },
+    { city: '驻马店', tiers: [{ month: 2000.0, hour: 19.6, names: ['驿城区', '西平县', '上蔡县', '平舆县', '正阳县', '确山县', '泌阳县', '汝南县', '遂平县', '新蔡县'] }] },
+    { city: '省直辖县级行政区', tiers: [{ month: 2350.0, hour: 23.0, names: ['济源市'] }] },
+  ] },
+  { province: '河北', cities: [
+    { city: '石家庄', tiers: [{ month: 2380.0, hour: 24.0, names: ['长安区', '桥西区', '新华区', '井陉矿区', '裕华区', '藁城区', '鹿泉区', '栾城区', '井陉县', '正定县', '行唐县', '灵寿县', '高邑县', '深泽县', '赞皇县', '无极县', '平山县', '元氏县', '赵县', '辛集市', '晋州市', '新乐市'] }] },
+    { city: '唐山', tiers: [{ month: 2380.0, hour: 24.0, names: ['路南区', '路北区', '古冶区', '开平区', '丰南区', '丰润区', '曹妃甸区', '滦南县', '乐亭县', '迁西县', '玉田县', '遵化市', '迁安市', '滦州市'] }] },
+    { city: '秦皇岛', tiers: [{ month: 2380.0, hour: 24.0, names: ['海港区', '山海关区', '北戴河区', '抚宁区', '青龙满族自治县', '昌黎县', '卢龙县'] }] },
+    { city: '邯郸', tiers: [{ month: 2230.0, hour: 22.0, names: ['邯山区', '丛台区', '复兴区', '峰峰矿区', '肥乡区', '永年区', '临漳县', '成安县', '大名县', '涉县', '磁县', '邱县', '鸡泽县', '广平县', '馆陶县', '魏县', '曲周县', '武安市'] }] },
+    { city: '邢台', tiers: [{ month: 2230.0, hour: 22.0, names: ['襄都区', '信都区', '任泽区', '南和区', '临城县', '内丘县', '柏乡县', '隆尧县', '宁晋县', '巨鹿县', '新河县', '广宗县', '平乡县', '威县', '清河县', '临西县', '南宫市', '沙河市'] }] },
+    { city: '保定', tiers: [{ month: 2230.0, hour: 22.0, names: ['竞秀区', '莲池区', '满城区', '清苑区', '徐水区', '涞水县', '阜平县', '定兴县', '唐县', '高阳县', '容城县', '涞源县', '望都县', '安新县', '易县', '曲阳县', '蠡县', '顺平县', '博野县', '雄县', '涿州市', '定州市', '安国市', '高碑店市'] }] },
+    { city: '张家口', tiers: [{ month: 2230.0, hour: 22.0, names: ['桥东区', '桥西区', '宣化区', '下花园区', '万全区', '崇礼区', '张北县', '康保县', '沽源县', '尚义县', '蔚县', '阳原县', '怀安县', '怀来县', '涿鹿县', '赤城县'] }] },
+    { city: '承德', tiers: [{ month: 2230.0, hour: 22.0, names: ['双桥区', '双滦区', '鹰手营子矿区', '承德县', '兴隆县', '滦平县', '隆化县', '丰宁满族自治县', '宽城满族自治县', '围场满族蒙古族自治县', '平泉市'] }] },
+    { city: '沧州', tiers: [{ month: 2080.0, hour: 20.0, names: ['新华区', '运河区', '沧县', '青县', '东光县', '海兴县', '盐山县', '肃宁县', '南皮县', '吴桥县', '献县', '孟村回族自治县', '泊头市', '任丘市', '黄骅市', '河间市'] }] },
+    { city: '廊坊', tiers: [{ month: 2080.0, hour: 20.0, names: ['安次区', '广阳区', '固安县', '永清县', '香河县', '大城县', '文安县', '大厂回族自治县', '霸州市', '三河市'] }] },
+    { city: '衡水', tiers: [{ month: 2080.0, hour: 20.0, names: ['桃城区', '冀州区', '枣强县', '武邑县', '武强县', '饶阳县', '安平县', '故城县', '景县', '阜城县', '深州市'] }] },
+  ] },
+  { province: '辽宁', cities: [
+    { city: '沈阳', tiers: [{ month: 2230.0, hour: 22.0, names: ['和平区', '沈河区', '大东区', '皇姑区', '铁西区', '苏家屯区', '浑南区', '沈北新区', '于洪区', '辽中区', '康平县', '法库县', '新民市'] }] },
+    { city: '大连', tiers: [{ month: 2230.0, hour: 22.0, names: ['中山区', '西岗区', '沙河口区', '甘井子区', '旅顺口区', '金州区', '普兰店区', '长海县', '瓦房店市', '庄河市'] }] },
+    { city: '鞍山', tiers: [{ month: 2080.0, hour: 20.0, names: ['铁东区', '铁西区', '立山区', '千山区', '台安县', '岫岩满族自治县', '海城市'] }] },
+    { city: '抚顺', tiers: [{ month: 2080.0, hour: 20.0, names: ['新抚区', '东洲区', '望花区', '顺城区', '抚顺县', '新宾满族自治县', '清原满族自治县'] }] },
+    { city: '本溪', tiers: [{ month: 2080.0, hour: 20.0, names: ['平山区', '溪湖区', '明山区', '南芬区', '本溪满族自治县', '桓仁满族自治县'] }] },
+    { city: '丹东', tiers: [{ month: 2080.0, hour: 20.0, names: ['元宝区', '振兴区', '振安区', '宽甸满族自治县', '东港市', '凤城市'] }] },
+    { city: '锦州', tiers: [{ month: 2080.0, hour: 20.0, names: ['古塔区', '凌河区', '太和区', '黑山县', '义县', '凌海市', '北镇市'] }] },
+    { city: '营口', tiers: [{ month: 2080.0, hour: 20.0, names: ['站前区', '西市区', '鲅鱼圈区', '老边区', '盖州市', '大石桥市'] }] },
+    { city: '阜新', tiers: [{ month: 1930.0, hour: 19.0, names: ['海州区', '新邱区', '太平区', '清河门区', '细河区', '阜新蒙古族自治县', '彰武县'] }] },
+    { city: '辽阳', tiers: [{ month: 1930.0, hour: 19.0, names: ['白塔区', '文圣区', '宏伟区', '弓长岭区', '太子河区', '辽阳县', '灯塔市'] }] },
+    { city: '盘锦', tiers: [{ month: 1930.0, hour: 19.0, names: ['双台子区', '兴隆台区', '大洼区', '盘山县'] }] },
+    { city: '铁岭', tiers: [{ month: 1930.0, hour: 19.0, names: ['银州区', '清河区', '铁岭县', '西丰县', '昌图县', '调兵山市', '开原市'] }] },
+    { city: '朝阳', tiers: [{ month: 1930.0, hour: 19.0, names: ['双塔区', '龙城区', '朝阳县', '建平县', '喀喇沁左翼蒙古族自治县', '北票市', '凌源市'] }] },
+    { city: '葫芦岛', tiers: [{ month: 1930.0, hour: 19.0, names: ['连山区', '龙港区', '南票区', '绥中县', '建昌县', '兴城市'] }] },
+  ] },
+  { province: '陕西', cities: [
+    { city: '西安', tiers: [{ month: 2376.0, hour: 23.0, names: ['新城区', '碑林区', '莲湖区', '灞桥区', '未央区', '雁塔区', '阎良区', '临潼区', '长安区', '高陵区', '鄠邑区', '蓝田县', '周至县'] }] },
+    { city: '铜川', tiers: [{ month: 2250.0, hour: 21.7, names: ['王益区', '印台区', '耀州区', '宜君县'] }] },
+    { city: '宝鸡', tiers: [{ month: 2250.0, hour: 21.7, names: ['渭滨区', '金台区', '陈仓区', '凤翔区', '岐山县', '扶风县', '眉县', '陇县', '千阳县', '麟游县', '凤县', '太白县'] }] },
+    { city: '咸阳', tiers: [{ month: 2376.0, hour: 23.0, names: ['秦都区', '杨陵区', '渭城区', '三原县', '泾阳县', '乾县', '礼泉县', '永寿县', '长武县', '旬邑县', '淳化县', '武功县', '兴平市', '彬州市'] }] },
+    { city: '渭南', tiers: [{ month: 2250.0, hour: 21.7, names: ['临渭区', '华州区', '潼关县', '大荔县', '合阳县', '澄城县', '蒲城县', '白水县', '富平县', '韩城市', '华阴市'] }] },
+    { city: '延安', tiers: [{ month: 2250.0, hour: 21.7, names: ['宝塔区', '安塞区', '延长县', '延川县', '志丹县', '吴起县', '甘泉县', '富县', '洛川县', '宜川县', '黄龙县', '黄陵县', '子长市'] }] },
+    { city: '汉中', tiers: [{ month: 2250.0, hour: 21.7, names: ['汉台区', '南郑区', '城固县', '洋县', '西乡县', '勉县', '宁强县', '略阳县', '镇巴县', '留坝县', '佛坪县'] }] },
+    { city: '榆林', tiers: [{ month: 2376.0, hour: 23.0, names: ['榆阳区', '横山区', '府谷县', '靖边县', '定边县', '绥德县', '米脂县', '佳县', '吴堡县', '清涧县', '子洲县', '神木市'] }] },
+    { city: '安康', tiers: [{ month: 2140.0, hour: 20.7, names: ['汉滨区', '汉阴县', '石泉县', '宁陕县', '紫阳县', '岚皋县', '平利县', '镇坪县', '白河县', '旬阳市'] }] },
+    { city: '商洛', tiers: [{ month: 2250.0, hour: 21.7, names: ['商州区', '洛南县', '丹凤县', '商南县', '山阳县', '镇安县', '柞水县'] }] },
+  ] },
+  { province: '山西', cities: [
+    { city: '太原', tiers: [
+      { month: 2350.0, hour: 25.3, names: ['小店区', '迎泽区', '杏花岭区', '尖草坪区', '万柏林区', '晋源区', '清徐县'] },
+      { month: 2250.0, hour: 24.2, names: ['阳曲县'] },
+      { month: 2150.0, hour: 23.3, names: ['娄烦县'] },
+      { month: 2350.0, hour: 25.3, names: ['古交市'] },
+    ] },
+    { city: '大同', tiers: [
+      { month: 2250.0, hour: 24.2, names: ['新荣区'] },
+      { month: 2350.0, hour: 25.3, names: ['平城区', '云冈区'] },
+      { month: 2250.0, hour: 24.2, names: ['云州区'] },
+      { month: 2150.0, hour: 23.3, names: ['阳高县', '天镇县', '广灵县', '灵丘县', '浑源县'] },
+      { month: 2250.0, hour: 24.2, names: ['左云县'] },
+    ] },
+    { city: '阳泉', tiers: [
+      { month: 2350.0, hour: 25.3, names: ['城区', '矿区', '郊区'] },
+      { month: 2250.0, hour: 24.2, names: ['平定县', '盂县'] },
+    ] },
+    { city: '长治', tiers: [
+      { month: 2350.0, hour: 25.3, names: ['潞州区'] },
+      { month: 2250.0, hour: 24.2, names: ['上党区', '屯留区', '潞城区'] },
+      { month: 2350.0, hour: 25.3, names: ['襄垣县'] },
+      { month: 2150.0, hour: 23.3, names: ['平顺县', '黎城县', '壶关县'] },
+      { month: 2250.0, hour: 24.2, names: ['长子县'] },
+      { month: 2150.0, hour: 23.3, names: ['武乡县', '沁县'] },
+      { month: 2250.0, hour: 24.2, names: ['沁源县'] },
+    ] },
+    { city: '晋城', tiers: [
+      { month: 2350.0, hour: 25.3, names: ['城区', '沁水县', '阳城县'] },
+      { month: 2150.0, hour: 23.3, names: ['陵川县'] },
+      { month: 2350.0, hour: 25.3, names: ['泽州县', '高平市'] },
+    ] },
+    { city: '朔州', tiers: [
+      { month: 2350.0, hour: 25.3, names: ['朔城区', '平鲁区'] },
+      { month: 2250.0, hour: 24.2, names: ['山阴县', '应县', '右玉县', '怀仁市'] },
+    ] },
+    { city: '晋中', tiers: [
+      { month: 2350.0, hour: 25.3, names: ['榆次区'] },
+      { month: 2250.0, hour: 24.2, names: ['太谷区'] },
+      { month: 2150.0, hour: 23.3, names: ['榆社县', '左权县', '和顺县'] },
+      { month: 2250.0, hour: 24.2, names: ['昔阳县', '寿阳县', '祁县', '平遥县', '灵石县'] },
+      { month: 2350.0, hour: 25.3, names: ['介休市'] },
+    ] },
+    { city: '运城', tiers: [
+      { month: 2350.0, hour: 25.3, names: ['盐湖区'] },
+      { month: 2250.0, hour: 24.2, names: ['临猗县'] },
+      { month: 2150.0, hour: 23.3, names: ['万荣县', '闻喜县'] },
+      { month: 2250.0, hour: 24.2, names: ['稷山县', '新绛县', '绛县'] },
+      { month: 2150.0, hour: 23.3, names: ['垣曲县', '夏县', '平陆县'] },
+      { month: 2250.0, hour: 24.2, names: ['芮城县', '永济市'] },
+      { month: 2350.0, hour: 25.3, names: ['河津市'] },
+    ] },
+    { city: '忻州', tiers: [
+      { month: 2350.0, hour: 25.3, names: ['忻府区'] },
+      { month: 2150.0, hour: 23.3, names: ['定襄县', '五台县'] },
+      { month: 2250.0, hour: 24.2, names: ['代县'] },
+      { month: 2150.0, hour: 23.3, names: ['繁峙县'] },
+      { month: 2250.0, hour: 24.2, names: ['宁武县'] },
+      { month: 2150.0, hour: 23.3, names: ['静乐县', '神池县', '五寨县', '岢岚县'] },
+      { month: 2250.0, hour: 24.2, names: ['河曲县', '保德县'] },
+      { month: 2150.0, hour: 23.3, names: ['偏关县', '五台山风景名胜区'] },
+      { month: 2350.0, hour: 25.3, names: ['原平市'] },
+    ] },
+    { city: '临汾', tiers: [
+      { month: 2350.0, hour: 25.3, names: ['尧都区'] },
+      { month: 2250.0, hour: 24.2, names: ['曲沃县', '翼城县', '襄汾县', '洪洞县'] },
+      { month: 2150.0, hour: 23.3, names: ['古县', '安泽县', '浮山县'] },
+      { month: 2250.0, hour: 24.2, names: ['吉县', '乡宁县'] },
+      { month: 2150.0, hour: 23.3, names: ['大宁县', '隰县', '永和县'] },
+      { month: 2250.0, hour: 24.2, names: ['蒲县'] },
+      { month: 2150.0, hour: 23.3, names: ['汾西县'] },
+      { month: 2250.0, hour: 24.2, names: ['侯马市', '霍州市'] },
+    ] },
+    { city: '吕梁', tiers: [
+      { month: 2350.0, hour: 25.3, names: ['离石区'] },
+      { month: 2150.0, hour: 23.3, names: ['文水县'] },
+      { month: 2250.0, hour: 24.2, names: ['交城县', '兴县'] },
+      { month: 2150.0, hour: 23.3, names: ['临县'] },
+      { month: 2350.0, hour: 25.3, names: ['柳林县'] },
+      { month: 2150.0, hour: 23.3, names: ['石楼县', '岚县', '方山县', '中阳县', '交口县'] },
+      { month: 2350.0, hour: 25.3, names: ['孝义市', '汾阳市'] },
+    ] },
+  ] },
+  { province: '江西', cities: [
+    { city: '南昌', tiers: [
+      { month: 2240.0, hour: 22.4, names: ['东湖区', '西湖区', '青云谱区', '青山湖区'] },
+      { month: 2090.0, hour: 20.9, names: ['新建区'] },
+      { month: 2240.0, hour: 22.4, names: ['红谷滩区'] },
+      { month: 2090.0, hour: 20.9, names: ['南昌县'] },
+      { month: 1950.0, hour: 19.5, names: ['安义县', '进贤县'] },
+    ] },
+    { city: '景德镇', tiers: [
+      { month: 1950.0, hour: 19.5, names: ['昌江区'] },
+      { month: 2090.0, hour: 20.9, names: ['珠山区'] },
+      { month: 1950.0, hour: 19.5, names: ['浮梁县', '乐平市'] },
+    ] },
+    { city: '萍乡', tiers: [
+      { month: 2090.0, hour: 20.9, names: ['安源区', '湘东区'] },
+      { month: 1950.0, hour: 19.5, names: ['莲花县', '上栗县', '芦溪县'] },
+    ] },
+    { city: '九江', tiers: [
+      { month: 2090.0, hour: 20.9, names: ['濂溪区', '浔阳区'] },
+      { month: 1950.0, hour: 19.5, names: ['柴桑区', '武宁县', '修水县', '永修县', '德安县', '都昌县', '湖口县', '彭泽县', '瑞昌市', '共青城市', '庐山市'] },
+      { month: 2090.0, hour: 20.9, names: ['庐山风景名胜区（庐山管理局）'] },
+    ] },
+    { city: '新余', tiers: [
+      { month: 2090.0, hour: 20.9, names: ['渝水区'] },
+      { month: 1950.0, hour: 19.5, names: ['分宜县'] },
+    ] },
+    { city: '鹰潭', tiers: [
+      { month: 2090.0, hour: 20.9, names: ['月湖区'] },
+      { month: 1950.0, hour: 19.5, names: ['余江区'] },
+      { month: 2090.0, hour: 20.9, names: ['贵溪市'] },
+    ] },
+    { city: '赣州', tiers: [
+      { month: 2090.0, hour: 20.9, names: ['章贡区', '南康区'] },
+      { month: 1950.0, hour: 19.5, names: ['赣县区', '信丰县', '大余县', '上犹县', '崇义县', '安远县', '定南县', '全南县', '宁都县', '于都县', '兴国县', '会昌县', '寻乌县', '石城县', '瑞金市', '龙南市'] },
+    ] },
+    { city: '吉安', tiers: [
+      { month: 2090.0, hour: 20.9, names: ['吉州区'] },
+      { month: 1950.0, hour: 19.5, names: ['青原区', '吉安县', '吉水县', '峡江县', '新干县', '永丰县', '泰和县', '遂川县', '万安县', '安福县', '永新县', '井冈山市'] },
+    ] },
+    { city: '宜春', tiers: [
+      { month: 2090.0, hour: 20.9, names: ['袁州区'] },
+      { month: 1950.0, hour: 19.5, names: ['奉新县', '万载县', '上高县', '宜丰县', '靖安县', '铜鼓县', '丰城市', '樟树市', '高安市'] },
+    ] },
+    { city: '抚州', tiers: [
+      { month: 2090.0, hour: 20.9, names: ['临川区'] },
+      { month: 1950.0, hour: 19.5, names: ['东乡区', '南城县', '黎川县', '南丰县', '崇仁县', '乐安县', '宜黄县', '金溪县', '资溪县', '广昌县'] },
+    ] },
+    { city: '上饶', tiers: [
+      { month: 2090.0, hour: 20.9, names: ['信州区'] },
+      { month: 1950.0, hour: 19.5, names: ['广丰区', '广信区', '玉山县', '铅山县', '横峰县', '弋阳县', '余干县', '鄱阳县', '万年县', '婺源县', '德兴市', '三清山风景名胜区'] },
+    ] },
+  ] },
+  { province: '海南', cities: [
+    { city: '海口', tiers: [{ month: 2250.0, hour: 20.0, names: ['秀英区', '龙华区', '琼山区', '美兰区'] }] },
+    { city: '三亚', tiers: [{ month: 2250.0, hour: 20.0, names: ['海棠区', '吉阳区', '天涯区', '崖州区'] }] },
+    { city: '省直辖县级行政区', tiers: [{ month: 2070.0, hour: 18.4, names: ['五指山市', '琼海市', '文昌市', '万宁市', '东方市', '定安县', '屯昌县', '澄迈县', '临高县', '白沙黎族自治县', '昌江黎族自治县', '乐东黎族自治县', '陵水黎族自治县', '保亭黎族苗族自治县', '琼中黎族苗族自治县'] }] },
+  ] },
+  { province: '内蒙古', cities: [
+    { city: '呼和浩特', tiers: [
+      { month: 2500.0, hour: 24.7, names: ['新城区', '回民区', '玉泉区', '赛罕区'] },
+      { month: 2430.0, hour: 24.0, names: ['土默特左旗', '托克托县'] },
+      { month: 2500.0, hour: 24.7, names: ['和林格尔县'] },
+      { month: 2430.0, hour: 24.0, names: ['清水河县', '武川县'] },
+    ] },
+    { city: '包头', tiers: [
+      { month: 2500.0, hour: 24.7, names: ['东河区', '昆都仑区', '青山区', '石拐区', '白云鄂博矿区', '九原区'] },
+      { month: 2430.0, hour: 24.0, names: ['土默特右旗', '固阳县', '达尔罕茂明安联合旗'] },
+    ] },
+    { city: '乌海', tiers: [{ month: 2500.0, hour: 24.7, names: ['海勃湾区', '海南区', '乌达区'] }] },
+    { city: '赤峰', tiers: [
+      { month: 2430.0, hour: 24.0, names: ['红山区', '元宝山区', '松山区'] },
+      { month: 2360.0, hour: 23.3, names: ['阿鲁科尔沁旗', '巴林左旗', '巴林右旗', '林西县', '克什克腾旗', '翁牛特旗', '喀喇沁旗', '宁城县', '敖汉旗'] },
+    ] },
+    { city: '通辽', tiers: [
+      { month: 2430.0, hour: 24.0, names: ['科尔沁区'] },
+      { month: 2360.0, hour: 23.3, names: ['科尔沁左翼中旗', '科尔沁左翼后旗', '开鲁县', '库伦旗', '奈曼旗', '扎鲁特旗'] },
+      { month: 2430.0, hour: 24.0, names: ['霍林郭勒市'] },
+    ] },
+    { city: '鄂尔多斯', tiers: [{ month: 2500.0, hour: 24.7, names: ['东胜区', '康巴什区', '达拉特旗', '准格尔旗', '鄂托克前旗', '鄂托克旗', '杭锦旗', '乌审旗', '伊金霍洛旗'] }] },
+    { city: '呼伦贝尔', tiers: [
+      { month: 2430.0, hour: 24.0, names: ['海拉尔区'] },
+      { month: 2500.0, hour: 24.7, names: ['扎赉诺尔区'] },
+      { month: 2430.0, hour: 24.0, names: ['阿荣旗'] },
+      { month: 2360.0, hour: 23.3, names: ['莫力达瓦达斡尔族自治旗', '鄂伦春自治旗'] },
+      { month: 2500.0, hour: 24.7, names: ['鄂温克族自治旗'] },
+      { month: 2430.0, hour: 24.0, names: ['陈巴尔虎旗'] },
+      { month: 2360.0, hour: 23.3, names: ['新巴尔虎左旗'] },
+      { month: 2430.0, hour: 24.0, names: ['新巴尔虎右旗'] },
+      { month: 2500.0, hour: 24.7, names: ['满洲里市'] },
+      { month: 2360.0, hour: 23.3, names: ['牙克石市', '扎兰屯市'] },
+      { month: 2430.0, hour: 24.0, names: ['额尔古纳市', '根河市'] },
+    ] },
+    { city: '巴彦淖尔', tiers: [
+      { month: 2430.0, hour: 24.0, names: ['临河区'] },
+      { month: 2360.0, hour: 23.3, names: ['五原县', '磴口县'] },
+      { month: 2430.0, hour: 24.0, names: ['乌拉特前旗', '乌拉特中旗', '乌拉特后旗'] },
+      { month: 2360.0, hour: 23.3, names: ['杭锦后旗'] },
+    ] },
+    { city: '乌兰察布', tiers: [
+      { month: 2430.0, hour: 24.0, names: ['集宁区'] },
+      { month: 2360.0, hour: 23.3, names: ['卓资县', '化德县', '商都县', '兴和县', '凉城县'] },
+      { month: 2430.0, hour: 24.0, names: ['察哈尔右翼前旗', '察哈尔右翼中旗'] },
+      { month: 2360.0, hour: 23.3, names: ['察哈尔右翼后旗', '四子王旗'] },
+      { month: 2430.0, hour: 24.0, names: ['丰镇市'] },
+    ] },
+    { city: '兴安盟', tiers: [
+      { month: 2430.0, hour: 24.0, names: ['乌兰浩特市'] },
+      { month: 2360.0, hour: 23.3, names: ['阿尔山市', '科尔沁右翼前旗', '科尔沁右翼中旗', '扎赉特旗', '突泉县'] },
+    ] },
+    { city: '锡林郭勒', tiers: [
+      { month: 2500.0, hour: 24.7, names: ['二连浩特市', '锡林浩特市'] },
+      { month: 2360.0, hour: 23.3, names: ['阿巴嘎旗', '苏尼特左旗', '苏尼特右旗'] },
+      { month: 2430.0, hour: 24.0, names: ['东乌珠穆沁旗', '西乌珠穆沁旗'] },
+      { month: 2360.0, hour: 23.3, names: ['太仆寺旗'] },
+      { month: 2430.0, hour: 24.0, names: ['镶黄旗'] },
+      { month: 2360.0, hour: 23.3, names: ['正镶白旗'] },
+      { month: 2500.0, hour: 24.7, names: ['正蓝旗'] },
+      { month: 2360.0, hour: 23.3, names: ['多伦县'] },
+    ] },
+    { city: '阿拉善', tiers: [{ month: 2500.0, hour: 24.7, names: ['阿拉善左旗', '阿拉善右旗', '额济纳旗'] }] },
+  ] },
+  { province: '云南', cities: [
+    { city: '昆明', tiers: [
+      { month: 2270.0, hour: 22.0, names: ['五华区', '盘龙区', '官渡区', '西山区'] },
+      { month: 2120.0, hour: 21.0, names: ['东川区'] },
+      { month: 2270.0, hour: 22.0, names: ['呈贡区', '晋宁区'] },
+      { month: 2120.0, hour: 21.0, names: ['富民县', '宜良县', '石林彝族自治县'] },
+      { month: 2270.0, hour: 22.0, names: ['嵩明县'] },
+      { month: 2120.0, hour: 21.0, names: ['禄劝彝族苗族自治县', '寻甸回族彝族自治县'] },
+      { month: 2270.0, hour: 22.0, names: ['安宁市'] },
+    ] },
+    { city: '曲靖', tiers: [
+      { month: 2120.0, hour: 21.0, names: ['麒麟区', '沾益区', '马龙区'] },
+      { month: 1970.0, hour: 20.0, names: ['陆良县', '师宗县', '罗平县', '富源县', '会泽县'] },
+      { month: 2120.0, hour: 21.0, names: ['宣威市'] },
+    ] },
+    { city: '玉溪', tiers: [
+      { month: 2120.0, hour: 21.0, names: ['红塔区', '江川区'] },
+      { month: 1970.0, hour: 20.0, names: ['通海县', '华宁县', '易门县', '峨山彝族自治县', '新平彝族傣族自治县', '元江哈尼族彝族傣族自治县'] },
+      { month: 2120.0, hour: 21.0, names: ['澄江市'] },
+    ] },
+    { city: '保山', tiers: [
+      { month: 2120.0, hour: 21.0, names: ['隆阳区'] },
+      { month: 1970.0, hour: 20.0, names: ['施甸县', '龙陵县', '昌宁县'] },
+      { month: 2120.0, hour: 21.0, names: ['腾冲市'] },
+    ] },
+    { city: '昭通', tiers: [
+      { month: 2120.0, hour: 21.0, names: ['昭阳区'] },
+      { month: 1970.0, hour: 20.0, names: ['鲁甸县', '巧家县', '盐津县', '大关县', '永善县', '绥江县', '镇雄县', '彝良县', '威信县'] },
+      { month: 2120.0, hour: 21.0, names: ['水富市'] },
+    ] },
+    { city: '丽江', tiers: [
+      { month: 2120.0, hour: 21.0, names: ['古城区', '玉龙纳西族自治县'] },
+      { month: 1970.0, hour: 20.0, names: ['永胜县', '华坪县', '宁蒗彝族自治县'] },
+    ] },
+    { city: '普洱', tiers: [
+      { month: 2120.0, hour: 21.0, names: ['思茅区'] },
+      { month: 1970.0, hour: 20.0, names: ['宁洱哈尼族彝族自治县', '墨江哈尼族自治县', '景东彝族自治县', '景谷傣族彝族自治县', '镇沅彝族哈尼族拉祜族自治县', '江城哈尼族彝族自治县', '孟连傣族拉祜族佤族自治县', '澜沧拉祜族自治县', '西盟佤族自治县'] },
+    ] },
+    { city: '临沧', tiers: [
+      { month: 2120.0, hour: 21.0, names: ['临翔区'] },
+      { month: 1970.0, hour: 20.0, names: ['凤庆县', '云县', '永德县', '镇康县', '双江拉祜族佤族布朗族傣族自治县', '耿马傣族佤族自治县', '沧源佤族自治县'] },
+    ] },
+    { city: '楚雄', tiers: [
+      { month: 2120.0, hour: 21.0, names: ['楚雄市', '禄丰市'] },
+      { month: 1970.0, hour: 20.0, names: ['双柏县', '牟定县', '南华县', '姚安县', '大姚县', '永仁县', '元谋县', '武定县'] },
+    ] },
+    { city: '红河', tiers: [
+      { month: 2120.0, hour: 21.0, names: ['个旧市', '开远市', '蒙自市', '弥勒市'] },
+      { month: 1970.0, hour: 20.0, names: ['屏边苗族自治县', '建水县', '石屏县', '泸西县', '元阳县', '红河县', '金平苗族瑶族傣族自治县', '绿春县', '河口瑶族自治县'] },
+    ] },
+    { city: '文山', tiers: [
+      { month: 2120.0, hour: 21.0, names: ['文山市'] },
+      { month: 1970.0, hour: 20.0, names: ['砚山县', '西畴县', '麻栗坡县', '马关县', '丘北县', '广南县', '富宁县'] },
+    ] },
+    { city: '西双版纳', tiers: [
+      { month: 2120.0, hour: 21.0, names: ['景洪市'] },
+      { month: 1970.0, hour: 20.0, names: ['勐海县', '勐腊县'] },
+    ] },
+    { city: '大理', tiers: [
+      { month: 2120.0, hour: 21.0, names: ['大理市'] },
+      { month: 1970.0, hour: 20.0, names: ['漾濞彝族自治县', '祥云县', '宾川县', '弥渡县', '南涧彝族自治县', '巍山彝族回族自治县', '永平县', '云龙县', '洱源县', '剑川县', '鹤庆县'] },
+    ] },
+    { city: '德宏', tiers: [
+      { month: 2120.0, hour: 21.0, names: ['瑞丽市', '芒市'] },
+      { month: 1970.0, hour: 20.0, names: ['梁河县', '盈江县', '陇川县'] },
+    ] },
+    { city: '怒江', tiers: [
+      { month: 2120.0, hour: 21.0, names: ['泸水市'] },
+      { month: 1970.0, hour: 20.0, names: ['福贡县', '贡山独龙族怒族自治县', '兰坪白族普米族自治县'] },
+    ] },
+    { city: '迪庆', tiers: [
+      { month: 2120.0, hour: 21.0, names: ['香格里拉市', '德钦县'] },
+      { month: 1970.0, hour: 20.0, names: ['维西傈僳族自治县'] },
+    ] },
+  ] },
+  { province: '贵州', cities: [
+    { city: '贵阳', tiers: [{ month: 2130.0, hour: 22.4, names: ['南明区', '云岩区', '花溪区', '乌当区', '白云区', '观山湖区', '开阳县', '息烽县', '修文县', '清镇市'] }] },
+    { city: '六盘水', tiers: [{ month: 1980.0, hour: 20.8, names: ['钟山区', '六枝特区', '水城区', '盘州市'] }] },
+    { city: '遵义', tiers: [{ month: 1980.0, hour: 20.8, names: ['红花岗区', '汇川区', '播州区', '桐梓县', '绥阳县', '正安县', '道真仡佬族苗族自治县', '务川仡佬族苗族自治县', '凤冈县', '湄潭县', '余庆县', '习水县', '赤水市', '仁怀市'] }] },
+    { city: '安顺', tiers: [{ month: 1980.0, hour: 20.8, names: ['西秀区', '平坝区', '普定县', '镇宁布依族苗族自治县', '关岭布依族苗族自治县', '紫云苗族布依族自治县'] }] },
+    { city: '毕节', tiers: [{ month: 1890.0, hour: 19.8, names: ['七星关区', '大方县', '金沙县', '织金县', '纳雍县', '威宁彝族回族苗族自治县', '赫章县', '黔西市'] }] },
+    { city: '铜仁', tiers: [{ month: 1890.0, hour: 19.8, names: ['碧江区', '万山区', '江口县', '玉屏侗族自治县', '石阡县', '思南县', '印江土家族苗族自治县', '德江县', '沿河土家族自治县', '松桃苗族自治县'] }] },
+    { city: '黔西南', tiers: [{ month: 1890.0, hour: 19.8, names: ['兴义市', '兴仁市', '普安县', '晴隆县', '贞丰县', '望谟县', '册亨县', '安龙县'] }] },
+    { city: '黔东南', tiers: [{ month: 1890.0, hour: 19.8, names: ['凯里市', '黄平县', '施秉县', '三穗县', '镇远县', '岑巩县', '天柱县', '锦屏县', '剑河县', '台江县', '黎平县', '榕江县', '从江县', '雷山县', '麻江县', '丹寨县'] }] },
+    { city: '黔南', tiers: [{ month: 1890.0, hour: 19.8, names: ['都匀市', '福泉市', '荔波县', '贵定县', '瓮安县', '独山县', '平塘县', '罗甸县', '长顺县', '龙里县', '惠水县', '三都水族自治县'] }] },
+  ] },
+  { province: '广西', cities: [
+    { city: '南宁', tiers: [{ month: 2200.0, hour: 22.4, names: ['兴宁区', '青秀区', '江南区', '西乡塘区', '良庆区', '邕宁区', '武鸣区', '隆安县', '马山县', '上林县', '宾阳县', '横州市'] }] },
+    { city: '柳州', tiers: [{ month: 2200.0, hour: 22.4, names: ['城中区', '鱼峰区', '柳南区', '柳北区', '柳江区', '柳城县', '鹿寨县', '融安县', '融水苗族自治县', '三江侗族自治县'] }] },
+    { city: '桂林', tiers: [{ month: 2200.0, hour: 22.4, names: ['秀峰区', '叠彩区', '象山区', '七星区', '雁山区', '临桂区', '阳朔县', '灵川县', '全州县', '兴安县', '永福县', '灌阳县', '龙胜各族自治县', '资源县', '平乐县', '恭城瑶族自治县', '荔浦市'] }] },
+    { city: '梧州', tiers: [{ month: 2200.0, hour: 22.4, names: ['万秀区', '长洲区', '龙圩区', '苍梧县', '藤县', '蒙山县', '岑溪市'] }] },
+    { city: '北海', tiers: [{ month: 2040.0, hour: 20.7, names: ['海城区', '银海区', '铁山港区', '合浦县'] }] },
+    { city: '防城港', tiers: [{ month: 2040.0, hour: 20.7, names: ['港口区', '防城区', '上思县', '东兴市'] }] },
+    { city: '钦州', tiers: [{ month: 2040.0, hour: 20.7, names: ['钦南区', '钦北区', '灵山县', '浦北县'] }] },
+    { city: '贵港', tiers: [{ month: 2040.0, hour: 20.7, names: ['港北区', '港南区', '覃塘区', '平南县', '桂平市'] }] },
+    { city: '玉林', tiers: [{ month: 2040.0, hour: 20.7, names: ['玉州区', '福绵区', '容县', '陆川县', '博白县', '兴业县', '北流市'] }] },
+    { city: '百色', tiers: [{ month: 1870.0, hour: 19.0, names: ['右江区', '田阳区', '田东县', '德保县', '那坡县', '凌云县', '乐业县', '田林县', '西林县', '隆林各族自治县', '靖西市', '平果市'] }] },
+    { city: '贺州', tiers: [{ month: 1870.0, hour: 19.0, names: ['八步区', '平桂区', '昭平县', '钟山县', '富川瑶族自治县'] }] },
+    { city: '河池', tiers: [{ month: 1870.0, hour: 19.0, names: ['金城江区', '宜州区', '南丹县', '天峨县', '凤山县', '东兰县', '罗城仫佬族自治县', '环江毛南族自治县', '巴马瑶族自治县', '都安瑶族自治县', '大化瑶族自治县'] }] },
+    { city: '来宾', tiers: [{ month: 1870.0, hour: 19.0, names: ['兴宾区', '忻城县', '象州县', '武宣县', '金秀瑶族自治县', '合山市'] }] },
+    { city: '崇左', tiers: [{ month: 1870.0, hour: 19.0, names: ['江州区', '扶绥县', '宁明县', '龙州县', '大新县', '天等县', '凭祥市'] }] },
+  ] },
+  { province: '新疆', cities: [
+    { city: '乌鲁木齐', tiers: [{ month: 2270.0, hour: 22.7, names: ['天山区', '沙依巴克区', '新市区', '水磨沟区', '头屯河区', '达坂城区', '米东区', '乌鲁木齐县'] }] },
+    { city: '克拉玛依', tiers: [{ month: 2270.0, hour: 22.7, names: ['独山子区', '克拉玛依区', '白碱滩区', '乌尔禾区'] }] },
+    { city: '吐鲁番', tiers: [
+      { month: 1930.0, hour: 19.3, names: ['高昌区'] },
+      { month: 2080.0, hour: 20.8, names: ['鄯善县'] },
+      { month: 1930.0, hour: 19.3, names: ['托克逊县'] },
+    ] },
+    { city: '哈密', tiers: [
+      { month: 2080.0, hour: 20.8, names: ['伊州区'] },
+      { month: 1930.0, hour: 19.3, names: ['巴里坤哈萨克自治县', '伊吾县'] },
+    ] },
+    { city: '昌吉', tiers: [{ month: 2080.0, hour: 20.8, names: ['昌吉市', '阜康市', '呼图壁县', '玛纳斯县', '奇台县', '吉木萨尔县', '木垒哈萨克自治县'] }] },
+    { city: '博尔塔拉', tiers: [{ month: 1930.0, hour: 19.3, names: ['博乐市', '阿拉山口市', '精河县', '温泉县'] }] },
+    { city: '巴音郭楞', tiers: [
+      { month: 2080.0, hour: 20.8, names: ['库尔勒市'] },
+      { month: 1930.0, hour: 19.3, names: ['轮台县', '尉犁县'] },
+      { month: 2080.0, hour: 20.8, names: ['若羌县'] },
+      { month: 1930.0, hour: 19.3, names: ['且末县', '焉耆回族自治县', '和静县', '和硕县', '博湖县'] },
+    ] },
+    { city: '阿克苏', tiers: [
+      { month: 2080.0, hour: 20.8, names: ['阿克苏市', '库车市'] },
+      { month: 1930.0, hour: 19.3, names: ['温宿县', '沙雅县', '新和县', '拜城县', '乌什县', '阿瓦提县', '柯坪县'] },
+    ] },
+    { city: '克州', tiers: [{ month: 1930.0, hour: 19.3, names: ['阿图什市', '阿克陶县', '阿合奇县', '乌恰县'] }] },
+    { city: '喀什', tiers: [
+      { month: 2080.0, hour: 20.8, names: ['喀什市', '疏附县', '疏勒县'] },
+      { month: 1930.0, hour: 19.3, names: ['英吉沙县'] },
+      { month: 2080.0, hour: 20.8, names: ['泽普县'] },
+      { month: 1930.0, hour: 19.3, names: ['莎车县', '叶城县', '麦盖提县'] },
+      { month: 2080.0, hour: 20.8, names: ['岳普湖县', '伽师县', '巴楚县', '塔什库尔干塔吉克自治县'] },
+    ] },
+    { city: '和田', tiers: [{ month: 1930.0, hour: 19.3, names: ['和田市', '和田县', '墨玉县', '皮山县', '洛浦县', '策勒县', '于田县', '民丰县'] }] },
+    { city: '伊犁', tiers: [
+      { month: 2080.0, hour: 20.8, names: ['伊宁市', '奎屯市', '霍尔果斯市'] },
+      { month: 1930.0, hour: 19.3, names: ['伊宁县', '察布查尔锡伯自治县', '霍城县', '巩留县', '新源县', '昭苏县'] },
+      { month: 2080.0, hour: 20.8, names: ['特克斯县'] },
+      { month: 1930.0, hour: 19.3, names: ['尼勒克县'] },
+    ] },
+    { city: '塔城', tiers: [
+      { month: 1930.0, hour: 19.3, names: ['塔城市'] },
+      { month: 2080.0, hour: 20.8, names: ['乌苏市', '沙湾市'] },
+      { month: 1930.0, hour: 19.3, names: ['额敏县', '托里县', '裕民县', '和布克赛尔蒙古自治县'] },
+    ] },
+    { city: '阿勒泰', tiers: [{ month: 1930.0, hour: 19.3, names: ['阿勒泰市', '布尔津县', '富蕴县', '福海县', '哈巴河县', '青河县', '吉木乃县'] }] },
+    { city: '自治区直辖县级行政区', tiers: [
+      { month: 2080.0, hour: 20.8, names: ['石河子市', '阿拉尔市', '图木舒克市', '五家渠市'] },
+      { month: 1930.0, hour: 19.3, names: ['北屯市'] },
+      { month: 2080.0, hour: 20.8, names: ['铁门关市'] },
+      { month: 1930.0, hour: 19.3, names: ['双河市'] },
+      { month: 2080.0, hour: 20.8, names: ['可克达拉市'] },
+      { month: 1930.0, hour: 19.3, names: ['昆玉市'] },
+      { month: 2080.0, hour: 20.8, names: ['胡杨河市', '新星市'] },
+      { month: 1930.0, hour: 19.3, names: ['白杨市'] },
+    ] },
+  ] },
+  { province: '宁夏', cities: [
+    { city: '银川', tiers: [{ month: 2235.0, hour: 22.0, names: ['兴庆区', '西夏区', '金凤区', '永宁县', '贺兰县', '灵武市'] }] },
+    { city: '石嘴山', tiers: [{ month: 2080.0, hour: 20.0, names: ['大武口区', '惠农区', '平罗县'] }] },
+    { city: '吴忠', tiers: [{ month: 2080.0, hour: 20.0, names: ['利通区', '红寺堡区', '盐池县', '同心县', '青铜峡市'] }] },
+    { city: '固原', tiers: [{ month: 2080.0, hour: 20.0, names: ['原州区', '西吉县', '隆德县', '泾源县', '彭阳县'] }] },
+    { city: '中卫', tiers: [{ month: 2080.0, hour: 20.0, names: ['沙坡头区', '中宁县', '海原县'] }] },
+  ] },
+  { province: '甘肃', cities: [
+    { city: '兰州', tiers: [{ month: 2200.0, hour: 22.0, names: ['城关区', '七里河区', '西固区', '安宁区', '红古区', '永登县', '皋兰县', '榆中县'] }] },
+    { city: '金昌', tiers: [{ month: 2130.0, hour: 21.5, names: ['金川区', '永昌县'] }] },
+    { city: '白银', tiers: [{ month: 2130.0, hour: 21.5, names: ['白银区', '平川区', '靖远县', '会宁县', '景泰县'] }] },
+    { city: '天水', tiers: [{ month: 2130.0, hour: 21.5, names: ['秦州区', '麦积区', '清水县', '秦安县', '甘谷县', '武山县', '张家川回族自治县'] }] },
+    { city: '武威', tiers: [{ month: 2080.0, hour: 21.0, names: ['凉州区', '民勤县', '古浪县', '天祝藏族自治县'] }] },
+    { city: '张掖', tiers: [{ month: 2080.0, hour: 21.0, names: ['甘州区', '肃南裕固族自治县', '民乐县', '临泽县', '高台县', '山丹县'] }] },
+    { city: '平凉', tiers: [{ month: 2080.0, hour: 21.0, names: ['崆峒区', '泾川县', '灵台县', '崇信县', '庄浪县', '静宁县', '华亭市'] }] },
+    { city: '酒泉', tiers: [{ month: 2130.0, hour: 21.5, names: ['肃州区', '金塔县', '瓜州县', '肃北蒙古族自治县', '阿克塞哈萨克族自治县', '玉门市', '敦煌市'] }] },
+    { city: '庆阳', tiers: [{ month: 2080.0, hour: 21.0, names: ['西峰区', '庆城县', '环县', '华池县', '合水县', '正宁县', '宁县', '镇原县'] }] },
+    { city: '定西', tiers: [{ month: 2080.0, hour: 21.0, names: ['安定区', '通渭县', '陇西县', '渭源县', '临洮县', '漳县', '岷县'] }] },
+    { city: '陇南', tiers: [{ month: 2080.0, hour: 21.0, names: ['武都区', '成县', '文县', '宕昌县', '康县', '西和县', '礼县', '徽县', '两当县'] }] },
+    { city: '临夏', tiers: [{ month: 2080.0, hour: 21.0, names: ['临夏市', '临夏县', '康乐县', '永靖县', '广河县', '和政县', '东乡族自治县', '积石山保安族东乡族撒拉族自治县'] }] },
+    { city: '甘南', tiers: [{ month: 2080.0, hour: 21.0, names: ['合作市', '临潭县', '卓尼县', '舟曲县', '迭部县', '玛曲县', '碌曲县', '夏河县'] }] },
+  ] },
+  { province: '青海', cities: [
+    { city: '西宁', tiers: [{ month: 2080.0, hour: 20.0, names: ['城东区', '城中区', '城西区', '城北区', '湟中区', '大通回族土族自治县', '湟源县'] }] },
+    { city: '海东', tiers: [{ month: 2080.0, hour: 20.0, names: ['乐都区', '平安区', '民和回族土族自治县', '互助土族自治县', '化隆回族自治县', '循化撒拉族自治县'] }] },
+    { city: '海北', tiers: [{ month: 2080.0, hour: 20.0, names: ['门源回族自治县', '祁连县', '海晏县', '刚察县'] }] },
+    { city: '黄南', tiers: [{ month: 2080.0, hour: 20.0, names: ['同仁市', '尖扎县', '泽库县', '河南蒙古族自治县'] }] },
+    { city: '海南', tiers: [{ month: 2080.0, hour: 20.0, names: ['共和县', '同德县', '贵德县', '兴海县', '贵南县'] }] },
+    { city: '果洛', tiers: [{ month: 2080.0, hour: 20.0, names: ['玛沁县', '班玛县', '甘德县', '达日县', '久治县', '玛多县'] }] },
+    { city: '玉树', tiers: [{ month: 2080.0, hour: 20.0, names: ['玉树市', '杂多县', '称多县', '治多县', '囊谦县', '曲麻莱县'] }] },
+    { city: '海西', tiers: [{ month: 2080.0, hour: 20.0, names: ['格尔木市', '德令哈市', '茫崖市', '乌兰县', '都兰县', '天峻县'] }] },
+  ] },
+  { province: '西藏', cities: [
+    { city: '拉萨', tiers: [{ month: 2520.0, hour: 25.0, names: ['城关区', '堆龙德庆区', '达孜区', '林周县', '当雄县', '尼木县', '曲水县', '墨竹工卡县'] }] },
+    { city: '日喀则', tiers: [{ month: 2520.0, hour: 25.0, names: ['桑珠孜区', '南木林县', '江孜县', '定日县', '萨迦县', '拉孜县', '昂仁县', '谢通门县', '白朗县', '仁布县', '康马县', '定结县', '仲巴县', '亚东县', '吉隆县', '聂拉木县', '萨嘎县', '岗巴县'] }] },
+    { city: '昌都', tiers: [{ month: 2520.0, hour: 25.0, names: ['卡若区', '江达县', '贡觉县', '类乌齐县', '丁青县', '察雅县', '八宿县', '左贡县', '芒康县', '洛隆县', '边坝县'] }] },
+    { city: '林芝', tiers: [{ month: 2520.0, hour: 25.0, names: ['巴宜区', '工布江达县', '墨脱县', '波密县', '察隅县', '朗县', '米林市'] }] },
+    { city: '山南', tiers: [{ month: 2520.0, hour: 25.0, names: ['乃东区', '扎囊县', '贡嘎县', '桑日县', '琼结县', '曲松县', '措美县', '洛扎县', '加查县', '隆子县', '浪卡子县', '错那市'] }] },
+    { city: '那曲', tiers: [{ month: 2520.0, hour: 25.0, names: ['色尼区', '嘉黎县', '比如县', '聂荣县', '安多县', '申扎县', '索县', '班戈县', '巴青县', '尼玛县', '双湖县'] }] },
+    { city: '阿里', tiers: [{ month: 2520.0, hour: 25.0, names: ['普兰县', '札达县', '噶尔县', '日土县', '革吉县', '改则县', '措勤县'] }] },
+  ] },
+  { province: '吉林', cities: [
+    { city: '长春', tiers: [
+      { month: 2230.0, hour: 22.0, names: ['南关区', '宽城区', '朝阳区', '二道区', '绿园区', '双阳区', '九台区'] },
+      { month: 1870.0, hour: 19.0, names: ['农安县', '榆树市', '德惠市', '公主岭市'] },
+    ] },
+    { city: '吉林', tiers: [
+      { month: 2020.0, hour: 20.5, names: ['昌邑区', '龙潭区', '船营区', '丰满区'] },
+      { month: 1870.0, hour: 19.0, names: ['永吉县'] },
+      { month: 2020.0, hour: 20.5, names: ['吉林中国新加坡食品区'] },
+      { month: 1870.0, hour: 19.0, names: ['蛟河市', '桦甸市', '舒兰市', '磐石市'] },
+    ] },
+    { city: '四平', tiers: [{ month: 1870.0, hour: 19.0, names: ['铁西区', '铁东区', '梨树县', '伊通满族自治县', '双辽市'] }] },
+    { city: '辽源', tiers: [{ month: 1870.0, hour: 19.0, names: ['龙山区', '西安区', '东丰县', '东辽县'] }] },
+    { city: '通化', tiers: [{ month: 1870.0, hour: 19.0, names: ['东昌区', '二道江区', '通化县', '辉南县', '柳河县', '梅河口市', '集安市'] }] },
+    { city: '白山', tiers: [
+      { month: 2020.0, hour: 20.5, names: ['浑江区', '江源区'] },
+      { month: 1870.0, hour: 19.0, names: ['抚松县', '靖宇县', '长白朝鲜族自治县', '临江市'] },
+    ] },
+    { city: '松原', tiers: [
+      { month: 2020.0, hour: 20.5, names: ['宁江区'] },
+      { month: 1870.0, hour: 19.0, names: ['前郭尔罗斯蒙古族自治县', '长岭县', '乾安县', '扶余市'] },
+    ] },
+    { city: '白城', tiers: [{ month: 1870.0, hour: 19.0, names: ['洮北区', '镇赉县', '通榆县', '洮南市', '大安市'] }] },
+    { city: '延边', tiers: [
+      { month: 2020.0, hour: 20.5, names: ['延吉市'] },
+      { month: 1870.0, hour: 19.0, names: ['图们市', '敦化市'] },
+      { month: 2020.0, hour: 20.5, names: ['珲春市'] },
+      { month: 1870.0, hour: 19.0, names: ['龙井市', '和龙市', '汪清县', '安图县'] },
+      { month: 2020.0, hour: 20.5, names: ['长白山保护开发区'] },
+    ] },
+  ] },
+  { province: '黑龙江', cities: [
+    { city: '哈尔滨', tiers: [
+      { month: 2350.0, hour: 23.0, names: ['道里区', '南岗区', '道外区', '平房区', '松北区', '香坊区'] },
+      { month: 2150.0, hour: 21.0, names: ['呼兰区', '阿城区', '双城区'] },
+      { month: 2050.0, hour: 20.0, names: ['依兰县', '方正县', '宾县', '巴彦县', '木兰县', '通河县', '延寿县', '尚志市', '五常市'] },
+    ] },
+    { city: '齐齐哈尔', tiers: [
+      { month: 2150.0, hour: 21.0, names: ['龙沙区', '建华区', '铁锋区', '昂昂溪区', '富拉尔基区', '碾子山区', '梅里斯达斡尔族区'] },
+      { month: 2050.0, hour: 20.0, names: ['龙江县', '依安县', '泰来县', '甘南县', '富裕县', '克山县', '克东县', '拜泉县', '讷河市'] },
+    ] },
+    { city: '鸡西', tiers: [
+      { month: 2150.0, hour: 21.0, names: ['鸡冠区', '恒山区', '滴道区', '梨树区', '城子河区', '麻山区'] },
+      { month: 2050.0, hour: 20.0, names: ['鸡东县', '虎林市', '密山市'] },
+    ] },
+    { city: '鹤岗', tiers: [
+      { month: 2150.0, hour: 21.0, names: ['向阳区', '工农区', '南山区', '兴安区', '东山区', '兴山区'] },
+      { month: 2050.0, hour: 20.0, names: ['萝北县', '绥滨县'] },
+    ] },
+    { city: '双鸭山', tiers: [
+      { month: 2150.0, hour: 21.0, names: ['尖山区', '岭东区', '四方台区', '宝山区'] },
+      { month: 2050.0, hour: 20.0, names: ['集贤县', '友谊县', '宝清县', '饶河县'] },
+    ] },
+    { city: '大庆', tiers: [
+      { month: 2350.0, hour: 23.0, names: ['萨尔图区', '龙凤区', '让胡路区', '红岗区', '大同区'] },
+      { month: 2050.0, hour: 20.0, names: ['肇州县', '肇源县', '林甸县', '杜尔伯特蒙古族自治县'] },
+    ] },
+    { city: '伊春', tiers: [{ month: 2150.0, hour: 21.0, names: ['伊美区', '乌翠区', '友好区', '嘉荫县', '汤旺县', '丰林县', '大箐山县', '南岔县', '金林区', '铁力市'] }] },
+    { city: '佳木斯', tiers: [
+      { month: 2150.0, hour: 21.0, names: ['向阳区', '前进区', '东风区', '郊区'] },
+      { month: 2050.0, hour: 20.0, names: ['桦南县', '桦川县', '汤原县', '同江市', '富锦市'] },
+      { month: 2150.0, hour: 21.0, names: ['抚远市'] },
+    ] },
+    { city: '七台河', tiers: [
+      { month: 2150.0, hour: 21.0, names: ['新兴区', '桃山区', '茄子河区'] },
+      { month: 2050.0, hour: 20.0, names: ['勃利县'] },
+    ] },
+    { city: '牡丹江', tiers: [
+      { month: 2150.0, hour: 21.0, names: ['东安区', '阳明区', '爱民区', '西安区'] },
+      { month: 2050.0, hour: 20.0, names: ['林口县'] },
+      { month: 2150.0, hour: 21.0, names: ['绥芬河市'] },
+      { month: 2050.0, hour: 20.0, names: ['海林市', '宁安市', '穆棱市', '东宁市'] },
+    ] },
+    { city: '黑河', tiers: [
+      { month: 2150.0, hour: 21.0, names: ['爱辉区'] },
+      { month: 2050.0, hour: 20.0, names: ['逊克县', '孙吴县', '北安市', '五大连池市', '嫩江市', '五大连池风景区'] },
+    ] },
+    { city: '绥化', tiers: [
+      { month: 2150.0, hour: 21.0, names: ['北林区'] },
+      { month: 2050.0, hour: 20.0, names: ['望奎县', '兰西县', '青冈县', '庆安县', '明水县', '绥棱县', '安达市', '肇东市', '海伦市'] },
+    ] },
+    { city: '大兴安岭', tiers: [{ month: 2150.0, hour: 21.0, names: ['漠河市', '呼玛县', '塔河县', '加格达奇区', '松岭区', '新林区', '呼中区'] }] },
+  ] },
+];
+
+function buildRegionRows(): MinWageRow[] {
+  const rows: MinWageRow[] = [];
+  for (const p of REGION_DATA) {
+    for (const t of p.tiers) {
+      for (const region of t.names) {
+        rows.push(new MinWageRow(p.province, region, t.month, t.hour));
+      }
     }
   }
-  return m;
-})();
+  return rows;
+}
 
-/** `${省}/${地区}` → 标准行；模块级建一次，查询 O(1)。 */
-const BY_REGION: Map<string, MinWageRow> = (() => {
-  const m: Map<string, MinWageRow> = new Map<string, MinWageRow>();
-  for (const r of MIN_WAGE_ROWS) {
-    m.set(`${r.province}/${r.region}`, r);
+function buildCountyRows(): MinWageCountyRow[] {
+  const rows: MinWageCountyRow[] = [];
+  for (const p of COUNTY_DATA) {
+    for (const city of p.cities) {
+      for (const t of city.tiers) {
+        for (const county of t.names) {
+          rows.push(new MinWageCountyRow(
+            p.province, city.city, county, t.month, t.hour));
+        }
+      }
+    }
   }
-  return m;
-})();
+  return rows;
+}
 
-/** 某省下的地区名（保序；返回的是只读共享数组，调用方不要原地改）。 */
+/** 全部地级行政区（顺序：省份顺序 + 省内原顺序）。 */
+export const MIN_WAGE_ROWS: MinWageRow[] = buildRegionRows();
+
+/** 全部县区（顺序：省份 → 市 → divisions.py 中的县区顺序）。 */
+export const MIN_WAGE_COUNTY_ROWS: MinWageCountyRow[] = buildCountyRows();
+
+/** 省份 → 该省地级行政区（保序）；模块级建一次，查询 O(1)。 */
+const BY_PROVINCE: Map<string, string[]> = new Map<string, string[]>();
+const BY_REGION: Map<string, MinWageRow> = new Map<string, MinWageRow>();
+for (const row of MIN_WAGE_ROWS) {
+  const regions: string[] | undefined = BY_PROVINCE.get(row.province);
+  if (regions === undefined) {
+    BY_PROVINCE.set(row.province, [row.region]);
+  } else {
+    regions.push(row.region);
+  }
+  BY_REGION.set(`${row.province}/${row.region}`, row);
+}
+
+/** `${省}/${市}` → 县区名列表（保序）。 */
+const COUNTIES_BY_CITY: Map<string, string[]> = new Map<string, string[]>();
+/** `${省}/${市}/${县区}` → 县区标准行；模块级建一次，查询 O(1)。 */
+const COUNTY_BY_KEY: Map<string, MinWageCountyRow> =
+  new Map<string, MinWageCountyRow>();
+for (const row of MIN_WAGE_COUNTY_ROWS) {
+  const key: string = `${row.province}/${row.city}`;
+  const counties: string[] | undefined = COUNTIES_BY_CITY.get(key);
+  if (counties === undefined) {
+    COUNTIES_BY_CITY.set(key, [row.county]);
+  } else {
+    counties.push(row.county);
+  }
+  COUNTY_BY_KEY.set(`${key}/${row.county}`, row);
+}
+
+/** 某省下的地级行政区名（保序；返回只读共享数组，调用方不要原地改）。 */
 export function minWageRegions(province: string): string[] {
   return BY_PROVINCE.get(province) ?? [];
 }
 
-/** 查某省某地区的标准；查不到返回 null（**不静默替换成别的城市**）。 */
+/** 查某省某地级市的标准；查不到返回 null（**不静默替换成别的城市**）。 */
 export function minWageOf(province: string, region: string): MinWageRow | null {
   return BY_REGION.get(`${province}/${region}`) ?? null;
 }
 
-/** 全省第一个地区（“全省未细分”场景，与桌面版 get(p) 行为一致）。 */
+/** 某省某市下辖的县区名（保序；不设县区的市返回空数组）。 */
+export function minWageCounties(province: string, city: string): string[] {
+  return COUNTIES_BY_CITY.get(`${province}/${city}`) ?? [];
+}
+
+/** 查某省某市某县区的标准；查不到返回 null。 */
+export function minWageCountyOf(province: string, city: string,
+                                 county: string): MinWageCountyRow | null {
+  return COUNTY_BY_KEY.get(`${province}/${city}/${county}`) ?? null;
+}
+
+/** 取某地标准：county 为空取市级行，非空取县区行；查不到返回 null。 */
+export function minWageAt(province: string, city: string,
+                            county: string): MinWageRow | null {
+  if (county.length === 0) {
+    return BY_REGION.get(`${province}/${city}`) ?? null;
+  }
+  const c: MinWageCountyRow | null =
+    COUNTY_BY_KEY.get(`${province}/${city}/${county}`) ?? null;
+  if (c === null) {
+    return null;
+  }
+  return new MinWageRow(c.province, c.city, c.month, c.hour);
+}
+
+/** 全省第一个地级行政区（“全省未细分”场景，与桌面版 get(p) 行为一致）。 */
 export function minWageFirst(province: string): MinWageRow | null {
   const regions: string[] | undefined = BY_PROVINCE.get(province);
   if (regions === undefined || regions.length === 0) {

@@ -27,7 +27,13 @@ PyInstaller 不能交叉编译（Windows 上打不出 Linux 可执行文件）�
     python scripts/pack_all.py rpm          # 强制 rpm 流程（需 rpmbuild，见 pack_rpm.py）
     python scripts/pack_all.py all          # Linux 上一次出齐 deb + rpm
     python scripts/pack_all.py deb --keep   # --keep 透传给底层脚本（保留中间目录）
+    python scripts/pack_all.py --skip-preflight  # 跳过打包前的自动检查（不推荐）
     python scripts/pack_all.py --help
+
+打包前自动检查（scripts/preflight.py，失败则中止打包）：
+  版本号一致（installer.iss / harmony-app/package.json / AppScope/app.json5）
+  + git diff --check + 最低工资数据一致性（scripts/sync_minwage.py --check）。
+  需要更严格的检查可手动跑 scripts/check_all.py 或 scripts/preflight.py --full。
 
 双击入口（都是本脚本的薄壳，参数原样透传）::
 
@@ -147,6 +153,8 @@ def run_target(target: str, extra: list[str]) -> int:
 
 
 def main(argv: list[str]) -> int:
+    skip_preflight = "--skip-preflight" in argv
+    argv = [a for a in argv if a != "--skip-preflight"]
     target, extra, want_help = parse_args(argv)
     if want_help:
         print(__doc__)
@@ -167,6 +175,19 @@ def main(argv: list[str]) -> int:
         print(f"\n[FATAL] {hint}")
         print("        一键入口：Windows 用 一键打包.bat；Linux 用 ./一键打包.sh [deb|rpm|all]")
         return 2
+
+    # 打包前自动检查（版本 / git 空白 / 最低工资数据）；失败则中止，避免带病出包
+    if skip_preflight:
+        print("\n[preflight] 已通过 --skip-preflight 跳过")
+    else:
+        print("\n[preflight] 发布前检查（版本号 / git diff --check / 最低工资数据）...")
+        pre = subprocess.run([str(venv_python()), str(SCRIPTS / "preflight.py")],
+                             cwd=str(ROOT)).returncode
+        if pre != 0:
+            print(f"\n[FATAL] 发布前检查失败（退出码 {pre}），已中止打包。")
+            print("        修复后重试；确需跳过可追加 --skip-preflight")
+            return pre if pre > 0 else 1
+        print("[preflight] 检查通过，开始打包。", flush=True)
 
     # `all`：依次构建 deb + rpm。⚠ PyInstaller 不能复用，两个包各跑一遍，耗时翻倍。
     if target == "all":

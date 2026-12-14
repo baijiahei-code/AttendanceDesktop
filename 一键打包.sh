@@ -18,6 +18,7 @@
 #   ./一键打包.sh harmony           # 鸿蒙 HAP
 #   ./一键打包.sh harmony --install # 鸿蒙 HAP + 安装到设备并启动
 #   ./一键打包.sh harmony --check   # 只自检鸿蒙工具链
+#   ./一键打包.sh --skip-preflight # 跳过打包前自动检查（不推荐）
 #   ./一键打包.sh --help            # 显示帮助
 #
 # 首次使用桌面版请先建好环境：  bash scripts/setup_linux.sh
@@ -34,7 +35,7 @@ set -e
 cd "$(dirname "$0")"
 
 usage() {
-    sed -n '3,26p' "$0" | sed 's/^# \{0,1\}//'
+    sed -n '3,27p' "$0" | sed 's/^# \{0,1\}//'
 }
 
 case "${1:-}" in

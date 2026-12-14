@@ -7,11 +7,10 @@
 
 ```
 harmony-app/
-├─ core/       纯 TS 逻辑层（模型 / 核算 / 节假日 / 最低工资表 / 导出）
-├─ tests/      Vitest 单测 + 与桌面版 Python 的数值对拍（共 141 例，对拍需本地生成基准）
+├─ core/       纯 TS 逻辑层（模型 / 核算 / 节假日 / 最低工资表 341 地级 + 2866 县区 / 导出）
+├─ tests/      Vitest 单测 + 与桌面版 Python 的数值对拍（共 147 例，对拍需本地生成基准）
 ├─ fixtures/   对拍基准目录（`baseline.json` 含真实工资，**本地生成、不入库**）
 ├─ scripts/    对拍导出、数据表导出、HAP 构建等工具
-├─ docs/       移植方案与进度
 └─ harmony/    鸿蒙工程（DevEco Studio 工程，2in1 / target API 26，兼容 API 24）
 ```
 
@@ -29,7 +28,7 @@ npm test          # 单元用例（纯逻辑）+ 对拍用例（需本地生成 
 ```
 
 > 仓库里**不带** `fixtures/baseline.json`（含真实工资）：没有该文件时对拍分支自动 skip，
-> 只跑 87 个单元用例；自己生成后变 141 个（生成方法见「数据与隐私」）。
+> 只跑 93 个单元用例；自己生成后变 147 个（生成方法见「数据与隐私」）。
 
 ## 构建 HAP
 
@@ -211,7 +210,7 @@ java -jar "D:\DevEco Studio\sdk\default\openharmony\toolchains\lib\app_check_too
 
   ```powershell
   .venv\Scripts\python.exe harmony-app\scripts\dump_baseline.py   # 生成对拍基准
-  npm test                                                        # 现在会跑满 141 例
+  npm test                                                        # 现在会跑满 147 例
   ```
 
   基准缺失时 `tests/parity.test.ts` 会自动 skip 对拍分支（其余用例照常跑）。
@@ -226,8 +225,8 @@ java -jar "D:\DevEco Studio\sdk\default\openharmony\toolchains\lib\app_check_too
 | 月份跳转 | 点月份按钮弹月历，可直接选任意年月 | `‹ 上月` / `下月 ›`，或用左侧「历史月份」列表跳转 | ArkUI 没有内置月历控件；历史月份列表同样可以直接点进去 |
 | 平台 | Windows / Linux | HarmonyOS PC（2in1） | — |
 
-核算公式、最低工资数据表、节假日表、工资项目录、报表分组**与桌面版完全一致**
-（`tests/parity.test.ts` 用桌面版真实账本做了 54 例逐字段对拍）；另外 `tests/` 里还有 87 个纯逻辑用例。
+核算公式、最低工资数据表（含省 / 市 / 县区三级）、节假日表、工资项目录、报表分组**与桌面版完全一致**
+（`tests/parity.test.ts` 用桌面版真实账本做了 54 例逐字段对拍）；另外 `tests/` 里还有 93 个纯逻辑用例。
 
 > ⚠ 两端**不能直接互换存档**：字段结构同构（`MonthBook.to_dict()`），但桌面版是每月独立 JSON 文件，
 > 鸿蒙版是 Preferences 键值库 —— 装载方式不同，只能在各自的设备上录入。

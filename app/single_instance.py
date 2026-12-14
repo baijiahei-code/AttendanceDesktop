@@ -8,8 +8,9 @@
 实现原理（Qt 自带的本地 IPC，不依赖第三方库、不写磁盘锁文件）：
 
 * 第一个实例创建 `QLocalServer` 并监听一个名字唯一的管道 / socket；
-* 后续实例先用 `QLocalSocket` 去连接它 —— 连上说明"已经有一个在跑"，
-  发一个字节表示"请把窗口显示出来"，然后自己立刻退出（退出码 0）。
+* 后续实例先用 `QLocalSocket` 去连接它，发送唤醒请求并等待心跳应答 `ok`：
+  - 收到应答 → 旧实例存活且事件循环正常，本次启动退出（退出码 0）；
+  - 连接失败 / 超时无应答 → 旧实例已退出或卡死，本次启动直接新建窗口，不再被假死实例拦住。
 
 平台差异：Windows 用命名管道（进程退出即回收），Linux/macOS 用
 `$TMPDIR` 下的 socket 文件 —— 上一实例被强杀时文件会残留，
@@ -21,7 +22,9 @@
 
 import getpass
 import os
+import time
 
+from PySide6.QtCore import QCoreApplication
 from PySide6.QtNetwork import QAbstractSocket, QLocalServer, QLocalSocket
 
 # 服务名：带版本号，将来改通信格式时可以直接换名字（新旧版本互不干扰）
@@ -29,9 +32,13 @@ _SERVER_BASE = "AttendanceDesktop-instance-v1"
 
 # 第二个实例发来的内容（当前只有"请显示窗口"一种请求，内容不参与判断）
 _ACTIVATE_REQUEST = b"activate\n"
+# 旧实例心跳应答：新实例只有在规定时间内收到它，才认为旧实例真的可用
+_ACK = b"ok\n"
 
 # 连接 / 收发数据的最长等待毫秒数：本机 IPC，正常都在毫秒级
 _TIMEOUT_MS = 500
+# 等待旧实例心跳应答的时限：超过则视为旧实例卡死，让新实例直接启动
+_ACK_TIMEOUT_MS = 1000
 
 
 def allow_multi_instance() -> bool:
@@ -48,11 +55,38 @@ def server_name() -> str:
     return f"{_SERVER_BASE}-{user}" if user else _SERVER_BASE
 
 
-def notify_existing(timeout_ms: int = _TIMEOUT_MS) -> bool:
+def _wait_ack(sock: QLocalSocket, timeout_ms: int) -> bool:
+    """等待旧实例的 `ok` 心跳应答；超时 / 断开 / 收到异常内容都返回 False。"""
+    deadline = time.monotonic() + max(0, timeout_ms) / 1000.0
+    received = b""
+    app = QCoreApplication.instance()
+    while True:
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            return False
+        wait_ms = max(1, min(50, int(remaining * 1000)))
+        if sock.bytesAvailable() == 0:
+            sock.waitForReadyRead(wait_ms)
+        if sock.bytesAvailable() > 0:
+            received += bytes(sock.readAll())
+            if received.startswith(_ACK):
+                return True
+            if not _ACK.startswith(received):
+                return False
+        elif sock.state() != QLocalSocket.LocalSocketState.ConnectedState:
+            # 对端已断开且没发出应答 → 视为旧实例未响应
+            return False
+        # 同进程测试 / 旧实例在本线程时，需要让服务端有机会处理 newConnection
+        if app is not None:
+            app.processEvents()
+
+
+def notify_existing(timeout_ms: int = _TIMEOUT_MS,
+                    ack_timeout_ms: int = _ACK_TIMEOUT_MS) -> bool:
     """尝试唤醒已运行的实例。
 
-    返回 True = 已有一个在跑（且已请求它把窗口调到前台），本次启动应当退出；
-    返回 False = 没有实例在跑，可以正常启动。
+    返回 True = 已有一个在跑且心跳应答正常（已请求它把窗口调到前台），本次启动应当退出；
+    返回 False = 没有实例在跑，或旧实例在超时内没有心跳应答（卡死），可以正常启动。
     """
     sock = QLocalSocket()
     sock.connectToServer(server_name())
@@ -62,12 +96,15 @@ def notify_existing(timeout_ms: int = _TIMEOUT_MS) -> bool:
         return False
     sock.write(_ACTIVATE_REQUEST)
     sock.flush()
-    sock.waitForBytesWritten(timeout_ms)
-    sock.disconnectFromServer()
-    # 对端可能已经先断开（届时 socket 已是 Unconnected）→ 直接等会刷 Qt 警告
+    # flush() 可能已经把数据写完，此时 bytesToWrite()==0、waitForBytesWritten() 会返回 False，
+    # 因此只在缓冲区还有待写数据时才等待；真正的存活判据是下面的心跳应答。
+    if sock.bytesToWrite() > 0:
+        sock.waitForBytesWritten(timeout_ms)
+    alive = _wait_ack(sock, ack_timeout_ms)
     if sock.state() != QLocalSocket.LocalSocketState.UnconnectedState:
-        sock.waitForDisconnected(timeout_ms)
-    return True
+        sock.disconnectFromServer()
+    sock.abort()
+    return alive
 
 
 class InstanceServer(QLocalServer):
@@ -82,16 +119,20 @@ class InstanceServer(QLocalServer):
         self._on_activate = on_activate
         self.newConnection.connect(self._handle_connections)
 
-    def start(self) -> bool:
-        """开始监听。返回 False 表示 IPC 通道建不起来（不阻止程序启动）。"""
+    def start(self, probe_existing: bool = True) -> bool:
+        """开始监听。返回 False 表示 IPC 通道建不起来（不阻止程序启动）。
+
+        ``probe_existing=False`` 用于调用方（main.py）已经做过一次心跳探测：
+        旧实例无应答时不再重复等待，直接清理残留并尝试监听。
+        """
         if self.listen(server_name()):
             return True
         if self.serverError() != QAbstractSocket.SocketError.AddressInUseError:
             return False
         # 名字被占用，两种可能：
-        #  ① 真的还有实例在跑 → 让位（本实例不该抢）；
-        #  ② 上一实例被强杀，Linux/macOS 残留了 socket 文件 → 清掉再来。
-        if notify_existing():
+        #  ① 真的还有实例在跑且心跳正常 → 让位（本实例不该抢）；
+        #  ② 上一实例被强杀 / 卡死，未应答心跳 → 清理残留后再试。
+        if probe_existing and notify_existing():
             return False
         QLocalServer.removeServer(server_name())
         return self.listen(server_name())
@@ -102,7 +143,9 @@ class InstanceServer(QLocalServer):
         while self.hasPendingConnections():
             conn = self.nextPendingConnection()
             if conn is not None:
-                # 只关心"有人连过来"这个事实，请求内容不参与判断；
-                # 把连接收下并等它自然断开后回收，避免 socket 悬着。
+                # 先回心跳再置前窗口：只要事件循环还在跑，新实例就能立刻收到应答；
+                # 连上却回不了应答 → 说明本实例已卡死，新实例会超时后直接启动。
+                conn.write(_ACK)
+                conn.flush()
                 conn.disconnected.connect(conn.deleteLater)
             self._on_activate()

@@ -246,15 +246,16 @@ export async function testConnection(cfg: ApiConfig): Promise<ChatResult> {
   return await chatPost(cfg, '请只回复：ok', CHAT_TIMEOUT_SEC, false);
 }
 
-/** 联网查询最低工资（只走 API，不回退内置表）。 */
+/** 联网查询最低工资（只走 API，不回退内置表；county 为空表示按市标准）。 */
 export async function fetchWageApi(cfg: ApiConfig, province: string, region: string,
-                                   year: number, month: number): Promise<WageApiResult> {
+                                   year: number, month: number,
+                                   county: string = ''): Promise<WageApiResult> {
   const out: WageApiResult = new WageApiResult();
   if (!cfg.configured) {
     out.error = '未配置 API 地址（请先点「⚙️ API 设置」）';
     return out;
   }
-  const r: ChatResult = await chatPost(cfg, wagePrompt(province, region, year, month),
+  const r: ChatResult = await chatPost(cfg, wagePrompt(province, region, year, month, county),
     CHAT_TIMEOUT_SEC, true);
   if (!r.ok) {
     out.error = r.error;

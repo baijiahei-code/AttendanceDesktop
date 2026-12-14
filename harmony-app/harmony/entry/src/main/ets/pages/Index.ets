@@ -33,7 +33,9 @@ import { hilog } from '@kit.PerformanceAnalysisKit';
 import { util } from '@kit.ArkTS';
 import { compute, countAttendance, Result } from '../core/calc';
 import { pyGroupedFixed, pyGeneral } from '../core/num';
-import { MinWageRow, minWageOf, minWageRegions } from '../core/minwage.data';
+import {
+  MinWageRow, minWageAt, minWageOf, minWageRegions
+} from '../core/minwage.data';
 import { PAYITEM_DEFAULT_NAME, PAYITEM_GROUPS } from '../core/paycatalog';
 import { reportCsv, reportFileName, csvRow } from '../core/csv';
 import { ExportResult, Exporter } from '../model/Exporter';
@@ -69,6 +71,8 @@ const SAVE_DEBOUNCE_MS: number = 400;
 /** 首次安装（从未选过）时的默认工作地：与桌面版 `pages_params` 的兜底完全一致。 */
 const DEFAULT_PROVINCE: string = '安徽';
 const DEFAULT_REGION: string = '池州';
+/** 默认县区：空字符串 = 「（全市）」，按市标准。 */
+const DEFAULT_COUNTY: string = '';
 
 function pad2(n: number): string {
   return (n < 10 ? '0' : '') + n.toString();
@@ -145,9 +149,10 @@ struct Index {
   @Local fCompanyFundRate: string = '';
   @Local fMinWage: string = '';
   @Local fParttimeMin: string = '';
-  /** 参数页：最低工资地区选择（数据来自 core/minwage.data） */
+  /** 参数页：最低工资工作地选择（省 → 市 → 县区，数据来自 core/minwage.data） */
   @Local fProvince: string = '';
   @Local fRegion: string = '';
+  @Local fCounty: string = '';
   @Local wageHint: string = '';
   /** 报表导出状态文字 */
   @Local exportState: string = '';
@@ -1201,11 +1206,24 @@ struct Index {
     });
   }
 
-  // ---- 最低工资：按省 / 地区选（菜单在 ParamsPage 里，这里只管数据与落盘） ----
+  // ---- 最低工资：按省 / 市 / 县区选（菜单在 ParamsPage 里，这里只管数据与落盘） ----
+
+  /** 当前工作地对应的内置标准（县区为空 → 按市标准；查不到返回 null）。 */
+  private wageRowAt(province: string, region: string, county: string): MinWageRow | null {
+    return minWageAt(province, region, county);
+  }
+
+  /** 「省 · 市」或「省 · 市 · 县区」展示文本。 */
+  private placeLabel(): string {
+    if (this.fCounty.length > 0) {
+      return `${this.fProvince} · ${this.fRegion} · ${this.fCounty}`;
+    }
+    return `${this.fProvince} · ${this.fRegion}`;
+  }
 
   /**
    * 选省份（桌面版 `_on_province_changed` 同口径）：
-   * 记下省份 → 自动带出第一个地区 → 写入全局设置（工作地与月份无关）→ 按内置表填最低工资。
+   * 记下省份 → 自动带出第一个城市 → 县区置空（全市）→ 写入全局设置 → 按内置表填最低工资。
    */
   private pickProvince(p: string): void {
     if (this.isLocked) {
@@ -1213,19 +1231,20 @@ struct Index {
       return;
     }
     this.fProvince = p;
-    const regions: string[] = minWageRegions(p);
-    const first: string = regions.length > 0 ? regions[0] : '';
+    const cities: string[] = minWageRegions(p);
+    const first: string = cities.length > 0 ? cities[0] : '';
     this.fRegion = first;
+    this.fCounty = '';
     // ⚠ 必须落盘：工作地存的是「全局设置」（SettingsStorage），不是月度账本
     this.saveWorkRegion();
     if (first.length === 0) {
-      this.wageHint = `${p}：内置表没有地区，请手动填写最低工资`;
+      this.wageHint = `${p}：内置表没有城市，请手动填写最低工资`;
       return;
     }
-    this.applyRegionLocal(p, first);
+    this.applyRegionLocal(p, first, '');
   }
 
-  /** 选地区：写全局设置 → 按内置表填最低工资（桌面版 `_on_region_changed`）。 */
+  /** 选城市：县区重置为「（全市）」→ 写全局设置 → 按内置表填最低工资（桌面版 `_on_region_changed`）。 */
   private pickRegion(r: string): void {
     if (this.isLocked) {
       this.wageHint = '月份已锁定，无法修改工作地';
@@ -1236,18 +1255,37 @@ struct Index {
       return;
     }
     this.fRegion = r;
+    this.fCounty = '';
     this.saveWorkRegion();
-    this.applyRegionLocal(this.fProvince, r);
+    this.applyRegionLocal(this.fProvince, r, '');
+  }
+
+  /** 选县区（空字符串 = 「（全市）」，按市标准）：写全局设置 → 按内置表填最低工资。 */
+  private pickCounty(c: string): void {
+    if (this.isLocked) {
+      this.wageHint = '月份已锁定，无法修改工作地';
+      return;
+    }
+    if (this.fProvince.length === 0 || this.fRegion.length === 0) {
+      this.wageHint = '请先选择省份和城市';
+      return;
+    }
+    this.fCounty = c;
+    this.saveWorkRegion();
+    this.applyRegionLocal(this.fProvince, this.fRegion, c);
   }
 
   /**
    * 只从内置静态表取值填入（桌面版 `_apply_region_local`），不联网。
+   * county 为空 → 按市标准；非空 → 按县区档（core/minwage.data 的县区行）。
    * 会改写本月账本的 min_wage / parttime_min，并按锁定态联动加班费基数与公积金基数。
    */
-  private applyRegionLocal(province: string, region: string): void {
-    const row: MinWageRow | null = minWageOf(province, region);
+  private applyRegionLocal(province: string, region: string, county: string): void {
+    const row: MinWageRow | null = this.wageRowAt(province, region, county);
+    const place: string = county.length > 0 ? `${province} · ${region} · ${county}`
+      : `${province} · ${region}`;
     if (row === null) {
-      this.wageHint = `${province} ${region}：无内置标准，请手动填写`;
+      this.wageHint = `${place}：无内置标准，请手动填写`;
       return;
     }
     this.fMinWage = `${row.month}`;
@@ -1256,7 +1294,7 @@ struct Index {
     b.min_wage = row.month;
     b.parttime_min = row.hour;
     this.syncDerivedFromMinWage();
-    this.wageHint = `${row.month} 元/月 · ${row.hour} 元/时`;
+    this.wageHint = `${place}：${row.month} 元/月 · ${row.hour} 元/时`;
     this.refresh();
   }
 
@@ -1271,7 +1309,7 @@ struct Index {
     if (this.fProvince.length === 0 || this.fRegion.length === 0) {
       return;
     }
-    const row: MinWageRow | null = minWageOf(this.fProvince, this.fRegion);
+    const row: MinWageRow | null = this.wageRowAt(this.fProvince, this.fRegion, this.fCounty);
     if (row === null) {
       return;
     }
@@ -1288,16 +1326,16 @@ struct Index {
       b.fund_base = row.month;
       this.fFundBase = b.fund_base.toString();
     }
-    this.wageHint = `${row.month} 元/月 · ${row.hour} 元/时`;
+    this.wageHint = `${this.placeLabel()}：${row.month} 元/月 · ${row.hour} 元/时`;
   }
 
-  /** 工作地 = 全局设置（与月份无关），存两行文本：省份 / 地区。 */
+  /** 工作地 = 全局设置（与月份无关），存三行文本：省份 / 城市 / 县区（县区可空行）。 */
   private saveWorkRegion(): void {
     const st = this.settings;
     if (st === null) {
       return;
     }
-    const text: string = `${this.fProvince}\n${this.fRegion}`;
+    const text: string = `${this.fProvince}\n${this.fRegion}\n${this.fCounty}`;
     st.saveText('work_region', text).then((ok: boolean) => {
       if (!ok) {
         this.wageHint = `保存工作地失败：${st.lastError}`;
@@ -1307,6 +1345,7 @@ struct Index {
 
   /**
    * 启动时读回上次选的工作地（只回填显示，不改任何账本数据）。
+   * 存档为三行：省份 / 城市 / 县区；城市名无效时回退首个城市。
    *
    * ⚠ 这里刻意不重放 `applyRegionLocal`：否则每次打开软件都会把账本里的
    *   最低工资冲成内置表的值（用户手改过的标准就丢了）。选工作地时才会填。
@@ -1315,32 +1354,48 @@ struct Index {
     const st = this.settings;
     let p: string = '';
     let r: string = '';
+    let c: string = '';
     if (st !== null) {
       const line: string | null = await st.loadText('work_region');
       if (line !== null && line.length > 0) {
         const cells: string[] = line.split('\n');
         p = cells.length > 0 ? cells[0].trim() : '';
         r = cells.length > 1 ? cells[1].trim() : '';
+        c = cells.length > 2 ? cells[2].trim() : '';
       }
     }
+    if (p.length > 0 && minWageRegions(p).length === 0) {
+      // 脏存档：省份名认不出来 → 回退默认工作地（与桌面版一致）
+      p = '';
+      r = '';
+      c = '';
+    }
     if (p.length === 0) {
-      // 从未选过：与桌面版一致，默认「安徽 · 池州」（只在界面显示，不写设置、不改账本）
+      // 从未选过：与桌面版一致，默认「安徽 · 池州（全市）」（只在界面显示，不写设置、不改账本）
       p = DEFAULT_PROVINCE;
       r = DEFAULT_REGION;
+      c = DEFAULT_COUNTY;
       if (minWageOf(p, r) === null) {
         const regs: string[] = minWageRegions(p);
         r = regs.length > 0 ? regs[0] : '';
       }
+    } else if (minWageOf(p, r) === null) {
+      // 城市名无效（脏存档）→ 回退到第一个城市，与桌面版一致（只影响显示，不改账本）
+      const regs: string[] = minWageRegions(p);
+      r = regs.length > 0 ? regs[0] : '';
+      c = '';
     }
     this.fProvince = p;
     this.fRegion = r;
+    this.fCounty = c;
     if (r.length === 0) {
-      this.wageHint = `${p}：请选择地区`;
+      this.wageHint = `${p}：请选择城市`;
       return;
     }
-    const row: MinWageRow | null = minWageOf(p, r);
-    this.wageHint = row === null ? `${p} ${r}：无内置标准，请手动填写`
-      : `${row.month} 元/月 · ${row.hour} 元/时`;
+    const row: MinWageRow | null = this.wageRowAt(p, r, c);
+    const place: string = c.length > 0 ? `${p} · ${r} · ${c}` : `${p} · ${r}`;
+    this.wageHint = row === null ? `${place}：无内置标准，请手动填写`
+      : `${place}：${row.month} 元/月 · ${row.hour} 元/时`;
   }
 
   private useLocalWageTable(): void {
@@ -1349,10 +1404,10 @@ struct Index {
       return;
     }
     if (this.fProvince.length === 0 || this.fRegion.length === 0) {
-      this.wageHint = '请先选择省份和地区';
+      this.wageHint = '请先选择省份和城市';
       return;
     }
-    this.applyRegionLocal(this.fProvince, this.fRegion);
+    this.applyRegionLocal(this.fProvince, this.fRegion, this.fCounty);
   }
 
   private tplMenu(): MenuElement[] {
@@ -2064,16 +2119,19 @@ struct Index {
       return;
     }
     if (this.fProvince.length === 0 || this.fRegion.length === 0) {
-      this.wageHint = '请先选择省份和地区';
+      this.wageHint = '请先选择省份和城市';
       return;
     }
     if (this.apiUrl.trim().length === 0) {
       this.wageHint = '未配置 API 地址（请先点「⚙️ API 设置」）';
       return;
     }
+    // 先记下本次请求的工作地：等待期间用户可能切省/市/县区，
+    // 不能拿「查询后的新选择」去标注「旧请求的结果」。
+    const place: string = this.placeLabel();
     this.wageHint = '🌐 正在联网查询…';
     const r: WageApiResult = await fetchWageApi(this.apiConfig(), this.fProvince, this.fRegion,
-      this.book.year, this.book.month);
+      this.book.year, this.book.month, this.fCounty);
     if (!r.ok) {
       this.wageHint = `联网查询失败：${r.error}`;
       return;
@@ -2085,7 +2143,7 @@ struct Index {
     b.parttime_min = r.parttimeMin;
     // 与桌面版一致：API 取数后，锁定态的加班费/公积金基数跟随新最低工资
     this.syncDerivedFromMinWage();
-    this.wageHint = `🌐 API：${r.minWage} 元/月 · ${r.parttimeMin} 元/时（请自行核对）`;
+    this.wageHint = `🌐 API（${place}）：${r.minWage} 元/月 · ${r.parttimeMin} 元/时（请自行核对）`;
     this.refresh();
   }
 
@@ -2741,6 +2799,7 @@ struct Index {
       wageHint: this.wageHint,
       province: this.fProvince,
       region: this.fRegion,
+      county: this.fCounty,
       socialBase: this.fSocialBase,
       personalSocialRate: this.fPersonalSocialRate,
       companySocialRate: this.fCompanySocialRate,
@@ -2771,6 +2830,7 @@ struct Index {
       },
       onPickProvince: (p: string) => this.pickProvince(p),
       onPickRegion: (r: string) => this.pickRegion(r),
+      onPickCounty: (c: string) => this.pickCounty(c),
       onTplSelect: (n: string) => {
         this.tplSel = n;
       },

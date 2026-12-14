@@ -97,6 +97,7 @@ echo   harmony                 build the HarmonyOS HAP
 echo   harmony -Install        build HAP, then install to device and launch
 echo   harmony -Clean          clean the HarmonyOS build cache first
 echo   harmony -BuildMode debug
+echo   --skip-preflight        skip preflight checks before desktop build (not recommended)
 echo   --help                  show this help
 echo.
 echo Examples:
@@ -104,7 +105,9 @@ echo   %~nx0
 echo   %~nx0 harmony
 echo   %~nx0 harmony -Install
 echo.
-echo NOTE: on Linux / macOS use the .sh entry instead (deb/rpm builds are rejected here).
+echo NOTE: desktop build runs preflight checks first (versions + git diff --check + min-wage data),
+echo       and aborts if any check fails.
+echo       On Linux / macOS use the .sh entry instead (deb/rpm builds are rejected here).
 echo       HarmonyOS builds need DevEco Studio installed on this machine.
 echo Press any key to close this window...
 pause >NUL
