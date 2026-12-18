@@ -338,7 +338,7 @@ def _count_attendance(book: model.MonthBook) -> Counts:
 
     * 各状态天数按 `_STATUS_COUNT_FIELDS` 累加（键与 `model.STATUS_LABELS` 对应）
     * `normal_labor_days`（提供正常劳动天数）= 上班 + 婚假 + 丧假 + 产假 + 年假
-      + 法定节假日 + 其他视为提供正常劳动
+      + 法定节假日 + 其他视为提供正常劳动的天数
     * `diff_agreed_normal_labor` = 约定工作天数 − 提供正常劳动天数，不 clamp：
       为负表示出勤超出约定，下游按 `> 0` 判断是否要按天扣款
     """
@@ -388,7 +388,7 @@ def _build_groups(book: model.MonthBook, r: Result) -> list:
         _line("其他", value=c.other, unit="天"),
         _line("周末", value=c.weekend, unit="天", kind="i"),
         _line("法定节假日", value=c.legal_holiday, unit="天", kind="i"),
-        _line("其他视为提供正常劳动", value=c.provided_normal_labor, unit="天", kind="i"),
+        _line("其他视为提供正常劳动的天数", value=c.provided_normal_labor, unit="天", kind="i"),
     ]})
 
     g.append({"title": "工时核算", "lines": [

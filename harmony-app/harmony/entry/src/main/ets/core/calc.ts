@@ -361,7 +361,7 @@ function bump(c: Counts, field: string): void {
  * 按考勤状态 / 标记汇总天数（对应 Excel 的 B15 / B16 口径）。
  *
  * * `normal_labor_days`（提供正常劳动天数）= 上班 + 婚假 + 丧假 + 产假 + 年假
- *   + 法定节假日 + 其他视为提供正常劳动
+ *   + 法定节假日 + 其他视为提供正常劳动的天数
  * * `diff_agreed_normal_labor` = 约定工作天数 − 提供正常劳动天数，不 clamp
  */
 export function countAttendance(book: MonthBook): Counts {
@@ -408,7 +408,7 @@ function buildGroups(book: MonthBook, r: Result): ReportGroup[] {
     line('其他', c.other, '天'),
     line('周末', c.weekend, '天', null, 'i'),
     line('法定节假日', c.legal_holiday, '天', null, 'i'),
-    line('其他视为提供正常劳动', c.provided_normal_labor, '天', null, 'i'),
+    line('其他视为提供正常劳动的天数', c.provided_normal_labor, '天', null, 'i'),
   ]));
 
   g.push(new ReportGroup('工时核算', [
