@@ -229,7 +229,7 @@ def compute(book: model.MonthBook) -> Result:
 
     # 「计入工资扣除部分 / 不计入工资扣除部分（已经扣除部分）」（Excel B24/B25）
     #   B24 = SUM(D9:AH9, E18:AH18, G20)
-    #       → 工资类 + 公司补贴（不含官方社保补贴）+ 固定加班工资
+    #       → 计入最低工资标准的工资 + 公司补贴（不含官方社保补贴）+ 固定加班工资
     #   B25 = SUM(D12:AH12, D15:AH15, D18, D20:F20)
     #       → 按出勤津贴 + 固定津贴 + 官方社保补贴 + 三档加班工资
     # 与 B34/B35 是同一总额的另一种分法：两项相加 = gross_wage（应发工资合计）。
@@ -413,7 +413,7 @@ def _build_groups(book: model.MonthBook, r: Result) -> list:
     _base_wage_subtotal = _round2(r.gross_wage - _ot_wage_subtotal)
     g.append({"title": "工资核算（应发）", "lines": [
         _line("工资构成", kind="sec"),
-        _line("基本工资项合计（工资类）", value=r.wage_components_total),
+        _line("计入最低工资标准的工资", value=r.wage_components_total),
         _line("津贴合计（按出勤天数）", value=r.perday_allowances_total),
         _line("固定津贴/一次性奖励合计", value=r.fixed_allowances_total),
         _line("公司补贴", value=r.company_subsidies_included),

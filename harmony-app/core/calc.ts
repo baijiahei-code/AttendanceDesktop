@@ -429,7 +429,7 @@ function buildGroups(book: MonthBook, r: Result): ReportGroup[] {
   const baseWageSubtotal: number = pyRound2(r.gross_wage - otWageSubtotal);
   g.push(new ReportGroup('工资核算（应发）', [
     line('工资构成', null, '元', null, 'sec'),
-    line('基本工资项合计（工资类）', r.wage_components_total),
+    line('计入最低工资标准的工资', r.wage_components_total),
     line('津贴合计（按出勤天数）', r.perday_allowances_total),
     line('固定津贴/一次性奖励合计', r.fixed_allowances_total),
     line('公司补贴', r.company_subsidies_included),
