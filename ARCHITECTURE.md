@@ -121,7 +121,7 @@ class MainWindow(OverviewPageMixin, UnitsPageMixin, CalendarPageMixin, SalaryPag
   - 三档倍率来自 `config.OT_RATE_WORKDAY/RESTDAY/HOLIDAY`（1.5 / 2.0 / 3.0）
   - 提供正常劳动天数 = 上班 + 婚假 + 丧假 + 产假 + 年假 + 法定节假日 + 其他视为提供正常劳动
   - 出勤状态与 `mark` 标记独立统计：同一天既 `status=上班` 又 `mark=1`（法定节假日）或 `mark=2`（其他视为提供正常劳动）时两字段各加 1，`normal_labor_days` 直接相加（一天算两天）——**这是设计口径，不是 bug，勿去重/改掉**（报表需同时体现「法定日」与「上班」）
-  - 应发 = 工资类 + 按出勤津贴（×上班天数）+ 固定津贴 + 公司补贴 + 固定加班工资 + 三档加班工资
+  - 应发 = 计入最低工资标准的工资 + 按出勤津贴（×上班天数）+ 固定津贴 + 公司补贴 + 固定加班工资 + 三档加班工资
   - 个人扣除 = 个人社保 + 大病医疗补助 + 个人公积金 + 个税；个税自动时计税基数 = 应发 − 5000 − 个人社保 − 个人公积金
   - 请假扣款：日薪 =（应发 − 个人扣除）÷ 约定工作天数，时薪 = 日薪 ÷ 8；约定工作天数 ≤ 0 时日薪 / 时薪为 0；缺勤天数扣款只对正差值计算
   - 合规阈值：`MAX_MONTHLY_WORK_HOURS=220`、`MAX_MONTHLY_OVERTIME_HOURS=36`、`MAX_MONTHLY_WORK_DAYS=26`、`MAX_DAILY_OVERTIME_H=3`
