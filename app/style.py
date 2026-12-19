@@ -199,10 +199,8 @@ QPushButton#piDelete {
 QPushButton#piDelete:hover { background: #FEE2E2; color: #B91C1C; }
 QPushButton#piDelete:pressed { background: #FECACA; }
 
-/* 自动个税 checkbox（绿色边框） */
-QCheckBox#taxAuto {
-    border: 1px solid #065F46; border-radius: 6px; padding: 4px 6px;
-}
+/* 自动个税 checkbox：外观由 ui.RoundCheckBox 自绘（同鸿蒙版：未选空心圆环 / 选中蓝底白勾），
+   2026-12-19 去掉原来的绿色外框；字体/文字色仍沿用上面的全局 QCheckBox 规则 */
 
 /* ---------- 报表文本 ---------- */
 QTextBrowser { background: transparent; border: none; color: #0F172A; }

@@ -18,13 +18,12 @@ property），外部只调 ``sync()`` 刷新。
 """
 from __future__ import annotations
 
-from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
-    QCheckBox, QFrame, QHBoxLayout, QLabel, QVBoxLayout,
+    QFrame, QHBoxLayout, QLabel, QVBoxLayout,
 )
 
 from .. import config, model
-from ..ui import NumberSpin
+from ..ui import NumberSpin, RoundCheckBox
 
 
 class DeductionCardWidget(QFrame):
@@ -47,9 +46,8 @@ class DeductionCardWidget(QFrame):
         hint.setWordWrap(True)
         cl.addWidget(hint)
 
-        self.tax_auto = QCheckBox("自动计算个税（月度预扣率表）")
+        self.tax_auto = RoundCheckBox("自动计算个税（月度预扣率表）")
         self.tax_auto.setObjectName("taxAuto")
-        self.tax_auto.setCursor(Qt.PointingHandCursor)
         self.tax_auto.setToolTip(
             "按月度税率表自动预扣个税：\n"
             "计税基数 = 应发工资 − 5000（起征点）− 个人社保 − 个人公积金。\n"

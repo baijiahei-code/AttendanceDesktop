@@ -44,8 +44,6 @@ export struct ParamsPage {
   @Param wageLocked: boolean = true;
   @Param otBaseLocked: boolean = true;
   @Param fundBaseLocked: boolean = true;
-  /** Preferences 沙箱真实路径（只显示位置） */
-  @Param dataPath: string = '';
 
   /** 任一参数输入：父级按 key 写模型（含 min_wage 的联动） */
   @Event onParam: (key: string, value: string) => void = (key: string, value: string) => {
@@ -218,7 +216,7 @@ export struct ParamsPage {
             .borderRadius(8)
             .onClick(() => this.onTplApply())
           Blank()
-          Text('整组参数存为模板，新建月份 / 换人时一键套用')
+          Text('通用参数存为模板（最低工资 / 基数不保存）')
             .fontSize(11)
             .fontColor(C_HINT)
         }
@@ -239,10 +237,6 @@ export struct ParamsPage {
         if (this.tplHint.length > 0) {
           Text(this.tplHint).fontSize(11).fontColor(C_SUB).width('100%')
         }
-        Text(`存档位置：${this.dataPath.length > 0 ? this.dataPath : '—'}`)
-          .fontSize(11)
-          .fontColor(C_HINT)
-          .width('100%')
       }
       .width('100%')
       .padding({ left: 18, right: 18, top: 14, bottom: 18 })

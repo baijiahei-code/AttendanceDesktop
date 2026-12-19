@@ -6,19 +6,22 @@
  * 2. 内部别用 layoutWeight：父容器只认直接子组件，调用处再 .layoutWeight(1)。
  */
 import { UNIT_ROLE_LABELS, UNIT_SELECTABLE_KEYS } from '../core/units';
-import { BG_CARD, C_ACCENT, C_BAD, C_HINT, C_SUB, C_TEXT } from './theme';
+import { BG_CARD, C_ACCENT, C_BAD, C_HINT, C_LINE, C_ROW_BG, C_SUB, C_TEXT } from './theme';
 
 @ComponentV2
 export struct Chip {
   @Param label: string = '';
   @Param active: boolean = false;
   @Param disabled: boolean = false;
+  /** 等宽网格（考勤状态）里文字居中；默认左对齐（其他页原有观感不变） */
+  @Param centered: boolean = false;
   @Event onTap: () => void = () => {
   };
 
   build() {
     Text(this.label)
       .fontSize(12)
+      .textAlign(this.centered ? TextAlign.Center : TextAlign.Start)
       .enabled(!this.disabled)
       .opacity(this.disabled ? 0.45 : 1)
       .fontColor(this.active ? '#FFFFFF' : C_TEXT)
@@ -78,6 +81,26 @@ export struct StatCard {
   }
 }
 
+/** 考勤顶部统计胶囊（桌面版 5 列网格里的 QLabel）：调用处再 .layoutWeight(1) 等分列宽。 */
+@ComponentV2
+export struct StatPill {
+  @Param label: string = '';
+  @Param value: string = '';
+
+  build() {
+    Text(`${this.label} ${this.value}`)
+      .fontSize(11)
+      .fontWeight(FontWeight.Medium)
+      .fontColor('#475467')
+      .backgroundColor(C_ROW_BG)
+      .border({ width: 1, color: C_LINE })
+      .borderRadius(999)
+      .padding({ left: 9, right: 9, top: 4, bottom: 4 })
+      .maxLines(1)
+      .textOverflow({ overflow: TextOverflow.Ellipsis })
+  }
+}
+
 @ComponentV2
 export struct DayCell {
   @Param num: number = 0;
@@ -101,12 +124,14 @@ export struct DayCell {
         .fontColor(this.fg)
       Text(this.midText)
         .fontSize(11)
+        .fontWeight(FontWeight.Medium)
         .fontColor(this.fg)
         .maxLines(1)
         .textOverflow({ overflow: TextOverflow.Ellipsis })
       Text(this.hoursText)
         .fontSize(11)
-        .fontColor('#B45309')
+        .fontWeight(FontWeight.Medium)
+        .fontColor(this.fg)
         .maxLines(1)
     }
     .width('100%')
@@ -116,7 +141,8 @@ export struct DayCell {
     .borderRadius(9)
     .border({
       width: this.selected ? 2 : 1,
-      color: this.selected ? '#6366F1' : (this.weekendEmpty ? '#FDA29B' : '#E6E8F0')
+      color: this.selected ? '#6366F1' : (this.weekendEmpty ? '#FDA29B' : '#E6E8F0'),
+      style: (!this.selected && this.weekendEmpty) ? BorderStyle.Dashed : BorderStyle.Solid
     })
     .clip(true)
     .enabled(!this.disabled)
@@ -477,7 +503,7 @@ export struct FieldRow {
           Text(this.unit).fontSize(11).fontColor(C_HINT)
         }
         if (this.lockable) {
-          Button(this.locked ? '🔒 已锁定 · 冻结当前值' : '🔓 已解锁 · 可手动修改')
+          Button(this.locked ? '🔒 已锁定' : '🔓 已解锁')
             .type(ButtonType.Normal)
             .fontSize(11)
             .height(28)

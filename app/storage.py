@@ -28,7 +28,8 @@ from . import crypto, model
 _lock = threading.Lock()
 
 # 设置中需要加密的字段（其余字段为非敏感业务配置）
-_SENSITIVE_KEYS = ("api_key",)
+# api_url 也加密：部分网关把 key 放在查询串里（?key=xxx），算凭据的一部分
+_SENSITIVE_KEYS = ("api_key", "api_url")
 
 _DIR_MODE = 0o700
 _FILE_MODE = 0o600
@@ -353,27 +354,27 @@ class MonthStore:
         settings[self.UNITS_LOCKED_KEY] = bool(locked)
         return self.save_settings(settings)
 
-    # ========== 两个「跟随月最低工资」的字段级锁 ==========
+    # ========== 三个字段级锁 ==========
     #
-    # 加班费计算基数 / 公积金缴费基数 各有一把锁。锁态必须落盘，否则每次重建
-    # 参数页（打开软件、切月回来）都回到「锁定」，锁定态又会把用户手填的基数
-    # 按最低工资覆盖掉。
+    # 最低工资 / 加班费计算基数 / 公积金缴费基数 各有一把锁。锁态必须落盘，
+    # 否则每次重建参数页（打开软件、切月回来）都会回到「锁定」。
 
+    WAGE_LOCKED_KEY = "wage_locked"
     OT_BASE_LOCKED_KEY = "ot_base_locked"
     FUND_BASE_LOCKED_KEY = "fund_base_locked"
 
-    def load_base_locks(self) -> tuple[bool, bool]:
-        """读取（加班费计算基数锁, 公积金缴费基数锁）。
-
-        没有这两个键（老版本设置 / 全新安装）→ 都按「锁定」处理（与旧行为一致）。
-        """
+    def load_base_locks(self) -> tuple[bool, bool, bool]:
+        """读取（最低工资锁, 加班费计算基数锁, 公积金缴费基数锁）。"""
         s = self.load_settings()
-        return (bool(s.get(self.OT_BASE_LOCKED_KEY, True)),
+        return (bool(s.get(self.WAGE_LOCKED_KEY, True)),
+                bool(s.get(self.OT_BASE_LOCKED_KEY, True)),
                 bool(s.get(self.FUND_BASE_LOCKED_KEY, True)))
 
-    def save_base_locks(self, *, ot_base_locked: bool, fund_base_locked: bool) -> bool:
-        """把两个字段级锁写进 settings.json（其它设置原样保留）。"""
+    def save_base_locks(self, *, wage_locked: bool, ot_base_locked: bool,
+                        fund_base_locked: bool) -> bool:
+        """把三个字段级锁写进 settings.json（其它设置原样保留）。"""
         s = self.load_settings()
+        s[self.WAGE_LOCKED_KEY] = bool(wage_locked)
         s[self.OT_BASE_LOCKED_KEY] = bool(ot_base_locked)
         s[self.FUND_BASE_LOCKED_KEY] = bool(fund_base_locked)
         return self.save_settings(s)

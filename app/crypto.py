@@ -207,9 +207,27 @@ def _write_new_key_file(path: str) -> str:
     return priv
 
 
+def _tighten_key_perms(path: str) -> None:
+    """POSIX 下把密钥目录收紧到 700、私钥文件收紧到 600。
+
+    旧版本 / 手动拷贝后权限可能变松（如 644），加载时顺手收紧一次。
+    """
+    if os.name != "posix":
+        return
+    try:
+        os.chmod(os.path.dirname(path) or ".", 0o700)
+    except OSError:
+        pass
+    try:
+        os.chmod(path, 0o600)
+    except OSError:
+        pass
+
+
 def _load_keypair(key_dir: str | None = None) -> tuple[str, str]:
     """加载（必要时生成）SM2 密钥对；按密钥文件路径缓存。"""
     path = key_path(key_dir)
+    _tighten_key_perms(path)
     with _lock:
         cached = _keypairs.get(path)
         if cached is not None:

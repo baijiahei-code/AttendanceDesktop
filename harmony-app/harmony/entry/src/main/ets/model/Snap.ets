@@ -155,7 +155,10 @@ export class Snap {
   year: number = 0;
   month: number = 0;
   selDay: number = 1;
-  selSubtitle: string = '';
+  /** 当日面板标题：`1 日 · 周二（周末）`（与桌面版 panel_title 同款） */
+  selTitle: string = '';
+  /** 当日面板右上角小字：`2026-12-01` */
+  selDate: string = '';
   selStatus: string = '';
   selMark: number = 0;
   weeks: CalCell[][] = [];
@@ -227,7 +230,8 @@ export class Snap {
     const ent: DayEntry = book.day(selDay);
     s.selStatus = ent.status;
     s.selMark = ent.mark;
-    s.selSubtitle = Snap.buildSubtitle(book, selDay, ent.mark);
+    s.selTitle = Snap.buildTitle(book, selDay);
+    s.selDate = `${book.year}-${pad2(book.month)}-${pad2(selDay)}`;
 
     s.groups = Snap.buildReport(r);
     s.deductTotal = pyGroupedFixed(r.personal_deductions_total, 2);
@@ -363,18 +367,9 @@ export class Snap {
     return out;
   }
 
-  private static buildSubtitle(book: MonthBook, day: number, mark: number): string {
+  private static buildTitle(book: MonthBook, day: number): string {
     const names: string[] = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
     const idx: number = weekdayIndex(book.year, book.month, day);
-    let s: string = `${book.year}-${pad2(book.month)}-${pad2(day)} · ${names[idx]}`;
-    if (idx >= 5) {
-      s = s + '（周末）';
-    }
-    if (mark === 1) {
-      s = s + ' · 法定节假日';
-    } else if (mark === 2) {
-      s = s + ' · 视为提供正常劳动';
-    }
-    return s;
+    return `${day} 日 · ${names[idx]}` + (idx >= 5 ? '（周末）' : '');
   }
 }

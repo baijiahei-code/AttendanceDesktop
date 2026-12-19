@@ -79,11 +79,10 @@ function pad2(n: number): string {
 }
 
 // ================= 可复用组件见 ./components.ets =================
-/** 参数模板的字段顺序（与桌面版 `_param_spins` 一致，序列化按此顺序）。 */
+/** 参数模板保存的字段顺序（与桌面版 `_collect_params` 一致；最低工资 / 基数不保存）。 */
 const PARAM_KEYS: string[] = [
   'social_base', 'personal_social_rate', 'company_social_rate',
-  'personal_fund_rate', 'company_fund_rate', 'fund_base',
-  'min_wage', 'parttime_min', 'overtime_base',
+  'personal_fund_rate', 'company_fund_rate',
   'hours_per_day', 'agreed_work_days'
 ];
 
@@ -156,7 +155,7 @@ struct Index {
   @Local wageHint: string = '';
   /** 报表导出状态文字 */
   @Local exportState: string = '';
-  /** 加班费基数是否锁定（锁定时 = 月最低工资，与桌面版一致） */
+  /** 加班费基数是否锁定（锁定=跟随月最低工资；重锁仅冻结当前值，之后最低工资变化才同步） */
   @Local otBaseLocked: boolean = true;
   @Local fOvertimeBase: string = '';
   @Local fAgreedDays: string = '';
@@ -198,6 +197,8 @@ struct Index {
   @Local copyHint: string = '';
   /** 清空考勤确认弹窗（桌面版 _clear_days 的确认框） */
   @Local clearDlgOpen: boolean = false;
+  /** 删除本月确认弹窗（桌面版 _delete_month 的 QMessageBox.question） */
+  @Local deleteDlgOpen: boolean = false;
   /** 关于 / 免责声明对话框 */
   @Local aboutOpen: boolean = false;
   /** 当前月份是否锁定（= book.locked，只读） */
@@ -780,6 +781,7 @@ struct Index {
   /** 最低工资锁同时管「月最低工资」与「非全日制小时最低工资」两个字段。 */
   private toggleWageLock(): void {
     this.fWageLocked = !this.fWageLocked;
+    this.saveBaseLocks();
   }
 
   private toggleFundBaseLock(): void {
@@ -1144,7 +1146,7 @@ struct Index {
       }
     }
     this.book.note = hit.note;
-    // 套用模板：保留模板里的加班费基数 / 公积金基数，不被月最低工资覆盖
+    // 模板不含最低工资 / 加班基数 / 公积金基数，这些字段保持当前值
     this.loadParamsForm();
     this.refresh();
     this.tplHint = `已套用模板：${name}`;
@@ -1798,28 +1800,34 @@ struct Index {
   }
 
   /**
-   * 读取两个字段级锁（加班费计算基数 / 公积金缴费基数）。
-   * 缺键（老版本设置 / 全新安装）→ 都按「锁定」处理，与桌面版 settings 默认一致。
+   * 读取三个字段级锁（最低工资 / 加班费计算基数 / 公积金缴费基数）。
    */
   private async loadBaseLocks(): Promise<void> {
     const st = this.settings;
     if (st === null) {
       return;
     }
+    const wage: string | null = await st.loadText('wage_locked');
     const ot: string | null = await st.loadText('ot_base_locked');
     const fund: string | null = await st.loadText('fund_base_locked');
+    this.fWageLocked = wage === null ? true : wage === '1';
     this.otBaseLocked = ot === null ? true : ot === '1';
     this.fFundBaseLocked = fund === null ? true : fund === '1';
-    hilog.info(0x0000, 'ATTD', 'read base locks ot=%{public}s fund=%{public}s err=%{public}s',
-      String(this.otBaseLocked), String(this.fFundBaseLocked), st.lastError);
+    hilog.info(0x0000, 'ATTD', 'read base locks wage=%{public}s ot=%{public}s fund=%{public}s err=%{public}s',
+      String(this.fWageLocked), String(this.otBaseLocked), String(this.fFundBaseLocked), st.lastError);
   }
 
-  /** 保存两个字段级锁（重启后保持解锁状态，否则重建时又会按最低工资覆盖）。 */
+  /** 保存三个字段级锁（重启后保持解锁状态）。 */
   private saveBaseLocks(): void {
     const st = this.settings;
     if (st === null) {
       return;
     }
+    st.saveText('wage_locked', this.fWageLocked ? '1' : '0').then((ok: boolean) => {
+      if (!ok) {
+        hilog.info(0x0000, 'ATTD', 'save wage_locked failed: %{public}s', st.lastError);
+      }
+    });
     st.saveText('ot_base_locked', this.otBaseLocked ? '1' : '0').then((ok: boolean) => {
       if (!ok) {
         hilog.info(0x0000, 'ATTD', 'save ot_base_locked failed: %{public}s', st.lastError);
@@ -2365,8 +2373,19 @@ struct Index {
     await this.refreshHistory();
   }
 
-  /** 删除当前月份（锁定月不允许删除）。 */
-  private async deleteCurrentMonth(): Promise<void> {
+  /** 「删除本月」入口：先弹确认框（锁定月直接拒绝；桌面版 _delete_month 同口径）。 */
+  private deleteCurrentMonth(): void {
+    const b: MonthBook = this.book;
+    if (b.locked) {
+      this.saveState = '已取消：月份已锁定（先解锁再删除）';
+      return;
+    }
+    this.deleteDlgOpen = true;
+  }
+
+  /** 确认后真正删除当前月份（锁定月不允许删除）。 */
+  private async doDeleteCurrentMonth(): Promise<void> {
+    this.deleteDlgOpen = false;
     const b: MonthBook = this.book;
     if (b.locked) {
       this.saveState = '已取消：月份已锁定（先解锁再删除）';
@@ -2815,7 +2834,6 @@ struct Index {
       wageLocked: this.fWageLocked,
       otBaseLocked: this.otBaseLocked,
       fundBaseLocked: this.fFundBaseLocked,
-      dataPath: this.dataPath,
       onParam: (k: string, v: string) => this.onParamEdit(k, v),
       onNote: (v: string) => this.onNoteEdit(v),
       onToggleFundBaseLock: () => this.toggleFundBaseLock(),
@@ -3031,6 +3049,9 @@ struct Index {
       if (this.clearDlgOpen) {
         this.clearDlg()
       }
+      if (this.deleteDlgOpen) {
+        this.deleteDlg()
+      }
       if (this.aboutOpen) {
         this.aboutDialog()
       }
@@ -3228,22 +3249,28 @@ struct Index {
     .shadow({ radius: 24, color: '#33000000', offsetY: 6 })
   }
 
-  /** 清空考勤确认（桌面版 QMessageBox.question「确定清空本月所有出勤状态与加班/请假记录吗？」）。 */
+  /** 清空考勤确认（与桌面版 QMessageBox.question 同文案/排版：一句提示 + 右下「是 / 否」）。
+   *  ⚠ 按钮顺序固定：左「是」、右「否」（与桌面版 QMessageBox 的 Yes/No 一致），不要改反。 */
   @Builder
   clearDlg() {
     Column({ space: 12 }) {
       Text('清空考勤').fontSize(15).fontWeight(FontWeight.Bold).fontColor(C_TEXT)
-      Text(`确定清空 ${this.book.year} 年 ${this.book.month} 月所有出勤状态与加班/请假记录吗？`)
+      Text('确定清空本月所有出勤状态与加班/请假记录吗？')
         .fontSize(12)
         .fontColor(C_SUB)
         .width('100%')
-      Text('清空后无法撤销（工资项与参数不受影响）。')
-        .fontSize(11)
-        .fontColor('#B54708')
-        .width('100%')
       Row({ space: 10 }) {
         Blank()
-        Button('取消')
+        // 顺序固定：是 在左，否 在右
+        Button('是')
+          .type(ButtonType.Normal)
+          .fontSize(12)
+          .height(30)
+          .backgroundColor(C_BAD)
+          .fontColor('#FFFFFF')
+          .borderRadius(8)
+          .onClick(() => this.doClearAttendance())
+        Button('否')
           .type(ButtonType.Normal)
           .fontSize(12)
           .height(30)
@@ -3254,14 +3281,48 @@ struct Index {
           .onClick(() => {
             this.clearDlgOpen = false;
           })
-        Button('清空')
+      }
+      .width('100%')
+    }
+    .width(380)
+    .padding(18)
+    .backgroundColor('#FFFFFF')
+    .borderRadius(14)
+    .shadow({ radius: 24, color: '#33000000', offsetY: 6 })
+  }
+
+  /** 删除月份确认（与桌面版 QMessageBox.question 同文案/排版：一句提示 + 右下「是 / 否」）。
+   *  ⚠ 按钮顺序固定：左「是」、右「否」（与桌面版 QMessageBox 的 Yes/No 一致），不要改反。 */
+  @Builder
+  deleteDlg() {
+    Column({ space: 12 }) {
+      Text('删除月份').fontSize(15).fontWeight(FontWeight.Bold).fontColor(C_TEXT)
+      Text(`确定删除 ${this.book.year} 年 ${this.book.month} 月的记录吗？此操作不可恢复。`)
+        .fontSize(12)
+        .fontColor(C_SUB)
+        .width('100%')
+      Row({ space: 10 }) {
+        Blank()
+        // 顺序固定：是 在左，否 在右
+        Button('是')
           .type(ButtonType.Normal)
           .fontSize(12)
           .height(30)
           .backgroundColor(C_BAD)
           .fontColor('#FFFFFF')
           .borderRadius(8)
-          .onClick(() => this.doClearAttendance())
+          .onClick(() => this.doDeleteCurrentMonth())
+        Button('否')
+          .type(ButtonType.Normal)
+          .fontSize(12)
+          .height(30)
+          .backgroundColor('#FFFFFF')
+          .fontColor('#475467')
+          .border({ width: 1, color: C_LINE })
+          .borderRadius(8)
+          .onClick(() => {
+            this.deleteDlgOpen = false;
+          })
       }
       .width('100%')
     }

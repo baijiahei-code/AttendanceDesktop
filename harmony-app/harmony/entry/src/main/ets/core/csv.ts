@@ -39,10 +39,11 @@ function fmtNumber(v: number, unit: string): string {
   if (!isFinite(v)) {
     return '';
   }
-  if (Number.isInteger(v)) {
-    return v.toString();
+  // 金额固定 2 位小数（与界面一致）；天数 / 工时等整数原样，非整数保留 2 位
+  if (unit === '元' || !Number.isInteger(v)) {
+    return pyFixed(v, 2);
   }
-  return pyFixed(v, 2);
+  return v.toString();
 }
 
 function lineFields(line: ReportLine): string[] {

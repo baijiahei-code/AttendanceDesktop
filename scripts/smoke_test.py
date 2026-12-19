@@ -1162,6 +1162,13 @@ try:
     assert secret not in _raw_text, "敏感字段不得明文落盘"
     assert "some-model" in _raw_text, "非敏感字段应保持明文可读"
     assert _store_sec.load_settings()["api_key"] == secret, "解密回读不一致"
+    # api_url 可能带 ?key=xxx → 也必须加密落盘
+    _url_secret = "https://gw.example/v1?key=url-secret-xyz"
+    assert _store_sec.save_settings({"api_key": secret, "api_url": _url_secret})
+    _raw_url = open(_os.path.join(_sec_dir, "settings.json"), encoding="utf-8").read()
+    assert "url-secret-xyz" not in _raw_url, "api_url 中的密钥不得明文落盘"
+    assert _store_sec.load_settings()["api_url"] == _url_secret, "api_url 解密回读不一致"
+    assert pages_params._mask_api_url("https://gw.example/v1?key=abc") == "https://gw.example/v1?…"
     print("settings transparent-encrypt OK")
 finally:
     if _prev_crypto is None:
@@ -1178,6 +1185,10 @@ assert len(_lines) == 1 and _gm.sm2_is_valid_private(_lines[0]), "私钥文件�
 if _os.name == "posix":
     _mode = _os.stat(_kp).st_mode & 0o777
     assert _mode == 0o600, f"私钥权限应为 0600，实为 {oct(_mode)}"
+    # 旧文件 / 拷贝后权限变松 → 加载时顺手收紧回 0600
+    _os.chmod(_kp, 0o644)
+    _crypto._load_keypair(_os.path.dirname(_kp))
+    assert _os.stat(_kp).st_mode & 0o777 == 0o600, "读取时应重新收紧私钥权限"
 print("key file OK")
 
 # 10.5 Windows DPAPI roundtrip；非 Windows 必须容忍（而非崩溃）跨平台拷来的 dpapi: 值
@@ -1282,6 +1293,16 @@ assert _wages._endpoint("https://a.com/v1/") == "https://a.com/v1/chat/completio
 assert _wages._endpoint("https://a.com/v1/chat/completions") == "https://a.com/v1/chat/completions"
 assert _wages._endpoint("https://gw.com/v1?key=abc") == "https://gw.com/v1/chat/completions?key=abc"
 
+# —— 重定向必须拒绝：urllib 默认会把 Authorization 带到新地址（甚至降级 http）——
+for _redir in ("https://b.com/x", "http://b.com/x"):
+    try:
+        _wages._NoRedirect().redirect_request(
+            _wages.urllib.request.Request("https://a.com/chat/completions"),
+            None, 302, "Found", {}, _redir)
+        raise AssertionError("重定向应被拒绝：" + _redir)
+    except _wages.ChatError as _re:
+        assert "重定向" in str(_re), str(_re)
+
 # —— JSON 提取：围栏 / 前后解释 / 嵌套 / 字符串里的括号 ——
 assert _wages._extract_json('```json\n{"a": 1}\n```') == {"a": 1}
 assert _wages._extract_json('{"a": 1}\n以上是结果') == {"a": 1}
@@ -1299,7 +1320,7 @@ _msg = _wages._http_reason(400, '{"error": {"message": "model not found"}}')
 assert "400" in _msg and "model not found" in _msg, _msg
 
 # —— mock 网络：验证 json_mode / 降级 / 重试 / 无 Key 也调用 ——
-_orig_urlopen = _wages.urllib.request.urlopen
+_orig_urlopen = _wages._urlopen
 _calls: list = []
 _replies: list = []
 
@@ -1333,7 +1354,7 @@ def _http_err(code, body=""):
 
 
 try:
-    _wages.urllib.request.urlopen = _fake_urlopen
+    _wages._urlopen = _fake_urlopen
 
     # 取消默认 API 后：没有模型名就不发请求，所以测试里的联网调用都显式带模型名
     _MODEL = "test-model"
@@ -1419,7 +1440,7 @@ try:
     _h = _wages.fetch_holidays_api("", "", 2026)
     assert not _h["statutory"] and _h.get("api_error"), _h
 finally:
-    _wages.urllib.request.urlopen = _orig_urlopen
+    _wages._urlopen = _orig_urlopen
 print("api layer OK")
 
 # ---- 内置最低工资表更新工具：离线解析 + 差异检测（必须能抓出错值）----
@@ -1873,7 +1894,7 @@ print("report page single scroll + fallback OK")
 # ---- ⑩ 参数页重建不覆盖手填基数 + 字段级锁持久化（2026-11-17）----
 
 # 10.1 重新打开软件：已保存的最低工资 / 加班费计算基数 / 公积金缴费基数 不得被内置表改写
-#   修复前：参数页每次重建都用内置表重填 min_wage，且两个基数锁是会话级的（一律回到「锁定」）
+#   修复前：参数页每次重建都用内置表重填 min_wage，且字段级锁是会话级的（一律回到「锁定」）
 #   → 打开软件 / 切月回来就把手填的 5000/4000/3000 全改成 2170（= 安徽·池州 内置值）。
 _rb_dir = tempfile.mkdtemp(prefix="att_rebuild_")
 _w_rb = MainWindow(MonthStore(_rb_dir))
@@ -1896,6 +1917,8 @@ assert (_b_rb2.min_wage, _b_rb2.overtime_base, _b_rb2.fund_base) == (5000.0, 400
 assert _w_rb2._param_spins["min_wage"].value() == 5000.0
 assert _w_rb2._param_spins["overtime_base"].value() == 4000.0
 assert _w_rb2._param_spins["fund_base"].value() == 3000.0
+assert _w_rb2._wage_locked is False, "月最低工资锁态未恢复"
+assert _w_rb2._param_spins["min_wage"].isEnabled(), "解锁态没恢复：月最低工资不可编辑"
 
 # 10.2 切月往返同样不得覆盖
 _rb_y, _rb_m = _b_rb2.year, _b_rb2.month
@@ -1906,8 +1929,9 @@ assert (_b_rb3.min_wage, _b_rb3.overtime_base, _b_rb3.fund_base) == (5000.0, 400
     "切月往返后被覆盖：", _b_rb3.min_wage, _b_rb3.overtime_base, _b_rb3.fund_base)
 _w_rb2._change_timer.stop()
 
-# 10.3 锁态持久化：解锁后重开仍是解锁（否则下次重建又会按最低工资覆盖）
-assert _w_rb2._ot_base_locked is False and _w_rb2._fund_base_locked is False
+# 10.3 锁态持久化：三把锁解锁后重开仍是解锁
+assert (_w_rb2._wage_locked is False and _w_rb2._ot_base_locked is False
+        and _w_rb2._fund_base_locked is False)
 assert _w_rb2._param_spins["overtime_base"].isEnabled(), "解锁态没恢复：加班费计算基数不可编辑"
 
 # 10.4 「锁定 = 跟随最低工资」的旧语义保留
@@ -1936,4 +1960,27 @@ assert "加班费计算基数" in calc.overtime_hourly_tip(), calc.overtime_hour
 _ot_texts = [_l.text() for _l in _w_lk._ot_card.findChildren(QLabel)]
 assert "加班费计算基数" in _ot_texts, _ot_texts
 assert "加班费基数（月）" not in _ot_texts, _ot_texts
+
+# 10.7 参数模板不保存最低工资 / 非全日制小时最低工资 / 加班费计算基数 / 公积金缴费基数
+_tpl_dir = tempfile.mkdtemp(prefix="att_tpl_skip_")
+_w_tpl = MainWindow(MonthStore(_tpl_dir))
+_b_tpl_before = (_w_tpl._book.min_wage, _w_tpl._book.parttime_min,
+                 _w_tpl._book.overtime_base, _w_tpl._book.fund_base)
+pages_params.QInputDialog.getText = staticmethod(lambda *a, **kw: ("不含基数模板", True))
+_w_tpl._save_template()
+_tpl_saved = next(t for t in _w_tpl._load_templates() if t["name"] == "不含基数模板")
+for _skip in ("fund_base", "min_wage", "parttime_min", "overtime_base"):
+    assert _skip not in _tpl_saved["params"], f"模板不应保存 {_skip}：{_tpl_saved['params']}"
+assert "social_base" in _tpl_saved["params"] and "note" in _tpl_saved["params"]
+# 套用这个模板不得改最低工资 / 基数（模板里本来就没有这四个键）
+_w_tpl._refresh_templates()
+_w_tpl.tpl_combo.setCurrentText("不含基数模板")
+_w_tpl._apply_template()
+assert (_w_tpl._book.min_wage, _w_tpl._book.parttime_min,
+        _w_tpl._book.overtime_base, _w_tpl._book.fund_base) == _b_tpl_before, (
+    "套用模板不应改最低工资 / 基数",
+    (_w_tpl._book.min_wage, _w_tpl._book.parttime_min,
+     _w_tpl._book.overtime_base, _w_tpl._book.fund_base))
+_w_tpl._change_timer.stop()
 print("params rebuild keeps manual bases + lock persistence OK")
+print("template skips min wage/base fields OK")

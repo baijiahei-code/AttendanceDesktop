@@ -11,5 +11,7 @@ export * from './holidays';
 export * from './units';
 export * from './minwage.data';
 export * from './paycatalog';
+// model.ts 与 paycatalog.ts 同名导出，显式指定以消除 export * 歧义（TS2308）
+export { PAYITEM_DEFAULT_NAME } from './paycatalog';
 export * from './csv';
 export * from './calc';

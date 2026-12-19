@@ -137,6 +137,20 @@ class _HttpFailure(Exception):
         self.detail = detail
 
 
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    """禁止跟随重定向。
+
+    urllib 默认会跟随 301/302/303/307/308，并把原请求的请求头（含 Authorization）
+    原样带到新地址 —— 可能把 Bearer Token 转发给其它域名，甚至降级到 http。
+    固定的 /chat/completions 端点出现重定向本身就是异常，直接拒绝最安全。
+    """
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        raise ChatError(
+            f"服务端返回重定向（HTTP {code}），已拒绝跟随："
+            "为避免 API Key 被转发到其它地址，请直接填写最终 API 地址")
+
+
 def _endpoint(api_url: str | None) -> str | None:
     """拼出 /chat/completions 端点；非 https 或地址为空返回 None。
 
@@ -208,6 +222,13 @@ def _content_text(message: dict) -> str:
     return str(c)
 
 
+def _urlopen(req: urllib.request.Request, timeout: int, context: ssl.SSLContext):
+    """发请求的唯一出口（测试可替换）：证书校验 + 禁止重定向。"""
+    opener = urllib.request.build_opener(
+        urllib.request.HTTPSHandler(context=context), _NoRedirect())
+    return opener.open(req, timeout=timeout)
+
+
 def _request_json(endpoint: str, api_key: str | None, payload: dict,
                   timeout: int) -> str:
     """POST 一次 /chat/completions，返回首条回复文本。
@@ -225,8 +246,10 @@ def _request_json(endpoint: str, api_key: str | None, payload: dict,
         headers=headers, method="POST")
     ctx = ssl.create_default_context()  # 默认启用 hostname 检查 + 证书链校验
     try:
-        with urllib.request.urlopen(req, timeout=timeout, context=ctx) as resp:
+        with _urlopen(req, timeout, ctx) as resp:
             raw = resp.read().decode("utf-8", errors="replace")
+    except ChatError:
+        raise
     except urllib.error.HTTPError as e:
         detail = ""
         try:

@@ -12,7 +12,7 @@ import {
   TYPE_CHIPS, TypeChip, typeChipOf
 } from '../core/config';
 import { PayRow, Snap } from '../model/Snap';
-import { MetaItem, OtRow, RoRow, StripItem } from './components';
+import { OtRow, RoRow, StripItem } from './components';
 import {
   BG_CARD, C_ACCENT, C_BAD, C_DARK, C_HINT, C_INPUT_BG, C_LINE, C_OK, C_ROW_BG, C_SUB, C_TEXT
 } from './theme';
@@ -132,7 +132,7 @@ export struct SalaryPage {
     }
   }
 
-  /** 顶部数值条（桌面版 SalaryStripWidget，只属于薪酬页）。 */
+  /** 顶部数值条（桌面版 SalaryStripWidget：只有 4 项金额，上班/月工时在桌面版不在薪酬页）。 */
   @Builder
   strip() {
     Row({ space: 0 }) {
@@ -140,9 +140,6 @@ export struct SalaryPage {
       StripItem({ title: '计入最低工资', value: this.snap.inWage, accent: C_ACCENT }).layoutWeight(1)
       StripItem({ title: '不计入', value: this.snap.outWage, accent: C_SUB }).layoutWeight(1)
       StripItem({ title: '预计到手', value: this.snap.takeHome, accent: C_OK }).layoutWeight(1)
-      Divider().vertical(true).height(22).color('#E5E7EB').margin({ left: 6, right: 12 })
-      MetaItem({ title: '上班', value: `${this.snap.workDays} 天` })
-      MetaItem({ title: '月工时', value: `${this.snap.monthlyHours}h` })
     }
     .width('100%')
     .height(56)

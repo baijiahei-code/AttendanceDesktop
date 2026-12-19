@@ -103,7 +103,9 @@ export async function chatPost(cfg: ApiConfig, prompt: string, timeoutSec: numbe
       extraData: payload,
       connectTimeout: 15000,
       readTimeout: timeoutSec * 1000,
-      expectDataType: http.HttpDataType.STRING
+      expectDataType: http.HttpDataType.STRING,
+      // 禁止跟随重定向：避免 Bearer Token 被转发到其它地址（与桌面版 _NoRedirect 同口径）
+      maxRedirects: 0
     });
     const code: number = resp.responseCode;
     const respBody: string = typeof resp.result === 'string' ? resp.result as string : '';
@@ -127,9 +129,15 @@ export async function chatPost(cfg: ApiConfig, prompt: string, timeoutSec: numbe
   } catch (e) {
     const be: BusinessError = e as BusinessError;
     const msg: string = be !== undefined && be.message !== undefined ? be.message : `${e}`;
-    out.error = msg.indexOf('timeout') >= 0 || msg.indexOf('Timeout') >= 0
-      ? '连接超时，请检查网络或 API 地址'
-      : `网络请求失败：${msg}`;
+    const code: number = be !== undefined && be.code !== undefined ? be.code : -1;
+    if (code === 2300047 || msg.indexOf('redirection') >= 0 || msg.indexOf('Redirect') >= 0) {
+      // maxRedirects: 0 遇到 3xx 时系统抛的错误 → 换成用户能看懂的原因
+      out.error = '服务端返回重定向，已拒绝跟随：为避免 API Key 被转发到其它地址，请直接填写最终 API 地址';
+    } else if (msg.indexOf('timeout') >= 0 || msg.indexOf('Timeout') >= 0) {
+      out.error = '连接超时，请检查网络或 API 地址';
+    } else {
+      out.error = `网络请求失败：${msg}`;
+    }
     return out;
   } finally {
     req.destroy();

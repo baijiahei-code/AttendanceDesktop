@@ -92,7 +92,6 @@ class SalaryPageMixin:
 
         # 加班费基数锁按钮：复用主页面 _toggle_ot_base_lock
         self._ot_card.lock_btn.clicked.connect(self._toggle_ot_base_lock_salary)
-        self._ot_base_lock_btn_salary = self._ot_card.lock_btn
 
         # —— 重建当月工资项 ——
         self.pay_items.rebuild_from_book(b)

@@ -235,7 +235,6 @@ class MainWindow(OverviewPageMixin, UnitsPageMixin, CalendarPageMixin, SalaryPag
             "QPushButton:hover{background:#F8FAFC;color:#4F46E5;}")
         about_btn.clicked.connect(self._show_about)
         h.addWidget(about_btn)
-        self._about_btn = about_btn
         cl.addWidget(header)
 
         # 月份操作条（上月 / 月份选择 / 锁定 / 下月 / 删除本月）

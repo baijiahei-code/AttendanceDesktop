@@ -24,12 +24,25 @@ def _place_label(province: str, region: str, county: str = "") -> str:
     return f"{province} · {region}" + (f" · {county}" if county else "")
 
 
+def _mask_api_url(url: str) -> str:
+    """界面提示用：截掉查询串 / 片段的值，避免 `?key=...` 之类的密钥暴露在界面上。"""
+    cuts = [i for i in (url.find("?"), url.find("#")) if i >= 0]
+    if not cuts:
+        return url
+    return url[:min(cuts) + 1] + "…"
+
+
+# 不参与参数模板的字段：跟随内置表或由用户本地填写，存/套模板都不碰
+_TEMPLATE_SKIP_ATTRS = frozenset({
+    "fund_base", "min_wage", "parttime_min", "overtime_base",
+})
+
 class ParamsPageMixin:
     def _fill_params(self):
         b = self._book
-        # 两个字段级锁的锁态从设置读取（重启后保持）：否则每次重建参数页都回到
-        # 「锁定」，锁定态又会把用户手填的基数按最低工资覆盖。
-        self._ot_base_locked, self._fund_base_locked = self.store.load_base_locks()
+        # 三个字段级锁的锁态从设置读取（重启后保持）
+        (self._wage_locked, self._ot_base_locked,
+         self._fund_base_locked) = self.store.load_base_locks()
         root = self.params_root
         if not hasattr(self, "_params_lay"):
             self._params_lay = QVBoxLayout(root)
@@ -78,7 +91,7 @@ class ParamsPageMixin:
         apply_tpl = QPushButton("套用到本月")
         apply_tpl.setObjectName("primary")
         apply_tpl.clicked.connect(self._apply_template)
-        hint_tpl = QLabel("整组参数存为模板，新建月份 / 换人时一键套用")
+        hint_tpl = QLabel("通用参数存为模板（不含最低工资 / 加班费基数 / 公积金基数），新建月份 / 换人时一键套用")
         hint_tpl.setObjectName("secHint")
         hint_tpl.setWordWrap(True)  # 窄窗口时换行，不撑大卡片最小宽度
         tpl_inner.addWidget(ttl)
@@ -190,12 +203,12 @@ class ParamsPageMixin:
             self._apply_param_field_locks()
 
     def _apply_param_field_locks(self):
-        """月份解锁后，重放「跟随最低工资」的字段级锁定状态。
+        """月份解锁后，重放三个字段的锁定状态。
 
-        解锁月份 ≠ 解除字段自身锁定：最低工资 / 加班费基数 / 公积金缴费基数
-        默认仍处于跟随月最低工资的锁定态（_wage_locked / _ot_base_locked /
-        _fund_base_locked）。Card.set_locked(False) 会无条件恢复卡片内所有控件
-        可编辑，因此这里把仍处于字段级锁定的输入框重新禁用 + 置灰。
+        解锁月份 ≠ 解除字段自身锁定：_wage_locked 禁止手改最低工资（仍接受
+        地区切换 / API / 本地表填充）；_ot_base_locked / _fund_base_locked
+        锁定时跟随月最低工资。Card.set_locked(False) 会无条件恢复卡片内
+        所有控件可编辑，因此这里把仍处于字段级锁定的输入框重新禁用 + 置灰。
         """
         if getattr(self, "_is_locked", False):
             return
@@ -434,10 +447,10 @@ class ParamsPageMixin:
         self._region_combo.blockSignals(False)
         self._county_combo.blockSignals(False)
 
-        # —— 最低工资两行（默认锁定；API 成功填充前值为 model 默认 2330/23.5）——
-        self._wage_locked = True
+        # —— 最低工资两行（锁态由 _fill_params 从设置读入；API 成功填充前值为 model 默认 2330/23.5）——
         self._wage_lock_btn = make_lock_button(
             "锁定时保持 API 自动填充值；点击解锁可手动修改", self._toggle_wage_lock)
+        set_lock_button_state(self._wage_lock_btn, self._wage_locked)
 
         self._min_wage_spin = None
         for attr, label, suf in [
@@ -805,7 +818,7 @@ class ParamsPageMixin:
             api_model = settings.get("api_model") or "（未填，联网查询会失败）"
             key_tag = "已填 Key" if settings.get("api_key") else "无 Key（供不校验 Key 的网关）"
             self._api_hint_label.setText(
-                f"✅ 已配置 API：{api_url} · 模型 {api_model} · {key_tag}\n"
+                f"✅ 已配置 API：{_mask_api_url(api_url)} · 模型 {api_model} · {key_tag}\n"
                 "「🌐 联网查询」「🌐 API 一键铺」会用它；点「📋 用本地表」则完全不联网")
         else:
             self._api_hint_label.setText(
@@ -966,9 +979,10 @@ class ParamsPageMixin:
             self._sync_ot_base_value_salary(min_wage_val)
 
     def _save_base_locks(self):
-        """把两个字段级锁写进设置（重启后保持解锁 / 锁定状态）。"""
+        """把三个字段级锁写进设置（重启后保持解锁 / 锁定状态）。"""
         try:
             self.store.save_base_locks(
+                wage_locked=bool(getattr(self, "_wage_locked", True)),
                 ot_base_locked=bool(getattr(self, "_ot_base_locked", True)),
                 fund_base_locked=bool(getattr(self, "_fund_base_locked", True)))
         except Exception:
@@ -1033,6 +1047,7 @@ class ParamsPageMixin:
                            for a in ("min_wage", "parttime_min")],
                           self._wage_locked)
         set_lock_button_state(self._wage_lock_btn, self._wage_locked)
+        self._save_base_locks()
         if self._wage_locked:
             self._set_status("已锁定：最低工资保持当前值（后续获取最低工资/切换地区时会同步）", True)
         else:
@@ -1077,9 +1092,12 @@ class ParamsPageMixin:
             self.tpl_combo.setCurrentIndex(idx)
 
     def _collect_params(self) -> dict:
+        """收集参数模板内容：通用数值参数 + note（不含最低工资 / 基数，见 _TEMPLATE_SKIP_ATTRS）。"""
         out = {}
         if hasattr(self, "_param_spins"):
             for attr, spin in self._param_spins.items():
+                if attr in _TEMPLATE_SKIP_ATTRS:
+                    continue
                 out[attr] = spin.value()
         if self._book is not None:
             # 注意：相关单位不进模板（它跟参数模板无关）——单位表在「相关单位」页单独维护

@@ -6,8 +6,9 @@ from __future__ import annotations
 
 import os
 
-from PySide6.QtCore import QEvent, QStandardPaths, Qt
-from PySide6.QtWidgets import (QBoxLayout, QDoubleSpinBox, QLabel, QPushButton,
+from PySide6.QtCore import QEvent, QPointF, QRectF, QSize, QStandardPaths, Qt
+from PySide6.QtGui import QColor, QPainter, QPen
+from PySide6.QtWidgets import (QBoxLayout, QCheckBox, QDoubleSpinBox, QLabel, QPushButton,
                                QScrollArea, QSizePolicy, QWidget)
 
 from . import model
@@ -87,9 +88,9 @@ LOCKED_INPUT_QSS = "background:#F5F7FA;color:#667085;"
 # 锁定月的只读提示横幅
 LOCK_BANNER_TEXT = "🔒  当前月份已锁定 · 仅供查看，所有修改操作已屏蔽"
 
-# 「跟随最低工资」类字段的切锁按钮文案（最低工资 / 加班费计算基数 / 公积金基数共用）
-LOCK_BTN_LOCKED_TEXT = "🔒 已锁定 · 冻结当前值"
-LOCK_BTN_UNLOCKED_TEXT = "🔓 已解锁 · 可手动修改"
+# 字段级切锁按钮文案（最低工资 / 加班费计算基数 / 公积金基数共用）
+LOCK_BTN_LOCKED_TEXT = "🔒 已锁定"
+LOCK_BTN_UNLOCKED_TEXT = "🔓 已解锁"
 
 
 def make_lock_button(tooltip: str, on_click=None) -> QPushButton:
@@ -270,3 +271,73 @@ class NumberSpin(QDoubleSpinBox):
             # 使用最小宽度替代固定宽度，以便在窄屏上允许挤压布局
             self.setMinimumWidth(80)
             self.setSizePolicy(QSizePolicy.Minimum, QSizePolicy.Fixed)
+
+
+class RoundCheckBox(QCheckBox):
+    """圆形勾选框（外观对齐鸿蒙版 ArkUI ``Checkbox``：未选是空心圆环，选中是蓝底白勾）。
+
+    为什么要自己画：全局 QSS 一旦给 ``QCheckBox`` 设了样式（本应用给了
+    ``background: transparent; …``），Fusion 风格就不再画默认的方框指示器 ——
+    未勾选时整行只剩文字、勾选时只有孤零零一个 ✓。所以指示器由本类自绘，
+    字体/文字颜色仍跟 QSS（``self.font()`` 与 palette 的 WindowText）。
+    """
+
+    _D = 16               # 圆直径
+    _GAP = 8              # 圆与文字的间距
+    _RING = "#98A2B3"     # 未选中圆环
+    _ON = "#0A59F7"       # 选中蓝底（取色自鸿蒙版）
+    _OFF = "#98A2B3"      # 禁用时文字/圆环颜色
+
+    def __init__(self, text: str = "", parent=None):
+        super().__init__(text, parent)
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+
+    def sizeHint(self) -> QSize:
+        fm = self.fontMetrics()
+        return QSize(self._D + self._GAP + fm.horizontalAdvance(self.text()) + 2,
+                     max(self._D, fm.height()) + 4)
+
+    def minimumSizeHint(self) -> QSize:
+        return self.sizeHint()
+
+    def paintEvent(self, event) -> None:
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing, True)
+        d = float(self._D)
+        x = 0.0
+        y = (self.height() - d) / 2.0
+        on = self.isChecked()
+        enabled = self.isEnabled()
+
+        if on:
+            p.setPen(Qt.PenStyle.NoPen)
+            p.setBrush(QColor(self._ON if enabled else "#A9C6FF"))
+            p.drawEllipse(QRectF(x, y, d, d))
+            pen = QPen(QColor("#FFFFFF" if enabled else "#F2F6FF"))
+            pen.setWidthF(2.0)
+            pen.setCapStyle(Qt.PenCapStyle.RoundCap)
+            pen.setJoinStyle(Qt.PenJoinStyle.RoundJoin)
+            p.setPen(pen)
+            p.setBrush(Qt.BrushStyle.NoBrush)
+            p.drawPolyline([
+                QPointF(x + d * 0.27, y + d * 0.53),
+                QPointF(x + d * 0.43, y + d * 0.68),
+                QPointF(x + d * 0.74, y + d * 0.35),
+            ])
+        else:
+            pen = QPen(QColor(self._RING if enabled else "#D0D5DD"))
+            pen.setWidthF(1.4)
+            p.setPen(pen)
+            p.setBrush(Qt.BrushStyle.NoBrush)
+            p.drawEllipse(QRectF(x, y, d, d))
+
+        if self.text():
+            if enabled:
+                p.setPen(self.palette().color(self.foregroundRole()))
+            else:
+                p.setPen(QColor(self._OFF))
+            p.setFont(self.font())
+            fm = self.fontMetrics()
+            p.drawText(QPointF(x + d + self._GAP, (self.height() - fm.height()) / 2.0 + fm.ascent()),
+                       self.text())
+        p.end()
