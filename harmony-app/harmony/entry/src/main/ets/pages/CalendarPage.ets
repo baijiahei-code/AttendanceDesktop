@@ -8,7 +8,7 @@
 import { DAY_PALETTES, DayPalette, dayPaletteOf } from '../core/config';
 import { STATUS_LABELS } from '../core/model';
 import { CalCell, CalStat, Snap } from '../model/Snap';
-import { Chip, DayCell, StatPill } from './components';
+import { Chip, DAY_CELL_ASPECT, DayCell, StatPill } from './components';
 import { BG_CARD, C_ACCENT, C_HINT, C_LABEL, C_SEL_BG, C_TEXT } from './theme';
 
 /** 窄于此宽度时右侧「当天编辑」换到月历下方（对应桌面版 ResponsiveColumns）。 */
@@ -198,14 +198,20 @@ export struct CalendarPage {
   calendarCard() {
     Column({ space: 8 }) {
       Text(`考勤 · ${this.snap.year} 年 ${this.snap.month} 月`)
-        .fontSize(13)
+        .fontSize(14)
         .fontWeight(FontWeight.Bold)
-        .fontColor('#334155')
+        .fontColor('#0F172A')
         .width('100%')
 
       Row({ space: 6 }) {
         ForEach(['一', '二', '三', '四', '五', '六', '日'], (w: string) => {
-          Text(w).fontSize(11).fontColor(C_HINT).layoutWeight(1).textAlign(TextAlign.Center)
+          Text(w)
+            .fontSize(12)
+            .fontColor(C_LABEL)
+            .fontWeight(FontWeight.Medium)
+            .layoutWeight(1)
+            .textAlign(TextAlign.Center)
+            .padding({ top: 2, bottom: 2 })
         }, (w: string) => w)
       }
       .width('100%')
@@ -214,7 +220,13 @@ export struct CalendarPage {
         Row({ space: 6 }) {
           ForEach(week, (c: CalCell, ci: number) => {
             if (c.day === 0) {
-              Column().layoutWeight(1).height(62)
+              // 与桌面版一致：月初 / 月末占位格用淡色块补齐，避免漏白洞
+              Column()
+                .layoutWeight(1)
+                .aspectRatio(DAY_CELL_ASPECT)
+                .backgroundColor('#F8FAFC')
+                .border({ width: 1, color: '#EEF0F4' })
+                .borderRadius(9)
             } else {
               DayCell({
                 num: c.day,
@@ -239,19 +251,19 @@ export struct CalendarPage {
       Flex({ wrap: FlexWrap.Wrap }) {
         ForEach(DAY_PALETTES, (p: DayPalette) => {
           Text(p.status)
-            .fontSize(10)
+            .fontSize(11)
             .fontWeight(FontWeight.Medium)
             .fontColor(p.fg)
             .backgroundColor(p.bg)
-            .borderRadius(4)
-            .padding({ left: 6, right: 6, top: 1, bottom: 1 })
-            .margin({ right: 5, top: 4 })
+            .borderRadius(6)
+            .padding({ left: 8, right: 8, top: 2, bottom: 2 })
+            .margin({ right: 6, top: 4 })
         }, (p: DayPalette) => p.status)
       }
       .width('100%')
     }
     .width('100%')
-    .padding(16)
+    .padding({ left: 14, right: 14, top: 12, bottom: 12 })
     .alignItems(HorizontalAlign.Start)
     .backgroundColor(BG_CARD)
     .borderRadius(12)

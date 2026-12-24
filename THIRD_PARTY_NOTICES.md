@@ -1,11 +1,12 @@
 # 第三方组件许可声明（Third-Party Notices）
 
 本文件说明「工作考勤表」（Attendance Desktop / Attendance HarmonyOS）**发行包内含的第三方组件**
-及其许可条款。安装包 / 免安装目录 / deb / rpm 中都会附带两份文件的副本：
-本文件（Windows：`安装目录\THIRD_PARTY_NOTICES.md`；deb：`/usr/share/doc/attendance-desktop/`；
-rpm：`/usr/share/licenses/attendance-desktop/`），以及 **`LICENSE.Python.txt`**
-（构建所用 CPython 自带的 LICENSE，其中汇总了 CPython 内嵌组件如 OpenSSL / zlib /
-expat / libffi / bzip2 / liblzma / libzstd 的版权与许可）。
+及其许可条款。安装包 / 免安装目录 / deb / rpm 中都会附带许可文件的副本：**`LICENSE`**
+（GPL-3.0 全文；deb 在 `/usr/share/doc/attendance-desktop/LICENSE`，rpm 为
+`/usr/share/licenses/attendance-desktop/COPYING`）、本文件（Windows：`安装目录\THIRD_PARTY_NOTICES.md`；
+deb：`/usr/share/doc/attendance-desktop/`；rpm：`/usr/share/licenses/attendance-desktop/`），
+以及 **`LICENSE.Python.txt`**（构建所用 CPython 自带的 LICENSE：PSF-2.0 及 bzip2 / libffi /
+Zstandard / Apache-2.0（OpenSSL 用）/ Tcl-Tk 等条款；CPython 其余内嵌组件见本文 §1.2 与附录 E.3）。
 
 > 本项目自身的代码由 **柯一鸣** 开发，以 **GPL-3.0-or-later** 发布，全文见仓库根目录 [`LICENSE`](LICENSE)。
 > 第三方组件仍归各自作者所有、按各自许可授权；本项目未修改它们的源码。
@@ -19,31 +20,82 @@ expat / libffi / bzip2 / liblzma / libzstd 的版权与许可）。
 
 | 组件 | 版本 | 许可 | 版权方 | 许可全文 |
 |---|---|---|---|---|
-| PySide6 / PySide6-Essentials / PySide6-Addons | 6.11.2 | LGPL-3.0-only（另可选 GPL-2.0-only / GPL-3.0-only / 商业许可），**本项目按 LGPL-3.0 使用** | The Qt Company Ltd. 及贡献者 | 附录 A（LGPL-3.0）+ [`LICENSE`](LICENSE)（GPL-3.0） |
+| PySide6（QtCore / QtGui / QtWidgets / QtNetwork 绑定；Linux 另含 QtDBus） | 6.11.2 | LGPL-3.0-only（另可选 GPL-2.0-only / GPL-3.0-only / 商业许可），**本项目按 LGPL-3.0 使用** | The Qt Company Ltd. 及贡献者 | 附录 A（LGPL-3.0）+ [`LICENSE`](LICENSE)（GPL-3.0） |
 | shiboken6 | 6.11.2 | 同上 | The Qt Company Ltd. 及贡献者 | 同上 |
-| Qt 6（随 PySide6 附带，位于 `_internal/PySide6/Qt/`；Linux 下 `_internal/` 根目录还有一份运行时副本） | 6.11.x | LGPL-3.0 | The Qt Company Ltd. 及贡献者 | 同上 |
+| Qt 6（随 PySide6 附带） | 6.11.x | LGPL-3.0-only（或 GPL-2.0 / GPL-3.0 / 商业许可）；随包模块见 §1.1 | The Qt Company Ltd. 及贡献者 | 同上 |
 | openpyxl | 3.1.5 | MIT | Copyright (c) 2010 openpyxl | 附录 B |
-| gmssl | 3.2.2 | 宽松许可（PyPI 元数据标 BSD；上游仓库 `License` 文件为 MIT） | duanhongyi / Nemo | 附录 C |
+| et_xmlfile（openpyxl 依赖） | 2.0.0 | MIT | Copyright (c) 2010 openpyxl（AUTHORS：Charlie Clark / Daniel Hillier / Elias Rabel） | 附录 B（同一份 MIT 文本） |
+| gmssl | 3.2.2 | 宽松许可（PyPI 标 BSD；上游 `License` 为 MIT） | duanhongyi / Nemo | 附录 C |
 | pycryptodomex（PyCryptodome） | 3.23.0 | BSD-2-Clause + 部分 Public Domain | 各自作者 | 附录 D |
 | Python 运行时（CPython，`python3*.dll` / `libpython*` / `python3.*/lib-dynload`） | 3.14.x（Windows）/ 3.12.x（Linux） | PSF-2.0 | Python Software Foundation | `LICENSE.Python.txt`（随包） |
-| OpenSSL（`libssl.so*` / `libcrypto*.dll`） | 3.x | Apache-2.0 | The OpenSSL Project Authors | 见 `LICENSE.Python.txt` |
-| libffi（`libffi.so*` / `libffi-*.dll`） | 3.x | MIT | Anthony Green 及贡献者 | 见 `LICENSE.Python.txt` |
-| GTK / GLib / Pango / ATK / Cairo / libgcrypt | 随构建机 | LGPL-2.1-or-later（cairo 亦可用 MPL-1.1） | GNOME / freedesktop 各项目 | deb `copyright` 对应段落 |
-| X11 / XCB / xkbcommon | 随构建机 | MIT | X.Org Foundation 及贡献者 | deb `copyright` 对应段落 |
-| GCC 运行时（`libstdc++.so*` / `libgcc_s.so*`） | 随构建机 | GPL-3.0-or-later **+ GCC 运行时例外 3.1** | Free Software Foundation, Inc. | libstdc++ 的 `COPYING.RUNTIME` |
-| ICU（`libicu*`，Qt 依赖） | 73.x | Unicode-3.0 | Unicode, Inc. | <https://www.unicode.org/license.txt> |
-| Microsoft VC++ 运行库（`VCRUNTIME140*.dll` / `api-ms-win-*.dll` / `ucrtbase.dll`，**仅 Windows**） | 随 CPython | Microsoft Visual C++ Redistributable 许可 | Microsoft Corporation | Microsoft 的再分发条款 |
-| PyInstaller 引导器（`AttendanceDesktop.exe` 的启动部分） | 6.22.3 | GPL-2.0-or-later + 允许打包异许可程序的特别例外 | PyInstaller Development Team | <https://github.com/pyinstaller/pyinstaller/blob/develop/COPYING.txt> |
+| OpenSSL（`libssl.so*` / `libcrypto*.dll`） | 3.x | Apache-2.0 | The OpenSSL Project Authors | `LICENSE.Python.txt` 内的 Apache-2.0 全文 |
+| libffi（`libffi.so*` / `libffi-*.dll`） | 3.x | MIT | Anthony Green 及贡献者 | `LICENSE.Python.txt` |
+| GTK / GLib / Pango / ATK / Cairo / libgcrypt（Linux） | 随构建机 | LGPL-2.1-or-later（cairo 亦可用 MPL-1.1） | GNOME / freedesktop 各项目 | deb `copyright` 对应段落 |
+| X11 / XCB / xkbcommon（Linux） | 随构建机 | MIT | X.Org Foundation 及贡献者 | deb `copyright` 对应段落（含 MIT 全文） |
+| GCC 运行时（`libstdc++.so*` / `libgcc_s.so*`，Linux） | 随构建机 | GPL-3.0-or-later **+ GCC 运行时例外 3.1** | Free Software Foundation, Inc. | libstdc++ 的 `COPYING.RUNTIME` |
+| ICU（`libicu*`，Qt 依赖） | 73.x | Unicode-3.0 | Unicode, Inc. | 附录 E.3.23 |
+| Microsoft VC++ 运行库（`VCRUNTIME140*.dll` / `MSVCP140*.dll` / `api-ms-win-*.dll` / `ucrtbase.dll`，**仅 Windows**） | 随 CPython / Qt | Microsoft Visual C++ Redistributable 许可 | Microsoft Corporation | Microsoft 再分发条款 + `LICENSE.Python.txt` 附加条件 |
+| PyInstaller 引导器（`AttendanceDesktop.exe` 启动部分） | 6.22.3 | GPL-2.0-or-later + Bootloader Exception | PyInstaller Development Team | <https://github.com/pyinstaller/pyinstaller/blob/develop/COPYING.txt> |
 
-补充说明：
+### 1.1 随包 Qt 模块与依赖裁剪
 
-- **Linux 包（deb / rpm）的依赖链更宽**：PyInstaller 还会带入 Kerberos、systemd、selinux、
-  zlib / zstd / bzip2 / xz、libpng / libjpeg、freetype / fontconfig、pcre2、expat 等系统级库。
-  它们均为宽松许可或 LGPL，**不属于本项目作品**；deb 的 `copyright` 已把这些目录统一切入
-  “三方运行时（mixed）”段落并指向本文件，Windows 侧则由上述组件或 CPython 的 LICENSE 覆盖。
-- **Qt 自身还包含若干第三方库**（例如 zlib、PCRE2、ICU、FreeType 等，视启用的模块而定），
-  其版权与许可随 Qt 源码树提供；如需逐项清单，可查阅 Qt 源码中的 `LICENSES/` 目录或
-  <https://code.qt.io/cgit/qt/>。
+- **随包**：Windows 与 Linux 均为 Qt Core / Qt Gui / Qt Widgets / Qt Network；Linux 另含
+  Qt DBus / Qt XcbQpa / Qt WaylandClient / Qt WlShellIntegration / Qt OpenGL / Qt Svg
+  （Wayland、xcb 平台插件的依赖）。上述模块均提供 LGPL-3.0-only 选项（部分另有 GPL-2.0）。
+- **已剔除**（依赖核查结论：应用只用 Qt Widgets + `setStyle("Fusion")`，图标只加载
+  `app/icon.ico`，界面只用中文）：
+  - Qt Qml / QmlMeta / QmlModels / QmlWorkerScript / Qt Quick / Qt PDF；
+  - **Qt Virtual Keyboard**（GPL-3.0-only / 商业许可，非 LGPL；随包会令整体不能按
+    GPL-3.0-or-later 分发，并带来额外源码义务）；
+  - Windows 的 Qt OpenGL / Qt Svg / `opengl32sw.dll`（Mesa llvmpipe，20 MB）/
+    `qdirect2d` / `qmodernwindowsstyle`（应用强制 Fusion 样式，样式插件不生效）；
+  - 未使用的插件：SVG 图标，GIF/JPEG/TIFF/WebP/PDF/SVG/TGA/ICNS/WBMP 图片格式，TLS，
+    网络状态，TUIO/evdev 输入，EGLFS；Linux 输入法插件仅保留 compose / ibus；
+  - 非 `zh_CN` 的 Qt 翻译；Linux 另删除 `_internal/` 根下与 `PySide6/Qt/lib` 重复的库副本。
+- **有意保留**：GTK 主题插件（为观感，见 `scripts/pack_deb.py::trim_bundle` 注释）、
+  Wayland/xcb 插件及其依赖、`qico` 图标插件、离线平台插件（供冒烟 / 验证脚本使用）。
+- 裁剪实现：`AttendanceDesktop.spec` 的 `_QT_DROP_FILES` / `_qt_drop()`（跨平台）与
+  `scripts/pack_deb.py::trim_bundle`（Linux 插件 / 翻译 / 去重，rpm 复用）。
+
+### 1.2 CPython 内嵌组件
+
+`LICENSE.Python.txt`（CPython 自带 LICENSE）只列了部分组件（PSF-2.0、bzip2、libffi、
+Zstandard、Apache-2.0、Tcl/Tk 等）。随包 CPython 运行时还包含下表组件；**完整版权行与逐字
+许可文本见附录 E.3**（逐字摘自 Python 3.14 官方许可页
+<https://docs.python.org/3.14/license.html>，Python 3.12 与 3.14 共用）：
+
+| 组件 | 许可 | 版权方 | 许可全文 |
+|---|---|---|---|
+| bzip2（`_bz2.pyd`） | bzip2 License（BSD 类） | Copyright (C) 1996-2019 Julian R Seward | `LICENSE.Python.txt` |
+| Zstandard（`_zstd.pyd` + pyzstd 绑定） | BSD-3-Clause / BSD-3-Clause | Meta Platforms, Inc. and affiliates；Copyright (c) 2020-present Ma Lin and contributors | `LICENSE.Python.txt` + 附录 E.3.22 |
+| expat（`pyexpat.pyd`） | MIT | Copyright (c) 1998, 1999, 2000 Thai Open Source Software Center Ltd and Clark Cooper | 附录 E.3.13（MIT 文本见附录 B） |
+| zlib（编入 `python3*.dll` / `libpython*`） | zlib License | Copyright (C) 1995-2011 Jean-loup Gailly and Mark Adler | 附录 E.2 / E.3.15 |
+| liblzma / XZ Utils（`_lzma.pyd`） | 0BSD / Public Domain | Lasse Collin 及 XZ Utils 贡献者 | 附录 E.4（0BSD） |
+| libmpdec（`_decimal.pyd`） | BSD-2-Clause | Copyright (c) 2008-2020 Stefan Krah | 附录 E.1 / E.3.17 |
+| mimalloc（CPython 内存分配器） | MIT | Copyright (c) 2018-2025 Microsoft Corporation, Daan Leijen | 附录 E.3.19 |
+| Unicode 字符数据（`unicodedata.pyd`） | Unicode-3.0 | © 1991-2026 Unicode, Inc. | 附录 E.3.23 |
+| Mersenne Twister（`_random`） | BSD-3-Clause | Copyright (C) 1997-2002 Makoto Matsumoto, Takuji Nishimura | 附录 E.3.1 |
+| SipHash24（`pyhash.c`） | MIT | Copyright (c) 2013 Marek Majkowski | 附录 E.3.10 |
+| strtod / dtoa（`dtoa.c`） | Lucent 许可声明 | Copyright (c) 1991, 2000, 2001 by Lucent Technologies | 附录 E.3.11 |
+| asyncio（取自 uvloop） | MIT | Copyright (c) 2015-2021 MagicStack Inc. | 附录 E.3.20 |
+| cfuhash（`tracemalloc`） | BSD-3-Clause | Copyright (c) 2005 Don Owens | 附录 E.3.16 |
+| GUS（`qsbr.c`） | BSD-2-Clause | Copyright (c) 2019,2020 Jeffrey Roberson | 附录 E.3.21 |
+| Sockets、异步 socket、Cookie、trace、UU、XML-RPC、test_epoll、kqueue、W3C C14N、OpenSSL、libffi 等 | 各节所列（BSD / MIT / PSF / Apache-2.0 等） | 见附录 E.3 各节 | 附录 E.3.2–E.3.9、E.3.12、E.3.14、E.3.18（OpenSSL 与 libffi 另见 `LICENSE.Python.txt`） |
+
+### 1.3 其他说明
+
+- **Linux 包（deb / rpm）的依赖链更宽**：PyInstaller 还会带入 Kerberos（MIT）、systemd
+  （LGPL-2.1-or-later）、zlib / zstd / bzip2 / xz / lz4 / xxhash / brotli、libpng、libjpeg、
+  freetype、fontconfig、pcre2、expat、harfbuzz 等系统级库。它们均为宽松许可或 LGPL，
+  **不属于本项目作品**；deb 的 `copyright` 已把 `_internal/*` 统一切入“三方运行时
+  （third-party-mixed）”段落，并为常见许可族追加独立的 `Files:` 段落与许可全文
+  （MIT、BSD-2-Clause、BSD-3-Clause、zlib、FTL、libpng、IJG、bzip2、0BSD、Unicode-3.0、
+  PCRE2 exception 等），GPL/LGPL/Apache-2.0/MPL-2.0 引用系统 `/usr/share/common-licenses/`
+  或随包 `THIRD_PARTY_NOTICES.md` 的全文；Windows 侧由上述组件、CPython 的
+  `LICENSE.Python.txt` 与本文件附录覆盖。
+- **Qt 内嵌第三方组件**：随包 Qt 模块（Core / GUI / Network；Image Formats 仅 `qico`）在官方
+  二进制中静态包含 PCRE2、double-conversion、zlib、HarfBuzz、FreeType、libpng、Unicode 等，
+  版权行、清单与许可全文见附录 F.1 / F.2。
 - 上述组件均**未经修改**。若你替换其中某个组件的文件，相关许可义务随之转移到你身上。
 
 ## 2. 仅构建期使用、不随发行包分发
@@ -65,21 +117,33 @@ expat / libffi / bzip2 / liblzma / libzstd 的版权与许可）。
 
 本项目按 **LGPL-3.0** 使用 PySide6 与 Qt（未修改其源代码），满足 LGPL-3.0 第 4 条的方式如下：
 
-1. **显著声明**：即本文件（随包分发），并在程序「关于」对话框与 `README` 中说明使用了 Qt / PySide6。
+1. **显著声明**：即本文件（随包分发），并在程序「关于」对话框（列出 Qt / PySide6 的版权行、
+   LGPL-3.0 说明与本文指引）与 `README` 中说明使用了 Qt / PySide6。
 2. **附带许可全文**：LGPL-3.0 全文见附录 A，GPL-3.0 全文见仓库 `LICENSE`（随包附带）。
 3. **可替换 / 可重新链接**：发行包中的 Qt / PySide6 为**独立目录中的独立文件**（不是静态链入主程序），
    你可以用自行编译或自行下载的同版本（主次版本兼容即可）替换：
-   - Windows：替换 `安装目录\_internal\PySide6\` 整个目录（可用 `pip install PySide6==6.11.2` 得到的同名目录覆盖）；
-   - Linux（deb / rpm）：替换 `/usr/lib/attendance-desktop/_internal/PySide6/` 整个目录，
-     以及 `/usr/lib/attendance-desktop/_internal/libQt6*.so.6`、`libpyside6*`、`libshiboken6*`
-     这些 Qt 运行时库（Linux 下 PyInstaller 把它们复制到了 `_internal/` 根下）；
+   - Windows：替换 `安装目录\_internal\PySide6\` 与 `安装目录\_internal\shiboken6\` 下的
+     Qt / PySide6 / shiboken6 文件（`Qt6*.dll`、`Qt*.pyd`、`pyside6.abi3.dll`、`shiboken6.abi3.dll`、
+     `plugins\`、`translations\` 等，保持目录结构不变）。可 `pip install PySide6==6.11.2` 后从
+     `site-packages\PySide6\` 与 `site-packages\shiboken6\` 取对应文件替换；
+   - Linux（deb / rpm）：替换 `/usr/lib/attendance-desktop/_internal/PySide6/`（含 `Qt/lib/*.so.6`、
+     `Qt/plugins/` 等）与 `/usr/lib/attendance-desktop/_internal/shiboken6/`；
    - 或直接以源码运行：`python main.py`（此时使用你环境中安装的 PySide6）。
 4. **对应源码**：本项目源码公开于
    <https://github.com/baijiahei-code/AttendanceDesktop>（镜像：<https://gitee.com/white-and-black-code/AttendanceDesktop>），
    可据此重新构建、重新链接。Qt / PySide6 的源码见 <https://code.qt.io/> 与 <https://download.qt.io/official_releases/QtForPython/>。
 
-> 说明：Qt 采用“LGPL-3.0 / GPL-2.0 / GPL-3.0 / 商业许可”多选授权，本项目选择 LGPL-3.0。
-> 由于本项目本身以 GPL-3.0-or-later 发布，组合后的整体分发亦符合 GPLv3 的相关要求。
+> 说明：Qt 采用“LGPL-3.0 / GPL-2.0 / GPL-3.0 / 商业许可”多选授权，本项目按 LGPL-3.0 使用
+> 随包的 Qt 模块（Windows：Qt Core / Gui / Widgets / Network；Linux 另含 DBus / XcbQpa /
+> WaylandClient / WlShellIntegration / OpenGL / Svg）。这些模块均提供 LGPL-3.0-only 选项
+> （部分另有 GPL-2.0 选项）。
+> **Qt Virtual Keyboard 不随包分发**：它只有 GPL-3.0-only / 商业许可（非 LGPL），本项目未使用，
+> 已在打包时剔除；因此本发行包内不含 GPL-3.0-only 组件。
+> 由于本项目本身以 GPL-3.0-or-later 发布，且其余第三方组件均与 GPLv3 兼容
+> （LGPL-3.0-only、LGPL-2.1-or-later、MIT、BSD-2/3-Clause、Apache-2.0、PSF-2.0、
+> Unicode-3.0、zlib、bzip2、FTL、GPL-3.0-or-later + GCC 运行时例外、GPL-2.0-or-later +
+> PyInstaller Bootloader Exception 等），组合后的整体分发可按 GPL-3.0-or-later 提供
+> （第三方组件本身仍归各自版权方所有、按各自许可授权）。
 
 ---
 
@@ -255,7 +319,10 @@ Library.
 
 （LGPL-3.0 以 GPL-3.0 为基础，GPL-3.0 全文见仓库根目录 [`LICENSE`](LICENSE)。）
 
-## 附录 B：MIT（openpyxl）
+## 附录 B：MIT（openpyxl / et_xmlfile）
+
+> openpyxl 3.1.5 与 et_xmlfile 2.0.0（openpyxl 的运行时依赖）的 `LICENCE.rst` 为同一份 MIT 文本：
+> `Copyright (c) 2010 openpyxl`；et_xmlfile 的 AUTHORS 为 Charlie Clark、Daniel Hillier、Elias Rabel。
 
 ```text
 This software is under the MIT Licence
@@ -380,11 +447,3474 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ---
 
+## 附录 E：CPython 内嵌组件（补充）
+
+`LICENSE.Python.txt`（CPython 自带的 LICENSE）只列了部分组件（PSF-2.0、bzip2、libffi、
+Zstandard、OpenSSL 的 Apache-2.0 文本、Tcl/Tk 等）。Python 官方
+<https://docs.python.org/3/license.html> 的 “Licenses and Acknowledgements for
+Incorporated Software” 还列出以下随 CPython 分发的组件；与随包产物有关的版权行如下，
+**全部 23 节版权行与许可全文见 E.3**（逐字摘自 Python 3.14 官方页面）：
+
+| 组件 | 许可 | 版权行 / 说明 |
+|---|---|---|
+| expat（`pyexpat`） | MIT | Copyright (c) 1998, 1999, 2000 Thai Open Source Software Center Ltd and Clark Cooper |
+| zlib | zlib License | Copyright (C) 1995-2011 Jean-loup Gailly and Mark Adler |
+| libmpdec（`_decimal`） | BSD-2-Clause | Copyright (c) 2008-2020 Stefan Krah. All rights reserved. |
+| mimalloc | MIT | Copyright (c) 2018-2025 Microsoft Corporation, Daan Leijen |
+| SipHash24（`pyhash.c`） | MIT | Copyright (c) 2013 Marek Majkowski |
+| asyncio（取自 uvloop 0.16） | MIT | Copyright (c) 2015-2021 MagicStack Inc. |
+| 哈希表（`tracemalloc`，cfuhash） | BSD | Copyright (c) 2005 Don Owens. All rights reserved. |
+| 全局无界序列 GUS（`qsbr.c`） | BSD-2-Clause | Copyright (c) 2019,2020 Jeffrey Roberson <jeff@FreeBSD.org> |
+| strtod / dtoa（`dtoa.c`） | 许可声明见 Python 页面 | David M. Gay（原 netlib dtoa.c） |
+| liblzma / XZ Utils（`_lzma`） | Public Domain / 0BSD | Lasse Collin 及 XZ Utils 贡献者（<https://tukaani.org/xz/>） |
+| Unicode Character Database（`unicodedata`） | Unicode-3.0 | Copyright © 1991-2026 Unicode, Inc.（<https://www.unicode.org/license.txt>） |
+
+### E.1 BSD 2-Clause License（用于 libmpdec、GUS 等）
+
+```text
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice,
+   this list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+```
+
+MIT 文本（expat、mimalloc、SipHash24、asyncio、et_xmlfile 等）见附录 B。
+
+### E.2 zlib License（用于 zlib）
+
+```text
+This software is provided 'as-is', without any express or implied
+warranty.  In no event will the authors be held liable for any damages
+arising from the use of this software.
+
+Permission is granted to anyone to use this software for any purpose,
+including commercial applications, and to alter it and redistribute it
+freely, subject to the following restrictions:
+
+1. The origin of this software must not be misrepresented; you must not
+   claim that you wrote the original software. If you use this software
+   in a product, an acknowledgment in the product documentation would be
+   appreciated but is not required.
+2. Altered source versions must be plainly marked as such, and must not be
+   misrepresented as being the original software.
+3. This notice may not be removed or altered from any source distribution.
+```
+
+### E.3 Python 官方许可页 “Incorporated Software” 全文
+
+以下 23 节逐字转换自 Python 3.14 官方许可页
+<https://docs.python.org/3.14/license.html> 的 “Licenses and Acknowledgements for
+Incorporated Software” 章节（Python 3.12 与 3.14 共用；个别组件版本/版权年份以页面与随包
+`LICENSE.Python.txt` 为准）。§1.2 表中各内嵌组件的完整许可文本均在此列；
+OpenSSL、expat、libffi、zlib 另见 `LICENSE.Python.txt` / 本附录 E.1、E.2。
+
+
+#### E.3.1 Mersenne Twister
+
+The _random C extension underlying the random module includes code based on a download from http://www.math.sci.hiroshima-u.ac.jp/~m-mat/MT/MT2002/emt19937ar.html. The following are the verbatim comments from the original code:
+
+~~~text
+A C-program for MT19937, with initialization improved 2002/1/26.
+Coded by Takuji Nishimura and Makoto Matsumoto.
+
+Before using, initialize the state by using init_genrand(seed)
+or init_by_array(init_key, key_length).
+
+Copyright (C) 1997 - 2002, Makoto Matsumoto and Takuji Nishimura,
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions
+are met:
+
+ 1. Redistributions of source code must retain the above copyright
+    notice, this list of conditions and the following disclaimer.
+
+ 2. Redistributions in binary form must reproduce the above copyright
+    notice, this list of conditions and the following disclaimer in the
+    documentation and/or other materials provided with the distribution.
+
+ 3. The names of its contributors may not be used to endorse or promote
+    products derived from this software without specific prior written
+    permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED.  IN NO EVENT SHALL THE COPYRIGHT OWNER OR
+CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
+PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
+PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF
+LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING
+NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+
+Any feedback is very welcome.
+http://www.math.sci.hiroshima-u.ac.jp/~m-mat/MT/emt.html
+email: m-mat @ math.sci.hiroshima-u.ac.jp (remove space)
+~~~
+
+
+#### E.3.2 Sockets
+
+The socket module uses the functions, getaddrinfo(), and getnameinfo(), which are coded in separate source files from the WIDE Project, https://www.wide.ad.jp/.
+
+~~~text
+Copyright (C) 1995, 1996, 1997, and 1998 WIDE Project.
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions
+are met:
+1. Redistributions of source code must retain the above copyright
+   notice, this list of conditions and the following disclaimer.
+2. Redistributions in binary form must reproduce the above copyright
+   notice, this list of conditions and the following disclaimer in the
+   documentation and/or other materials provided with the distribution.
+3. Neither the name of the project nor the names of its contributors
+   may be used to endorse or promote products derived from this software
+   without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE PROJECT AND CONTRIBUTORS "AS IS" AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ARE DISCLAIMED.  IN NO EVENT SHALL THE PROJECT OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS
+OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
+LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY
+OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
+SUCH DAMAGE.
+~~~
+
+
+#### E.3.3 Asynchronous socket services
+
+The test.support.asynchat and test.support.asyncore modules contain the following notice:
+
+~~~text
+Copyright 1996 by Sam Rushing
+
+                        All Rights Reserved
+
+Permission to use, copy, modify, and distribute this software and
+its documentation for any purpose and without fee is hereby
+granted, provided that the above copyright notice appear in all
+copies and that both that copyright notice and this permission
+notice appear in supporting documentation, and that the name of Sam
+Rushing not be used in advertising or publicity pertaining to
+distribution of the software without specific, written prior
+permission.
+
+SAM RUSHING DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE,
+INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS, IN
+NO EVENT SHALL SAM RUSHING BE LIABLE FOR ANY SPECIAL, INDIRECT OR
+CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS
+OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT,
+NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN
+CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+~~~
+
+
+#### E.3.4 Cookie management
+
+The http.cookies module contains the following notice:
+
+~~~text
+Copyright 2000 by Timothy O'Malley <timo@alum.mit.edu>
+
+               All Rights Reserved
+
+Permission to use, copy, modify, and distribute this software
+and its documentation for any purpose and without fee is hereby
+granted, provided that the above copyright notice appear in all
+copies and that both that copyright notice and this permission
+notice appear in supporting documentation, and that the name of
+Timothy O'Malley  not be used in advertising or publicity
+pertaining to distribution of the software without specific, written
+prior permission.
+
+Timothy O'Malley DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS
+SOFTWARE, INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY
+AND FITNESS, IN NO EVENT SHALL Timothy O'Malley BE LIABLE FOR
+ANY SPECIAL, INDIRECT OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS,
+WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS
+ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
+PERFORMANCE OF THIS SOFTWARE.
+~~~
+
+
+#### E.3.5 Execution tracing
+
+The trace module contains the following notice:
+
+~~~text
+portions copyright 2001, Autonomous Zones Industries, Inc., all rights...
+err...  reserved and offered to the public under the terms of the
+Python 2.2 license.
+Author: Zooko O'Whielacronx
+http://zooko.com/
+mailto:zooko@zooko.com
+
+Copyright 2000, Mojam Media, Inc., all rights reserved.
+Author: Skip Montanaro
+
+Copyright 1999, Bioreason, Inc., all rights reserved.
+Author: Andrew Dalke
+
+Copyright 1995-1997, Automatrix, Inc., all rights reserved.
+Author: Skip Montanaro
+
+Copyright 1991-1995, Stichting Mathematisch Centrum, all rights reserved.
+
+
+Permission to use, copy, modify, and distribute this Python software and
+its associated documentation for any purpose without fee is hereby
+granted, provided that the above copyright notice appears in all copies,
+and that both that copyright notice and this permission notice appear in
+supporting documentation, and that the name of neither Automatrix,
+Bioreason or Mojam Media be used in advertising or publicity pertaining to
+distribution of the software without specific, written prior permission.
+~~~
+
+
+#### E.3.6 UUencode and UUdecode functions
+
+The uu codec contains the following notice:
+
+~~~text
+Copyright 1994 by Lance Ellinghouse
+Cathedral City, California Republic, United States of America.
+                       All Rights Reserved
+Permission to use, copy, modify, and distribute this software and its
+documentation for any purpose and without fee is hereby granted,
+provided that the above copyright notice appear in all copies and that
+both that copyright notice and this permission notice appear in
+supporting documentation, and that the name of Lance Ellinghouse
+not be used in advertising or publicity pertaining to distribution
+of the software without specific, written prior permission.
+LANCE ELLINGHOUSE DISCLAIMS ALL WARRANTIES WITH REGARD TO
+THIS SOFTWARE, INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
+FITNESS, IN NO EVENT SHALL LANCE ELLINGHOUSE CENTRUM BE LIABLE
+FOR ANY SPECIAL, INDIRECT OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT
+OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+Modified by Jack Jansen, CWI, July 1995:
+- Use binascii module to do the actual line-by-line conversion
+  between ascii and binary. This results in a 1000-fold speedup. The C
+  version is still 5 times faster, though.
+- Arguments more compliant with Python standard
+~~~
+
+
+#### E.3.7 XML Remote Procedure Calls
+
+The xmlrpc.client module contains the following notice:
+
+~~~text
+    The XML-RPC client interface is
+
+Copyright (c) 1999-2002 by Secret Labs AB
+Copyright (c) 1999-2002 by Fredrik Lundh
+
+By obtaining, using, and/or copying this software and/or its
+associated documentation, you agree that you have read, understood,
+and will comply with the following terms and conditions:
+
+Permission to use, copy, modify, and distribute this software and
+its associated documentation for any purpose and without fee is
+hereby granted, provided that the above copyright notice appears in
+all copies, and that both that copyright notice and this permission
+notice appear in supporting documentation, and that the name of
+Secret Labs AB or the author not be used in advertising or publicity
+pertaining to distribution of the software without specific, written
+prior permission.
+
+SECRET LABS AB AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD
+TO THIS SOFTWARE, INCLUDING ALL IMPLIED WARRANTIES OF MERCHANT-
+ABILITY AND FITNESS.  IN NO EVENT SHALL SECRET LABS AB OR THE AUTHOR
+BE LIABLE FOR ANY SPECIAL, INDIRECT OR CONSEQUENTIAL DAMAGES OR ANY
+DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS,
+WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS
+ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE
+OF THIS SOFTWARE.
+~~~
+
+
+#### E.3.8 test_epoll
+
+The test.test_epoll module contains the following notice:
+
+~~~text
+Copyright (c) 2001-2006 Twisted Matrix Laboratories.
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of this software and associated documentation files (the
+"Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so, subject to
+the following conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+~~~
+
+
+#### E.3.9 Select kqueue
+
+The select module contains the following notice for the kqueue interface:
+
+~~~text
+Copyright (c) 2000 Doug White, 2006 James Knight, 2007 Christian Heimes
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions
+are met:
+1. Redistributions of source code must retain the above copyright
+   notice, this list of conditions and the following disclaimer.
+2. Redistributions in binary form must reproduce the above copyright
+   notice, this list of conditions and the following disclaimer in the
+   documentation and/or other materials provided with the distribution.
+
+THIS SOFTWARE IS PROVIDED BY THE AUTHOR AND CONTRIBUTORS "AS IS" AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ARE DISCLAIMED.  IN NO EVENT SHALL THE AUTHOR OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS
+OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
+LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY
+OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
+SUCH DAMAGE.
+~~~
+
+
+#### E.3.10 SipHash24
+
+The file Python/pyhash.c contains Marek Majkowski’ implementation of Dan Bernstein’s SipHash24 algorithm. It contains the following note:
+
+~~~text
+<MIT License>
+Copyright (c) 2013  Marek Majkowski <marek@popcount.org>
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+</MIT License>
+
+Original location:
+   https://github.com/majek/csiphash/
+
+Solution inspired by code from:
+   Samuel Neves (supercop/crypto_auth/siphash24/little)
+   djb (supercop/crypto_auth/siphash24/little2)
+   Jean-Philippe Aumasson (https://131002.net/siphash/siphash24.c)
+~~~
+
+
+#### E.3.11 strtod and dtoa
+
+The file Python/dtoa.c, which supplies C functions dtoa and strtod for conversion of C doubles to and from strings, is derived from the file of the same name by David M. Gay, currently available from https://web.archive.org/web/20220517033456/http://www.netlib.org/fp/dtoa.c. The original file, as retrieved on March 16, 2009, contains the following copyright and licensing notice:
+
+~~~text
+/****************************************************************
+ *
+ * The author of this software is David M. Gay.
+ *
+ * Copyright (c) 1991, 2000, 2001 by Lucent Technologies.
+ *
+ * Permission to use, copy, modify, and distribute this software for any
+ * purpose without fee is hereby granted, provided that this entire notice
+ * is included in all copies of any software which is or includes a copy
+ * or modification of this software and in all copies of the supporting
+ * documentation for such software.
+ *
+ * THIS SOFTWARE IS BEING PROVIDED "AS IS", WITHOUT ANY EXPRESS OR IMPLIED
+ * WARRANTY.  IN PARTICULAR, NEITHER THE AUTHOR NOR LUCENT MAKES ANY
+ * REPRESENTATION OR WARRANTY OF ANY KIND CONCERNING THE MERCHANTABILITY
+ * OF THIS SOFTWARE OR ITS FITNESS FOR ANY PARTICULAR PURPOSE.
+ *
+ ***************************************************************/
+~~~
+
+
+#### E.3.12 OpenSSL
+
+The modules hashlib, posix and ssl use the OpenSSL library for added performance if made available by the operating system. Additionally, the Windows and macOS installers for Python may include a copy of the OpenSSL libraries, so we include a copy of the OpenSSL license here. For the OpenSSL 3.0 release, and later releases derived from that, the Apache License v2 applies:
+
+~~~text
+                              Apache License
+                        Version 2.0, January 2004
+                     https://www.apache.org/licenses/
+
+TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+1. Definitions.
+
+   "License" shall mean the terms and conditions for use, reproduction,
+   and distribution as defined by Sections 1 through 9 of this document.
+
+   "Licensor" shall mean the copyright owner or entity authorized by
+   the copyright owner that is granting the License.
+
+   "Legal Entity" shall mean the union of the acting entity and all
+   other entities that control, are controlled by, or are under common
+   control with that entity. For the purposes of this definition,
+   "control" means (i) the power, direct or indirect, to cause the
+   direction or management of such entity, whether by contract or
+   otherwise, or (ii) ownership of fifty percent (50%) or more of the
+   outstanding shares, or (iii) beneficial ownership of such entity.
+
+   "You" (or "Your") shall mean an individual or Legal Entity
+   exercising permissions granted by this License.
+
+   "Source" form shall mean the preferred form for making modifications,
+   including but not limited to software source code, documentation
+   source, and configuration files.
+
+   "Object" form shall mean any form resulting from mechanical
+   transformation or translation of a Source form, including but
+   not limited to compiled object code, generated documentation,
+   and conversions to other media types.
+
+   "Work" shall mean the work of authorship, whether in Source or
+   Object form, made available under the License, as indicated by a
+   copyright notice that is included in or attached to the work
+   (an example is provided in the Appendix below).
+
+   "Derivative Works" shall mean any work, whether in Source or Object
+   form, that is based on (or derived from) the Work and for which the
+   editorial revisions, annotations, elaborations, or other modifications
+   represent, as a whole, an original work of authorship. For the purposes
+   of this License, Derivative Works shall not include works that remain
+   separable from, or merely link (or bind by name) to the interfaces of,
+   the Work and Derivative Works thereof.
+
+   "Contribution" shall mean any work of authorship, including
+   the original version of the Work and any modifications or additions
+   to that Work or Derivative Works thereof, that is intentionally
+   submitted to Licensor for inclusion in the Work by the copyright owner
+   or by an individual or Legal Entity authorized to submit on behalf of
+   the copyright owner. For the purposes of this definition, "submitted"
+   means any form of electronic, verbal, or written communication sent
+   to the Licensor or its representatives, including but not limited to
+   communication on electronic mailing lists, source code control systems,
+   and issue tracking systems that are managed by, or on behalf of, the
+   Licensor for the purpose of discussing and improving the Work, but
+   excluding communication that is conspicuously marked or otherwise
+   designated in writing by the copyright owner as "Not a Contribution."
+
+   "Contributor" shall mean Licensor and any individual or Legal Entity
+   on behalf of whom a Contribution has been received by Licensor and
+   subsequently incorporated within the Work.
+
+2. Grant of Copyright License. Subject to the terms and conditions of
+   this License, each Contributor hereby grants to You a perpetual,
+   worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+   copyright license to reproduce, prepare Derivative Works of,
+   publicly display, publicly perform, sublicense, and distribute the
+   Work and such Derivative Works in Source or Object form.
+
+3. Grant of Patent License. Subject to the terms and conditions of
+   this License, each Contributor hereby grants to You a perpetual,
+   worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+   (except as stated in this section) patent license to make, have made,
+   use, offer to sell, sell, import, and otherwise transfer the Work,
+   where such license applies only to those patent claims licensable
+   by such Contributor that are necessarily infringed by their
+   Contribution(s) alone or by combination of their Contribution(s)
+   with the Work to which such Contribution(s) was submitted. If You
+   institute patent litigation against any entity (including a
+   cross-claim or counterclaim in a lawsuit) alleging that the Work
+   or a Contribution incorporated within the Work constitutes direct
+   or contributory patent infringement, then any patent licenses
+   granted to You under this License for that Work shall terminate
+   as of the date such litigation is filed.
+
+4. Redistribution. You may reproduce and distribute copies of the
+   Work or Derivative Works thereof in any medium, with or without
+   modifications, and in Source or Object form, provided that You
+   meet the following conditions:
+
+   (a) You must give any other recipients of the Work or
+       Derivative Works a copy of this License; and
+
+   (b) You must cause any modified files to carry prominent notices
+       stating that You changed the files; and
+
+   (c) You must retain, in the Source form of any Derivative Works
+       that You distribute, all copyright, patent, trademark, and
+       attribution notices from the Source form of the Work,
+       excluding those notices that do not pertain to any part of
+       the Derivative Works; and
+
+   (d) If the Work includes a "NOTICE" text file as part of its
+       distribution, then any Derivative Works that You distribute must
+       include a readable copy of the attribution notices contained
+       within such NOTICE file, excluding those notices that do not
+       pertain to any part of the Derivative Works, in at least one
+       of the following places: within a NOTICE text file distributed
+       as part of the Derivative Works; within the Source form or
+       documentation, if provided along with the Derivative Works; or,
+       within a display generated by the Derivative Works, if and
+       wherever such third-party notices normally appear. The contents
+       of the NOTICE file are for informational purposes only and
+       do not modify the License. You may add Your own attribution
+       notices within Derivative Works that You distribute, alongside
+       or as an addendum to the NOTICE text from the Work, provided
+       that such additional attribution notices cannot be construed
+       as modifying the License.
+
+   You may add Your own copyright statement to Your modifications and
+   may provide additional or different license terms and conditions
+   for use, reproduction, or distribution of Your modifications, or
+   for any such Derivative Works as a whole, provided Your use,
+   reproduction, and distribution of the Work otherwise complies with
+   the conditions stated in this License.
+
+5. Submission of Contributions. Unless You explicitly state otherwise,
+   any Contribution intentionally submitted for inclusion in the Work
+   by You to the Licensor shall be under the terms and conditions of
+   this License, without any additional terms or conditions.
+   Notwithstanding the above, nothing herein shall supersede or modify
+   the terms of any separate license agreement you may have executed
+   with Licensor regarding such Contributions.
+
+6. Trademarks. This License does not grant permission to use the trade
+   names, trademarks, service marks, or product names of the Licensor,
+   except as required for reasonable and customary use in describing the
+   origin of the Work and reproducing the content of the NOTICE file.
+
+7. Disclaimer of Warranty. Unless required by applicable law or
+   agreed to in writing, Licensor provides the Work (and each
+   Contributor provides its Contributions) on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+   implied, including, without limitation, any warranties or conditions
+   of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+   PARTICULAR PURPOSE. You are solely responsible for determining the
+   appropriateness of using or redistributing the Work and assume any
+   risks associated with Your exercise of permissions under this License.
+
+8. Limitation of Liability. In no event and under no legal theory,
+   whether in tort (including negligence), contract, or otherwise,
+   unless required by applicable law (such as deliberate and grossly
+   negligent acts) or agreed to in writing, shall any Contributor be
+   liable to You for damages, including any direct, indirect, special,
+   incidental, or consequential damages of any character arising as a
+   result of this License or out of the use or inability to use the
+   Work (including but not limited to damages for loss of goodwill,
+   work stoppage, computer failure or malfunction, or any and all
+   other commercial damages or losses), even if such Contributor
+   has been advised of the possibility of such damages.
+
+9. Accepting Warranty or Additional Liability. While redistributing
+   the Work or Derivative Works thereof, You may choose to offer,
+   and charge a fee for, acceptance of support, warranty, indemnity,
+   or other liability obligations and/or rights consistent with this
+   License. However, in accepting such obligations, You may act only
+   on Your own behalf and on Your sole responsibility, not on behalf
+   of any other Contributor, and only if You agree to indemnify,
+   defend, and hold each Contributor harmless for any liability
+   incurred by, or claims asserted against, such Contributor by reason
+   of your accepting any such warranty or additional liability.
+
+END OF TERMS AND CONDITIONS
+~~~
+
+
+#### E.3.13 expat
+
+The pyexpat extension is built using an included copy of the expat sources unless the build is configured --with-system-expat:
+
+~~~text
+Copyright (c) 1998, 1999, 2000 Thai Open Source Software Center Ltd
+                               and Clark Cooper
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of this software and associated documentation files (the
+"Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so, subject to
+the following conditions:
+
+The above copyright notice and this permission notice shall be included
+in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
+SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+~~~
+
+
+#### E.3.14 libffi
+
+The _ctypes C extension underlying the ctypes module is built using an included copy of the libffi sources unless the build is configured --with-system-libffi:
+
+~~~text
+Copyright (c) 1996-2008  Red Hat, Inc and others.
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of this software and associated documentation files (the
+"Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so, subject to
+the following conditions:
+
+The above copyright notice and this permission notice shall be included
+in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT.  IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT
+HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
+~~~
+
+
+#### E.3.15 zlib
+
+The zlib extension is built using an included copy of the zlib sources if the zlib version found on the system is too old to be used for the build:
+
+~~~text
+Copyright (C) 1995-2011 Jean-loup Gailly and Mark Adler
+
+This software is provided 'as-is', without any express or implied
+warranty.  In no event will the authors be held liable for any damages
+arising from the use of this software.
+
+Permission is granted to anyone to use this software for any purpose,
+including commercial applications, and to alter it and redistribute it
+freely, subject to the following restrictions:
+
+1. The origin of this software must not be misrepresented; you must not
+   claim that you wrote the original software. If you use this software
+   in a product, an acknowledgment in the product documentation would be
+   appreciated but is not required.
+
+2. Altered source versions must be plainly marked as such, and must not be
+   misrepresented as being the original software.
+
+3. This notice may not be removed or altered from any source distribution.
+
+Jean-loup Gailly        Mark Adler
+jloup@gzip.org          madler@alumni.caltech.edu
+~~~
+
+
+#### E.3.16 cfuhash
+
+The implementation of the hash table used by the tracemalloc is based on the cfuhash project:
+
+~~~text
+Copyright (c) 2005 Don Owens
+All rights reserved.
+
+This code is released under the BSD license:
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions
+are met:
+
+  * Redistributions of source code must retain the above copyright
+    notice, this list of conditions and the following disclaimer.
+
+  * Redistributions in binary form must reproduce the above
+    copyright notice, this list of conditions and the following
+    disclaimer in the documentation and/or other materials provided
+    with the distribution.
+
+  * Neither the name of the author nor the names of its
+    contributors may be used to endorse or promote products derived
+    from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS
+FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE
+COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT,
+INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT,
+STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED
+OF THE POSSIBILITY OF SUCH DAMAGE.
+~~~
+
+
+#### E.3.17 libmpdec
+
+The _decimal C extension underlying the decimal module is built using an included copy of the libmpdec library unless the build is configured --with-system-libmpdec:
+
+~~~text
+Copyright (c) 2008-2020 Stefan Krah. All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions
+are met:
+
+1. Redistributions of source code must retain the above copyright
+   notice, this list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright
+   notice, this list of conditions and the following disclaimer in the
+   documentation and/or other materials provided with the distribution.
+
+THIS SOFTWARE IS PROVIDED BY THE AUTHOR AND CONTRIBUTORS "AS IS" AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ARE DISCLAIMED.  IN NO EVENT SHALL THE AUTHOR OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS
+OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
+LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY
+OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
+SUCH DAMAGE.
+~~~
+
+
+#### E.3.18 W3C C14N test suite
+
+The C14N 2.0 test suite in the test package (Lib/test/xmltestdata/c14n-20/) was retrieved from the W3C website at https://www.w3.org/TR/xml-c14n2-testcases/ and is distributed under the 3-clause BSD license:
+
+~~~text
+Copyright (c) 2013 W3C(R) (MIT, ERCIM, Keio, Beihang),
+All Rights Reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions
+are met:
+
+* Redistributions of works must retain the original copyright notice,
+  this list of conditions and the following disclaimer.
+* Redistributions in binary form must reproduce the original copyright
+  notice, this list of conditions and the following disclaimer in the
+  documentation and/or other materials provided with the distribution.
+* Neither the name of the W3C nor the names of its contributors may be
+  used to endorse or promote products derived from this work without
+  specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+~~~
+
+
+#### E.3.19 mimalloc
+
+MIT License:
+
+~~~text
+Copyright (c) 2018-2025 Microsoft Corporation, Daan Leijen
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+~~~
+
+
+#### E.3.20 asyncio
+
+Parts of the asyncio module are incorporated from uvloop 0.16, which is distributed under the MIT license:
+
+~~~text
+Copyright (c) 2015-2021 MagicStack Inc.  http://magic.io
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of this software and associated documentation files (the
+"Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so, subject to
+the following conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+~~~
+
+
+#### E.3.21 Global Unbounded Sequences (GUS)
+
+The file Python/qsbr.c is adapted from FreeBSD’s “Global Unbounded Sequences” safe memory reclamation scheme in subr_smr.c. The file is distributed under the 2-Clause BSD License:
+
+~~~text
+Copyright (c) 2019,2020 Jeffrey Roberson <jeff@FreeBSD.org>
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions
+are met:
+1. Redistributions of source code must retain the above copyright
+   notice unmodified, this list of conditions, and the following
+   disclaimer.
+2. Redistributions in binary form must reproduce the above copyright
+   notice, this list of conditions and the following disclaimer in the
+   documentation and/or other materials provided with the distribution.
+
+THIS SOFTWARE IS PROVIDED BY THE AUTHOR "AS IS" AND ANY EXPRESS OR
+IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
+OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED.
+IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY DIRECT, INDIRECT,
+INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT
+NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF
+THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+~~~
+
+
+#### E.3.22 Zstandard bindings
+
+Zstandard bindings in Modules/_zstd and Lib/compression/zstd are based on code from the pyzstd library, copyright Ma Lin and contributors. The pyzstd code is distributed under the 3-Clause BSD License:
+
+~~~text
+Copyright (c) 2020-present, Ma Lin and contributors.
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this
+   list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its
+   contributors may be used to endorse or promote products derived from
+   this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+~~~
+
+
+#### E.3.23 Unicode Character Database
+
+An extract of the Unicode Character Database, converted to an internal format, is used by the unicodedata module and for the Unicode support of the str type. The original Unicode data files are distributed under the Unicode License:
+
+~~~text
+UNICODE LICENSE V3
+
+COPYRIGHT AND PERMISSION NOTICE
+
+Copyright © 1991-2026 Unicode, Inc.
+
+NOTICE TO USER: Carefully read the following legal agreement. BY
+DOWNLOADING, INSTALLING, COPYING OR OTHERWISE USING DATA FILES, AND/OR
+SOFTWARE, YOU UNEQUIVOCALLY ACCEPT, AND AGREE TO BE BOUND BY, ALL OF THE
+TERMS AND CONDITIONS OF THIS AGREEMENT. IF YOU DO NOT AGREE, DO NOT
+DOWNLOAD, INSTALL, COPY, DISTRIBUTE OR USE THE DATA FILES OR SOFTWARE.
+
+Permission is hereby granted, free of charge, to any person obtaining a
+copy of data files and any associated documentation (the "Data Files") or
+software and any associated documentation (the "Software") to deal in the
+Data Files or Software without restriction, including without limitation
+the rights to use, copy, modify, merge, publish, distribute, and/or sell
+copies of the Data Files or Software, and to permit persons to whom the
+Data Files or Software are furnished to do so, provided that either (a)
+this copyright and permission notice appear with all copies of the Data
+Files or Software, or (b) this copyright and permission notice appear in
+associated Documentation.
+
+THE DATA FILES AND SOFTWARE ARE PROVIDED "AS IS", WITHOUT WARRANTY OF ANY
+KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT OF
+THIRD PARTY RIGHTS.
+
+IN NO EVENT SHALL THE COPYRIGHT HOLDER OR HOLDERS INCLUDED IN THIS NOTICE
+BE LIABLE FOR ANY CLAIM, OR ANY SPECIAL INDIRECT OR CONSEQUENTIAL DAMAGES,
+OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS,
+WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION,
+ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THE DATA
+FILES OR SOFTWARE.
+
+Except as contained in this notice, the name of a copyright holder shall
+not be used in advertising or otherwise to promote the sale, use or other
+dealings in these Data Files or Software without prior written
+authorization of the copyright holder.
+~~~
+
+### E.4 BSD Zero Clause License（0BSD，用于 XZ Utils / liblzma）
+
+XZ Utils 的 `liblzma` 以 0BSD 发布（见 XZ Utils 仓库的 `COPYING` / `COPYING.0BSD`，
+<https://github.com/tukaani-project/xz>）；版权行（如需标注）按上游写法为
+Copyright (C) The XZ Utils authors and contributors。
+
+~~~text
+Permission to use, copy, modify, and/or distribute this
+software for any purpose with or without fee is hereby granted.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL
+WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL
+THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR
+CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM
+LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT,
+NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN
+CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+~~~
+
+## 附录 F：Qt 内嵌第三方组件
+
+Qt 官方二进制在随包的 Qt 模块中静态包含第三方组件。以下 **F.1** 逐项列出组件、官方许可
+标注、版权行与来源链接，**F.2** 给出许可全文（与附录 A–E 重复的许可族指向已有附录）。
+清单取自 Qt 6.11 官方文档 “Third-Party Code Used in Qt”
+<https://doc.qt.io/qt-6.11/licenses-used-in-qt.html> 的 Qt Core / Qt GUI / Qt Network 三节
+及 Linux 另随包的 Qt D-Bus / Qt SVG 两节；Qt 源码树 `LICENSES/` 与 `src/3rdparty/` 为原始
+出处。版本号以官方页面为准（随包 Qt 为 6.11.2，同一 6.11 分支的小版本可能略有差异）。
+
+> 未随包的组件：**Qt Qml / Qt Quick / Qt PDF / Qt Virtual Keyboard / Qt Image Formats
+> （libtiff、libwebp 等）** 及其内嵌组件均已在打包时剔除（见 §1.1）；Windows 的
+> `opengl32sw.dll`（Mesa llvmpipe，MIT + Boost 1.0，Copyright © 1999-2007 Brian Paul）亦已
+> 剔除。随包 Qt 模块：Windows 为 Qt Core / GUI / Widgets / Network；Linux 另含 Qt DBus /
+> XcbQpa / WaylandClient / WlShellIntegration / OpenGL / Svg，其中 Qt D-Bus 与 Qt SVG 的
+> 内嵌第三方组件列在 F.1 末尾（Qt OpenGL 无官方列出的额外第三方组件）。这些组件均随 Qt
+> 二进制分发、本项目未作修改。
+
+### F.1 组件清单、版权行与许可（按随包 Qt 模块）
+
+下表组件取自 Qt 6.11 官方文档 “Third-Party Code Used in Qt”
+（<https://doc.qt.io/qt-6.11/licenses-used-in-qt.html>）：Qt Core / Qt GUI / Qt Network
+共 49 个（Windows、Linux 都随包），另加 Linux 另随包的 Qt D-Bus、Qt SVG 两个模块的 2 个
+（libdbus-1 headers、XSVG）。随包 Qt 为 6.11.2，个别组件版本号随 Qt 6.11 分支更新可能略有
+差异，以官方页面为准。这些组件均随 Qt 二进制分发，本项目未作修改；每条的「来源」即 Qt
+官方归属页，版权行原文与官方文档一致。许可全文按许可族在 F.2 或其它附录给出。
+
+
+#### Qt Core
+
+
+- **Apache Tika MimeType Definitions, version c29724782854bb5a319f4a1940d0828a58ace3f9**（官方标注：Apache License 2.0）
+  - 许可全文：Apache-2.0（全文见随包 `LICENSE.Python.txt`）
+  - 来源：<https://doc.qt.io/qt-6.11/qtcore-attribution-tika-mimetypes.html>
+  - 版权行：
+    ~~~text
+    Copyright 2026 The Apache Software Foundation
+    ~~~
+
+- **BLAKE2 (reference implementation), version ed1974ea83433eba7b2d95c5dcd9ac33cb847913**（官方标注：Creative Commons Zero v1.0 Universal or Apache License 2.0）
+  - 许可全文：CC0-1.0（全文见 F.2.2）、Apache-2.0（全文见随包 `LICENSE.Python.txt`）
+  - 来源：<https://doc.qt.io/qt-6.11/qtcore-attribution-blake2.html>
+  - 版权行：
+    ~~~text
+    Copyright 2012, Samuel Neves <sneves@dei.uc.pt>
+    ~~~
+
+- **Data Compression Library (zlib), version 1.3.2**（官方标注：Zlib License）
+  - 许可全文：zlib License（全文见附录 E.2）
+  - 来源：<https://doc.qt.io/qt-6.11/qtcore-attribution-zlib.html>
+  - 版权行：
+    ~~~text
+    (C) 1995-2026 Jean-loup Gailly and Mark Adler
+    ~~~
+
+- **Easing Equations by Robert Penner**（官方标注：BSD 3-clause "New" or "Revised" License）
+  - 许可全文：BSD-3-Clause（全文见 F.2.1）
+  - 来源：<https://doc.qt.io/qt-6.11/qtcore-attribution-easing.html>
+  - 版权行：
+    ~~~text
+    Copyright (c) 2001 Robert Penner
+    ~~~
+
+- **Efficient Binary-Decimal and Decimal-Binary Conversion Routines for IEEE Doubles, version 3.4.0**（官方标注：BSD 3-clause "New" or "Revised" License）
+  - 许可全文：BSD-3-Clause（全文见 F.2.1）
+  - 来源：<https://doc.qt.io/qt-6.11/qtcore-attribution-doubleconversion.html>
+  - 版权行：
+    ~~~text
+    Copyright 2006-2012, the V8 project authors
+    ~~~
+
+- **MD4**（官方标注：Public Domain）
+  - 许可全文：Public Domain（无许可正文，版权/声明原文见下）
+  - 来源：<https://doc.qt.io/qt-6.11/qtcore-attribution-md4.html>
+  - 版权行：
+    ~~~text
+    Written by Alexander Peslyak - better known as Solar Designer <solar@openwall.com> - in 2001, and placed in the public domain. There's absolutely no warranty.
+    ~~~
+
+- **MD5**（官方标注：Public Domain）
+  - 许可全文：Public Domain（无许可正文，版权/声明原文见下）
+  - 来源：<https://doc.qt.io/qt-6.11/qtcore-attribution-md5.html>
+  - 版权行：
+    ~~~text
+    Written by Colin Plumb in 1993, no copyright is claimed. Ian Jackson <ian@chiark.greenend.org.uk>.
+    ~~~
+
+- **PCRE2 - Stack-less Just-In-Time Compiler, version 10.49**（官方标注：BSD 2-clause "Simplified" License）
+  - 许可全文：BSD-2-Clause（全文见附录 E.1）
+  - 来源：<https://doc.qt.io/qt-6.11/qtcore-attribution-pcre2-sljit.html>
+  - 版权行：
+    ~~~text
+    Copyright Zoltan Herczeg
+    ~~~
+
+- **PCRE2, version 10.49**（官方标注：BSD 3-clause "New" or "Revised" License with PCRE2 binary-like Packages Exception）
+  - 许可全文：PCRE2 Licence（BSD-3-Clause + PCRE2 exception，全文见 F.2.4）
+  - 来源：<https://doc.qt.io/qt-6.11/qtcore-attribution-pcre2.html>
+  - 版权行：
+    ~~~text
+    Copyright (c) 1997-2007 University of Cambridge
+    Copyright (c) 2007-2024 Philip Hazel
+    Copyright (c) 2010-2024 Zoltan Herczeg
+    ~~~
+
+- **QEventDispatcher on macOS**（官方标注：BSD 3-clause "New" or "Revised" License）
+  - 许可全文：BSD-3-Clause（全文见 F.2.1）
+  - 来源：<https://doc.qt.io/qt-6.11/qtcore-attribution-qeventdispatcher-cf.html>
+  - 版权行：
+    ~~~text
+    Copyright (c) 2007-2008, Apple, Inc.
+    ~~~
+
+- **Secure Hash Algorithm SHA-1**（官方标注：Public Domain）
+  - 许可全文：Public Domain（无许可正文，版权/声明原文见下）
+  - 来源：<https://doc.qt.io/qt-6.11/qtcore-attribution-sha1.html>
+  - 版权行：
+    ~~~text
+    Copyright (C) Dominik Reichl <dominik.reichl@t-online.de>
+    Copyright (C) 2016 The Qt Company Ltd
+    ~~~
+
+- **Secure Hash Algorithm SHA-3 - Keccak, version 3.2**（官方标注：Creative Commons Zero v1.0 Universal）
+  - 许可全文：CC0-1.0（全文见 F.2.2）
+  - 来源：<https://doc.qt.io/qt-6.11/qtcore-attribution-sha3-keccak.html>
+  - 版权行：
+    ~~~text
+    Guido Bertoni, Joan Daemen, Michaël Peeters and Gilles Van Assche.
+    To the extent possible under law, the implementers have waived all copyright
+    and related or neighboring rights to the source code in this file.
+    ~~~
+
+- **Secure Hash Algorithm SHA-3 - brg_endian, version 1.0.0**（官方标注：BSD 2-clause "Simplified" License）
+  - 许可全文：BSD-2-Clause（全文见附录 E.1）
+  - 来源：<https://doc.qt.io/qt-6.11/qtcore-attribution-sha3-endian.html>
+  - 版权行：
+    ~~~text
+    Copyright (c) 1998-2013, Brian Gladman, Worcester, UK. All rights reserved.
+    ~~~
+
+- **Secure Hash Algorithms SHA-384 and SHA-512**（官方标注：BSD 3-clause "New" or "Revised" License）
+  - 许可全文：BSD-3-Clause（全文见 F.2.1）
+  - 来源：<https://doc.qt.io/qt-6.11/qtcore-attribution-rfc6234.html>
+  - 版权行：
+    ~~~text
+    Copyright (c) 2011 IETF Trust and the persons identified as authors of the code.
+    ~~~
+
+- **SipHash Algorithm**（官方标注：Creative Commons Zero v1.0 Universal）
+  - 许可全文：CC0-1.0（全文见 F.2.2）
+  - 来源：<https://doc.qt.io/qt-6.11/qtcore-attribution-siphash.html>
+  - 版权行：
+    ~~~text
+    Copyright (C) 2012-2014 Jean-Philippe Aumasson
+    Copyright (C) 2012-2014 Daniel J. Bernstein <djb@cr.yp.to>
+    Copyright (C) 2016 Intel Corporation
+    ~~~
+
+- **TinyCBOR, version 7.0**（官方标注：MIT License）
+  - 许可全文：MIT（全文见附录 B）
+  - 来源：<https://doc.qt.io/qt-6.11/qtcore-attribution-tinycbor.html>
+  - 版权行：
+    ~~~text
+    Copyright (C) 2015-2025 Intel Corporation
+    ~~~
+
+- **Unicode Character Database (UCD), version 36**（官方标注：Unicode License Agreement - Data Files and Software (2016)）
+  - 许可全文：Unicode License v3（全文见 F.2.3）
+  - 来源：<https://doc.qt.io/qt-6.11/qtcore-attribution-unicode-character-database.html>
+  - 版权行：
+    ~~~text
+    Copyright (C) 1991-2025 Unicode, Inc.
+    ~~~
+
+- **Unicode Common Locale Data Repository (CLDR), version v48.2**（官方标注：Unicode License v3）
+  - 许可全文：Unicode License v3（全文见 F.2.3）
+  - 来源：<https://doc.qt.io/qt-6.11/qtcore-attribution-unicode-cldr.html>
+  - 版权行：
+    ~~~text
+    Copyright (C) 2004-2025 Unicode, Inc.
+    ~~~
+
+- **forkfd**（官方标注：MIT License）
+  - 许可全文：MIT（全文见附录 B）
+  - 来源：<https://doc.qt.io/qt-6.11/qtcore-attribution-forkfd.html>
+  - 版权行：
+    ~~~text
+    Copyright (C) 2016 Intel Corporation
+    Copyright (C) 2015 Klarälvdalens Datakonsult AB, a KDAB Group company, info@kdab.com
+    ~~~
+
+- **tl::expected, version 41d3e1f48d682992a2230b2a715bca38b848b269**（官方标注：Creative Commons Zero v1.0 Universal）
+  - 许可全文：CC0-1.0（全文见 F.2.2）
+  - 来源：<https://doc.qt.io/qt-6.11/qtcore-attribution-tlexpected.html>
+  - 版权行：
+    ~~~text
+    To the extent possible under law, Sy Brand has waived all copyright and related or neighboring rights to the expected library. This work is published from: United Kingdom.
+    ~~~
+
+#### Qt GUI
+
+
+- **Adobe Glyph List For New Fonts, version 1.7**（官方标注：BSD 3-Clause "New" or "Revised" License）
+  - 许可全文：BSD-3-Clause（全文见 F.2.1）
+  - 来源：<https://doc.qt.io/qt-6.11/qtgui-attribution-aglfn.html>
+  - 版权行：
+    ~~~text
+    Copyright 2002, 2003, 2005, 2006, 2008, 2010, 2015 Adobe Systems
+    ~~~
+
+- **Anti-aliasing rasterizer from FreeType 2**（官方标注：Freetype Project License or GNU General Public License v2.0 only）
+  - 许可全文：FreeType Project License（FTL，全文见 F.2.5）
+  - 来源：<https://doc.qt.io/qt-6.11/qtgui-attribution-grayraster.html>
+  - 版权行：
+    ~~~text
+    Copyright 2000-2016 by David Turner, Robert Wilhelm, and Werner Lemberg.
+    ~~~
+
+- **Cocoa Platform Plugin**（官方标注：BSD 3-clause "New" or "Revised" License）
+  - 许可全文：BSD-3-Clause（全文见 F.2.1）
+  - 来源：<https://doc.qt.io/qt-6.11/qtgui-attribution-cocoa-platform-plugin.html>
+  - 版权行：
+    ~~~text
+    Copyright (c) 2007-2008, Apple, Inc.
+    ~~~
+
+- **D3D12 Memory Allocator, version f128d39b7a95b4235bd228d231646278dc6c24b2**（官方标注：MIT License）
+  - 许可全文：MIT（全文见附录 B）
+  - 来源：<https://doc.qt.io/qt-6.11/qtgui-attribution-d3d12memoryallocator.html>
+  - 版权行：
+    ~~~text
+    Copyright (c) 2019-2022 Advanced Micro Devices, Inc. All rights reserved.
+    ~~~
+
+- **DejaVu Fonts, version 2.37**（官方标注：Bitstream Vera Font License）
+  - 许可全文：Bitstream Vera Font License（全文见 F.2.6）
+  - 来源：<https://doc.qt.io/qt-6.11/qtgui-attribution-dejayvu.html>
+  - 版权行：
+    ~~~text
+    Copyright (c) 2003 by Bitstream, Inc
+    Copyright (c) 2006 by Tavmjong Bah
+    (c) American Mathematical Society
+    ~~~
+
+- **Emoji Segmenter, version 0.4.0**（官方标注：Apache License 2.0）
+  - 许可全文：Apache-2.0（全文见随包 `LICENSE.Python.txt`）
+  - 来源：<https://doc.qt.io/qt-6.11/qtgui-attribution-emoji-segmenter.html>
+  - 版权行：
+    ~~~text
+    Copyright 2019 Google LLC
+    ~~~
+
+- **Freetype 2 - Bitmap Distribution Format (BDF) support**（官方标注：MIT License）
+  - 许可全文：MIT（FreeType BDF 驱动文本，见 F.2.11）
+  - 来源：<https://doc.qt.io/qt-6.11/qtgui-attribution-freetype-bdf.html>
+  - 版权行：
+    ~~~text
+    Copyright (c) 2000 Computing Research Labs, New Mexico State University
+    Copyright (c) 2001-2014 Francesco Zappa Nardelli
+    ~~~
+
+- **Freetype 2 - Portable Compiled Format (PCF) support**（官方标注：MIT License and MIT Open Group variant）
+  - 许可全文：MIT + MIT Open Group variant（全文见 F.2.10）
+  - 来源：<https://doc.qt.io/qt-6.11/qtgui-attribution-freetype-pcf.html>
+  - 版权行：
+    ~~~text
+    Copyright (c) 2001, 2012 David Turner, Robert Wilhelm, and Werner Lemberg
+    Copyright (c) 2000-2014 Francesco Zappa Nardelli
+    Copyright (c) 1990, 1994, 1998 The Open Group
+    ~~~
+
+- **Freetype 2 - zlib**（官方标注：Zlib License）
+  - 许可全文：zlib License（全文见附录 E.2）
+  - 来源：<https://doc.qt.io/qt-6.11/qtgui-attribution-freetype-zlib.html>
+  - 版权行：
+    ~~~text
+    Copyright (C) 1995-2024 Jean-loup Gailly and Mark Adler
+    ~~~
+
+- **Freetype 2, version 2.15.0**（官方标注：Freetype Project License or GNU General Public License v2.0 only）
+  - 许可全文：FreeType Project License（FTL，全文见 F.2.5）
+  - 来源：<https://doc.qt.io/qt-6.11/qtgui-attribution-freetype.html>
+  - 版权行：
+    ~~~text
+    Copyright (c) 2007-2014 Adobe Systems Incorporated
+    Copyright (c) 2004-2026 Albert Chin-A-Young
+    Copyright (c) 2018-2026 Armin Hasitzka, David Turner, Robert Wilhelm, and Werner Lemberg
+    Copyright (c) 2000 Computing Research Labs, New Mexico State University
+    Copyright (c) 1996-2026 David Turner, Robert Wilhelm, Dominik Röttsches, and Werner Lemberg
+    Copyright (c) 2004-2026 David Turner, Robert Wilhelm, Werner Lemberg and George Williams
+    Copyright (c) 2022-2026 David Turner, Robert Wilhelm, Werner Lemberg, and Moazin Khatti
+    Copyright (c) 2008-2026 David Turner, Robert Wilhelm, Werner Lemberg, and suzuki toshiya
+    Copyright (c) 2003-2026 David Turner, Robert Wilhelm, and Werner Lemberg
+    Copyright (c) 2005-2026 David Turner
+    Copyright (c) 2007-2026 Derek Clegg and Michael Toftdal
+    Copyright (c) 2007 Dmitry Timoshkov for Codeweavers
+    Copyright (c) 2001-2015 Francesco Zappa Nardelli
+    Copyright (c) 2005, 2007, 2008, 2013 George Williams
+    Copyright (c) 2013-2026 Google, Inc. Google Author(s) Behdad Esfahbod and Stuart Gill
+    Copyright (c) 2013-2022 Google, Inc.
+    Copyright (c) 2003 Huw D M Davies for Codeweavers
+    Copyright (c) 2010-2026 Joel Klinghed
+    Copyright (c) 1996-2026 Just van Rossum, David Turner, Robert Wilhelm, and Werner Lemberg
+    Copyright (c) 2003-2026 Masatake YAMATO and Redhat K.K.
+    Copyright (c) 2004-2026 Masatake YAMATO, Redhat K.K, David Turner, Robert Wilhelm, and Werner Lemberg
+    Copyright (c) 2019-2026 Nikhil Ramakrishnan, David Turner, Robert Wilhelm, and Werner Lemberg
+    Copyright (c) 2009-2026 Oran Agra and Mickey Gabel
+    Copyright (c) 2007-2026 Rahul Bhalerao <rahul.bhalerao@redhat.com>
+    Copyright (c) 2002-2026 Roberto Alameda
+    Copyright (c) 2015-2026 Werner Lemberg
+    Copyright (c) 2004-2026 suzuki toshiya, Masatake YAMATO, Red Hat K.K., David Turner, Robert Wilhelm, and Werner Lemberg
+    Copyright (c) 2019 nyorain
+    Copyright (c) 2022-2026 David Turner, Robert Wilhelm, Werner Lemberg, George Williams, and Dominik Röttsches
+    Copyright (C) 2009, 2023  Red Hat, Inc.
+    ~~~
+
+- **HarfBuzz-NG, version 14.6.0**（官方标注：MIT License）
+  - 许可全文：MIT（HarfBuzz “Old MIT”文本，见 F.2.9）
+  - 来源：<https://doc.qt.io/qt-6.11/qtgui-attribution-harfbuzz-ng.html>
+  - 版权行：
+    ~~~text
+    Copyright © 2010-2022  Google, Inc.
+    Copyright © 2015-2020  Ebrahim Byagowi
+    Copyright © 2019,2020  Facebook, Inc.
+    Copyright © 2012,2015  Mozilla Foundation
+    Copyright © 2011  Codethink Limited
+    Copyright © 2008,2010  Nokia Corporation and/or its subsidiary(-ies)
+    Copyright © 2009  Keith Stribley
+    Copyright © 2011  Martin Hosken and SIL International
+    Copyright © 2007  Chris Wilson
+    Copyright © 2005,2006,2020,2021,2022,2023  Behdad Esfahbod
+    Copyright © 2004,2007,2008,2009,2010,2013,2021,2022,2023  Red Hat, Inc.
+    Copyright © 1998-2005  David Turner and Werner Lemberg
+    Copyright © 2016  Igalia S.L.
+    Copyright © 2022  Matthias Clasen
+    Copyright © 2018,2021  Khaled Hosny
+    Copyright © 2018,2019,2020  Adobe, Inc
+    Copyright © 2013-2015  Alexei Podtelezhnikov
+    ~~~
+
+- **LibJPEG-turbo, version 3.2.0**（官方标注：Independent JPEG Group License and BSD 3-Clause "New" or "Revised" License）
+  - 许可全文：IJG License + BSD-3-Clause（全文见 F.2.7）
+  - 来源：<https://doc.qt.io/qt-6.11/qtgui-attribution-libjpeg.html>
+  - 版权行：
+    ~~~text
+    Copyright (C) 2009-2026 D. R. Commander
+    Copyright (C) 1991-1998 Thomas G. Lane
+    Copyright (C) 2009 Pierre Ossman for Cendio AB
+    Copyright (C) 1999-2006 MIYASAKA Masaru
+    Copyright (C) 1999 Ken Murchison
+    Copyright (C) 2015-2016, 2018, 2022 Matthieu Darbois
+    Copyright (C) 2018 Matthias Räncker
+    Copyright (C) 2019-2020 Arm Limited
+    Copyright (C) 2022 Felix Hanau
+    Copyright (C) 1997-1998 Thomas G. Lane, Todd Newman
+    Copyright (C) 2021 Alex Richardson
+    Copyright (C) 2015, 2020 Google, Inc.
+    Copyright (C) 2013 Linaro Limited
+    Copyright (C) 2014 Olle Liljenzin
+    Copyright (C) 1991-2020 Thomas G. Lane, Guido Vollbeding
+    ~~~
+
+- **LibPNG, version 1.6.59**（官方标注：Libpng License and PNG Reference Library version 2）
+  - 许可全文：libpng License + PNG Reference Library v2（全文见 F.2.8）
+  - 来源：<https://doc.qt.io/qt-6.11/qtgui-attribution-libpng.html>
+  - 版权行：
+    ~~~text
+    Copyright (c) 1995-2026 The PNG Reference Library Authors
+    Copyright (c) 2000-2026 Cosmin Truta
+    Copyright (c) 1998-2018 Glenn Randers-Pehrson
+    Copyright (c) 1996-1997 Andreas Dilger
+    Copyright (c) 1995-1996 Guy Eric Schalnat, Group 42, Inc.
+    Copyright (c) 2000-2017 Simon-Pierre Cadieux
+    Copyright (c) 2000-2017 Eric S. Raymond
+    Copyright (c) 2000-2017 Mans Rullgard
+    Copyright (c) 2000-2017 Gilles Vollant
+    Copyright (c) 2000-2017 James Yu
+    Copyright (c) 2000-2017 Mandar Sahastrabuddhe
+    Copyright (c) 1998-2000 Tom Lane
+    Copyright (c) 1998-2000 Willem van Schaik
+    Copyright (c) 1996-1997 John Bowler
+    Copyright (c) 1996-1997 Kevin Bracey
+    Copyright (c) 1996-1997 Sam Bushell
+    Copyright (c) 1996-1997 Magnus Holmgren
+    Copyright (c) 1996-1997 Greg Roelofs
+    Copyright (c) 1996-1997 Tom Tanner
+    Copyright (c) 1995-1996 Dave Martindale
+    Copyright (c) 1995-1996 Paul Schmidt
+    Copyright (c) 1995-1996 Tim Wegner
+    ~~~
+
+- **MD4C, version 0.6.0**（官方标注：MIT License）
+  - 许可全文：MIT（全文见附录 B）
+  - 来源：<https://doc.qt.io/qt-6.11/qtgui-attribution-md4c.html>
+  - 版权行：
+    ~~~text
+    Copyright © 2016-2026 Martin Mitáš
+    ~~~
+
+- **Mipmap generator for D3D12, version 0aa79bad78992da0b6a8279ddb9002c1753cb849**（官方标注：MIT License）
+  - 许可全文：MIT（全文见附录 B）
+  - 来源：<https://doc.qt.io/qt-6.11/qtgui-attribution-rhi-miniengine-d3d12-mipmap.html>
+  - 版权行：
+    ~~~text
+    Copyright (c) 2015 Microsoft
+    ~~~
+
+- **Native Style for Android**（官方标注：Apache License 2.0）
+  - 许可全文：Apache-2.0（全文见随包 `LICENSE.Python.txt`）
+  - 来源：<https://doc.qt.io/qt-6.11/qtgui-attribution-android-native-style.html>
+  - 版权行：
+    ~~~text
+    Copyright (C) 2005 The Android Open Source Project
+    ~~~
+
+- **OpenGL ES 2 Headers, version Revision 27673**（官方标注：MIT License）
+  - 许可全文：MIT（全文见附录 B）
+  - 来源：<https://doc.qt.io/qt-6.11/qtgui-attribution-opengl-es2-headers.html>
+  - 版权行：
+    ~~~text
+    Copyright (c) 2013-2014 The Khronos Group Inc.
+    ~~~
+
+- **OpenGL Headers, version Revision 27684**（官方标注：MIT License）
+  - 许可全文：MIT（全文见附录 B）
+  - 来源：<https://doc.qt.io/qt-6.11/qtgui-attribution-opengl-headers.html>
+  - 版权行：
+    ~~~text
+    Copyright (c) 2013-2014 The Khronos Group Inc.
+    ~~~
+
+- **Pixman, version 0.17.12**（官方标注：MIT License）
+  - 许可全文：MIT（全文见附录 B）
+  - 来源：<https://doc.qt.io/qt-6.11/qtgui-attribution-pixman.html>
+  - 版权行：
+    ~~~text
+    Copyright © 2009 Nokia Corporation
+    ~~~
+
+- **Smooth Scaling Algorithm**（官方标注：BSD 2-clause "Simplified" License and Imlib2 License）
+  - 许可全文：BSD-2-Clause + Imlib2 License（全文见 F.2.12）
+  - 来源：<https://doc.qt.io/qt-6.11/qtgui-attribution-smooth-scaling-algorithm.html>
+  - 版权行：
+    ~~~text
+    Copyright (C) 2004, 2005 Daniel M. Duley.
+    (C) Carsten Haitzler and various contributors.
+    (C) Willem Monsuwe <willem@stack.nl>
+    ~~~
+
+- **Vulkan API Registry, version 1.4.308**（官方标注：Apache License 2.0 or MIT License）
+  - 许可全文：Apache-2.0（全文见随包 `LICENSE.Python.txt`）、MIT（全文见附录 B）
+  - 来源：<https://doc.qt.io/qt-6.11/qtgui-attribution-vulkan-xml-spec.html>
+  - 版权行：
+    ~~~text
+    Copyright (c) 2015-2025 The Khronos Group Inc.
+    ~~~
+
+- **Vulkan Memory Allocator, version 3.2.1**（官方标注：MIT License）
+  - 许可全文：MIT（全文见附录 B）
+  - 来源：<https://doc.qt.io/qt-6.11/qtgui-attribution-vulkanmemoryallocator.html>
+  - 版权行：
+    ~~~text
+    Copyright (c) 2017-2025 Advanced Micro Devices, Inc. All rights reserved.
+    ~~~
+
+- **WebGradients**（官方标注：MIT License）
+  - 许可全文：MIT（全文见附录 B）
+  - 来源：<https://doc.qt.io/qt-6.11/qtgui-attribution-webgradients.html>
+  - 版权行：
+    ~~~text
+    Copyright (c) 2017 itmeo
+    ~~~
+
+- **Wintab API**（官方标注：LCS-Telegraphics License）
+  - 许可全文：LCS-Telegraphics License（全文见 F.2.15）
+  - 来源：<https://doc.qt.io/qt-6.11/qtgui-attribution-wintab.html>
+  - 版权行：
+    ~~~text
+    Copyright 1991-1998 by LCS/Telegraphics.
+    ~~~
+
+- **X Server helper**（官方标注：X11 License and Historical Permission Notice and Disclaimer）
+  - 许可全文：X11 License + HPND（全文见 F.2.13）
+  - 来源：<https://doc.qt.io/qt-6.11/qtgui-attribution-xserverhelper.html>
+  - 版权行：
+    ~~~text
+    Copyright (c) 1987, 1988 X Consortium
+    Copyright 1987, 1988 by Digital Equipment Corporation, Maynard, Massachusetts.
+    ~~~
+
+- **XCB-XInput**（官方标注：MIT License）
+  - 许可全文：MIT（全文见附录 B）
+  - 来源：<https://doc.qt.io/qt-6.11/qtgui-attribution-xcb-xinput.html>
+  - 版权行：
+    ~~~text
+    Copyright (C) 2001-2006 Bart Massey, Jamey Sharp, and Josh Triplett.
+    Copyright (C) 2006 Peter Hutterer
+    Copyright (C) 2013 Daniel Martin
+    ~~~
+
+- **sRGB color profile icc file**（官方标注：International Color Consortium License）
+  - 许可全文：International Color Consortium License（全文见 F.2.14）
+  - 来源：<https://doc.qt.io/qt-6.11/qtgui-attribution-icc-srgb-color-profile.html>
+  - 版权行：
+    ~~~text
+    Copyright International Color Consortium, 2015
+    ~~~
+
+#### Qt Network
+
+
+- **The Public Suffix List, version 2026-05-14_08-35-31_UTC**（官方标注：Mozilla Public License 2.0）
+  - 许可全文：Mozilla Public License 2.0（全文见 F.2.16）
+  - 来源：<https://doc.qt.io/qt-6.11/qtnetwork-attribution-psl-data.html>
+  - 版权行：
+    ~~~text
+    The list was originally provided by Jo Hermans <jo.hermans@gmail.com>.
+    It is now maintained on github (https://github.com/publicsuffix/list).
+    ~~~
+
+- **libpsl - C library to handle the Public Suffix List, version 664f3dc85259ec65e30248a61fa1c45b7b0e4c3f**（官方标注：BSD 3-clause "New" or "Revised" License）
+  - 许可全文：BSD-3-Clause（全文见 F.2.1）
+  - 来源：<https://doc.qt.io/qt-6.11/qtnetwork-attribution-libpsl.html>
+  - 版权行：
+    ~~~text
+    Copyright 2014-2016 The Chromium Authors. All rights reserved.
+    ~~~
+
+#### Qt D-Bus（仅 Linux 随包）
+
+
+- **libdbus-1 headers, version 1.13.12**（官方标注：Academic Free License v2.1, or GNU General Public License v2.0 or later）
+  - 许可全文：AFL-2.1 或 GPL-2.0-or-later（全文见 F.2.17）
+  - 来源：<https://doc.qt.io/qt-6.11/qtdbus-attribution-libdbus-1-headers.html>
+  - 版权行：
+    ~~~text
+    Copyright (C) 2002, 2003 CodeFactory AB
+    Copyright (C) 2004, 2005 Red Hat, Inc.
+    ~~~
+
+#### Qt SVG（仅 Linux 随包）
+
+
+- **XSVG**（官方标注：Historical Permission Notice and Disclaimer - sell variant）
+  - 许可全文：HPND sell variant（全文见 F.2.18）
+  - 来源：<https://doc.qt.io/qt-6.11/qtsvg-attribution-xsvg.html>
+  - 版权行：
+    ~~~text
+    Copyright 2002 USC/Information Sciences Institute
+    ~~~
+
+### F.2 许可全文（Qt 归属页未与附录 A–E 重复的部分）
+
+
+#### F.2.1 BSD-3-Clause License
+
+文本取自 Qt 归属页代表条目（Easing Equations by Robert Penner，其余 BSD-3-Clause 组件共用同一许可模板，各自版权行见 F.1）。
+
+~~~text
+Redistribution and use in source and binary forms, with or without modification,
+are permitted provided that the following conditions are met:
+
+    * Redistributions of source code must retain the above copyright notice,
+      this list of conditions and the following disclaimer.
+    * Redistributions in binary form must reproduce the above copyright notice,
+      this list of conditions and the following disclaimer in the documentation
+      and/or other materials provided with the distribution.
+    * Neither the name of the author nor the names of contributors may be used
+      to endorse or promote products derived from this software without specific
+      prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
+ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
+ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+~~~
+
+
+#### F.2.2 Creative Commons Legal Code / CC0 1.0 Universal
+
+Qt Core 的 BLAKE2、MD4（页面同列 CC0 文本）、SHA-3 Keccak、SipHash、tl::expected 等。
+
+~~~text
+Creative Commons Legal Code
+
+CC0 1.0 Universal
+
+    CREATIVE COMMONS CORPORATION IS NOT A LAW FIRM AND DOES NOT PROVIDE
+    LEGAL SERVICES. DISTRIBUTION OF THIS DOCUMENT DOES NOT CREATE AN
+    ATTORNEY-CLIENT RELATIONSHIP. CREATIVE COMMONS PROVIDES THIS
+    INFORMATION ON AN "AS-IS" BASIS. CREATIVE COMMONS MAKES NO WARRANTIES
+    REGARDING THE USE OF THIS DOCUMENT OR THE INFORMATION OR WORKS
+    PROVIDED HEREUNDER, AND DISCLAIMS LIABILITY FOR DAMAGES RESULTING FROM
+    THE USE OF THIS DOCUMENT OR THE INFORMATION OR WORKS PROVIDED
+    HEREUNDER.
+
+Statement of Purpose
+
+The laws of most jurisdictions throughout the world automatically confer
+exclusive Copyright and Related Rights (defined below) upon the creator
+and subsequent owner(s) (each and all, an "owner") of an original work of
+authorship and/or a database (each, a "Work").
+
+Certain owners wish to permanently relinquish those rights to a Work for
+the purpose of contributing to a commons of creative, cultural and
+scientific works ("Commons") that the public can reliably and without fear
+of later claims of infringement build upon, modify, incorporate in other
+works, reuse and redistribute as freely as possible in any form whatsoever
+and for any purposes, including without limitation commercial purposes.
+These owners may contribute to the Commons to promote the ideal of a free
+culture and the further production of creative, cultural and scientific
+works, or to gain reputation or greater distribution for their Work in
+part through the use and efforts of others.
+
+For these and/or other purposes and motivations, and without any
+expectation of additional consideration or compensation, the person
+associating CC0 with a Work (the "Affirmer"), to the extent that he or she
+is an owner of Copyright and Related Rights in the Work, voluntarily
+elects to apply CC0 to the Work and publicly distribute the Work under its
+terms, with knowledge of his or her Copyright and Related Rights in the
+Work and the meaning and intended legal effect of CC0 on those rights.
+
+1. Copyright and Related Rights. A Work made available under CC0 may be
+protected by copyright and related or neighboring rights ("Copyright and
+Related Rights"). Copyright and Related Rights include, but are not
+limited to, the following:
+
+  i. the right to reproduce, adapt, distribute, perform, display,
+     communicate, and translate a Work;
+ ii. moral rights retained by the original author(s) and/or performer(s);
+iii. publicity and privacy rights pertaining to a person's image or
+     likeness depicted in a Work;
+ iv. rights protecting against unfair competition in regards to a Work,
+     subject to the limitations in paragraph 4(a), below;
+  v. rights protecting the extraction, dissemination, use and reuse of data
+     in a Work;
+ vi. database rights (such as those arising under Directive 96/9/EC of the
+     European Parliament and of the Council of 11 March 1996 on the legal
+     protection of databases, and under any national implementation
+     thereof, including any amended or successor version of such
+     directive); and
+vii. other similar, equivalent or corresponding rights throughout the
+     world based on applicable law or treaty, and any national
+     implementations thereof.
+
+2. Waiver. To the greatest extent permitted by, but not in contravention
+of, applicable law, Affirmer hereby overtly, fully, permanently,
+irrevocably and unconditionally waives, abandons, and surrenders all of
+Affirmer's Copyright and Related Rights and associated claims and causes
+of action, whether now known or unknown (including existing as well as
+future claims and causes of action), in the Work (i) in all territories
+worldwide, (ii) for the maximum duration provided by applicable law or
+treaty (including future time extensions), (iii) in any current or future
+medium and for any number of copies, and (iv) for any purpose whatsoever,
+including without limitation commercial, advertising or promotional
+purposes (the "Waiver"). Affirmer makes the Waiver for the benefit of each
+member of the public at large and to the detriment of Affirmer's heirs and
+successors, fully intending that such Waiver shall not be subject to
+revocation, rescission, cancellation, termination, or any other legal or
+equitable action to disrupt the quiet enjoyment of the Work by the public
+as contemplated by Affirmer's express Statement of Purpose.
+
+3. Public License Fallback. Should any part of the Waiver for any reason
+be judged legally invalid or ineffective under applicable law, then the
+Waiver shall be preserved to the maximum extent permitted taking into
+account Affirmer's express Statement of Purpose. In addition, to the
+extent the Waiver is so judged Affirmer hereby grants to each affected
+person a royalty-free, non transferable, non sublicensable, non exclusive,
+irrevocable and unconditional license to exercise Affirmer's Copyright and
+Related Rights in the Work (i) in all territories worldwide, (ii) for the
+maximum duration provided by applicable law or treaty (including future
+time extensions), (iii) in any current or future medium and for any number
+of copies, and (iv) for any purpose whatsoever, including without
+limitation commercial, advertising or promotional purposes (the
+"License"). The License shall be deemed effective as of the date CC0 was
+applied by Affirmer to the Work. Should any part of the License for any
+reason be judged legally invalid or ineffective under applicable law, such
+partial invalidity or ineffectiveness shall not invalidate the remainder
+of the License, and in such case Affirmer hereby affirms that he or she
+will not (i) exercise any of his or her remaining Copyright and Related
+Rights in the Work or (ii) assert any associated claims and causes of
+action with respect to the Work, in either case contrary to Affirmer's
+express Statement of Purpose.
+
+4. Limitations and Disclaimers.
+
+ a. No trademark or patent rights held by Affirmer are waived, abandoned,
+    surrendered, licensed or otherwise affected by this document.
+ b. Affirmer offers the Work as-is and makes no representations or
+    warranties of any kind concerning the Work, express, implied,
+    statutory or otherwise, including without limitation warranties of
+    title, merchantability, fitness for a particular purpose, non
+    infringement, or the absence of latent or other defects, accuracy, or
+    the present or absence of errors, whether or not discoverable, all to
+    the greatest extent permissible under applicable law.
+ c. Affirmer disclaims responsibility for clearing rights of other persons
+    that may apply to the Work or any use thereof, including without
+    limitation any person's Copyright and Related Rights in the Work.
+    Further, Affirmer disclaims responsibility for obtaining any necessary
+    consents, permissions or other rights required for any use of the
+    Work.
+ d. Affirmer understands and acknowledges that Creative Commons is not a
+    party to this document and has no duty or obligation with respect to
+    this CC0 or use of the Work.
+~~~
+
+
+#### F.2.3 Unicode License v3
+
+Qt Core 的 Unicode Character Database（UCD）与 CLDR。
+
+~~~text
+UNICODE LICENSE V3
+
+COPYRIGHT AND PERMISSION NOTICE
+
+Copyright © 2004-2023 Unicode, Inc.
+
+NOTICE TO USER: Carefully read the following legal agreement. BY
+DOWNLOADING, INSTALLING, COPYING OR OTHERWISE USING DATA FILES, AND/OR
+SOFTWARE, YOU UNEQUIVOCALLY ACCEPT, AND AGREE TO BE BOUND BY, ALL OF THE
+TERMS AND CONDITIONS OF THIS AGREEMENT. IF YOU DO NOT AGREE, DO NOT
+DOWNLOAD, INSTALL, COPY, DISTRIBUTE OR USE THE DATA FILES OR SOFTWARE.
+
+Permission is hereby granted, free of charge, to any person obtaining a
+copy of data files and any associated documentation (the "Data Files") or
+software and any associated documentation (the "Software") to deal in the
+Data Files or Software without restriction, including without limitation
+the rights to use, copy, modify, merge, publish, distribute, and/or sell
+copies of the Data Files or Software, and to permit persons to whom the
+Data Files or Software are furnished to do so, provided that either (a)
+this copyright and permission notice appear with all copies of the Data
+Files or Software, or (b) this copyright and permission notice appear in
+associated Documentation.
+
+THE DATA FILES AND SOFTWARE ARE PROVIDED "AS IS", WITHOUT WARRANTY OF ANY
+KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT OF
+THIRD PARTY RIGHTS.
+
+IN NO EVENT SHALL THE COPYRIGHT HOLDER OR HOLDERS INCLUDED IN THIS NOTICE
+BE LIABLE FOR ANY CLAIM, OR ANY SPECIAL INDIRECT OR CONSEQUENTIAL DAMAGES,
+OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS,
+WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION,
+ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THE DATA
+FILES OR SOFTWARE.
+
+Except as contained in this notice, the name of a copyright holder shall
+not be used in advertising or otherwise to promote the sale, use or other
+dealings in these Data Files or Software without prior written
+authorization of the copyright holder.
+~~~
+
+
+#### F.2.4 PCRE2 Licence（BSD-3-Clause WITH PCRE2-exception）
+
+Qt Core 的 PCRE2 10.49。
+
+~~~text
+PCRE2 Licence
+=============
+
+| SPDX-License-Identifier: | BSD-3-Clause WITH PCRE2-exception |
+|---------|-------|
+
+PCRE2 is a library of functions to support regular expressions whose syntax
+and semantics are as close as possible to those of the Perl 5 language.
+
+Releases 10.00 and above of PCRE2 are distributed under the terms of the "BSD"
+licence, as specified below, with one exemption for certain binary
+redistributions. The documentation for PCRE2, supplied in the "doc" directory,
+is distributed under the same terms as the software itself. The data in the
+testdata directory is not copyrighted and is in the public domain.
+
+The basic library functions are written in C and are freestanding. Also
+included in the distribution is a just-in-time compiler that can be used to
+optimize pattern matching. This is an optional feature that can be omitted when
+the library is built. The just-in-time compiler is separately licensed under the
+"2-clause BSD" licence.
+
+
+COPYRIGHT
+---------
+
+### The basic library functions
+
+    Written by:       Philip Hazel
+    Email local part: Philip.Hazel
+    Email domain:     gmail.com
+
+    Retired from University of Cambridge Computing Service,
+    Cambridge, England.
+
+    Copyright (c) 1997-2007 University of Cambridge
+    Copyright (c) 2007-2024 Philip Hazel
+    All rights reserved.
+
+### PCRE2 Just-In-Time compilation support
+
+    Written by:       Zoltan Herczeg
+    Email local part: hzmester
+    Email domain:     freemail.hu
+
+    Copyright (c) 2010-2024 Zoltan Herczeg
+    All rights reserved.
+
+### Stack-less Just-In-Time compiler
+
+    Written by:       Zoltan Herczeg
+    Email local part: hzmester
+    Email domain:     freemail.hu
+
+    Copyright (c) 2009-2024 Zoltan Herczeg
+    All rights reserved.
+
+The code in the `deps/sljit` directory has its own LICENSE file.
+
+### All other contributions
+
+Many other contributors have participated in the authorship of PCRE2. As PCRE2
+has never required a Contributor Licensing Agreement, or other copyright
+assignment agreement, all contributions have copyright retained by each
+original contributor or their employer.
+
+
+THE "BSD" LICENCE
+-----------------
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+* Redistributions of source code must retain the above copyright notices,
+  this list of conditions and the following disclaimer.
+
+* Redistributions in binary form must reproduce the above copyright
+  notices, this list of conditions and the following disclaimer in the
+  documentation and/or other materials provided with the distribution.
+
+* Neither the name of the University of Cambridge nor the names of any
+  contributors may be used to endorse or promote products derived from this
+  software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE
+LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+POSSIBILITY OF SUCH DAMAGE.
+
+
+EXEMPTION FOR BINARY LIBRARY-LIKE PACKAGES
+------------------------------------------
+
+The second condition in the BSD licence (covering binary redistributions) does
+not apply all the way down a chain of software. If binary package A includes
+PCRE2, it must respect the condition, but if package B is software that
+includes package A, the condition is not imposed on package B unless it uses
+PCRE2 independently.
+~~~
+
+
+#### F.2.5 The FreeType Project License（FTL）
+
+Qt GUI 的 FreeType 2.15.0 与 FreeType anti-aliasing rasterizer。FreeType 为 FTL 或 GPL-2.0-only 双许可；本项目按 FTL 使用，故不附 GPL-2 全文。
+
+~~~text
+-- FTL.TXT --
+
+The FreeType Project LICENSE
+----------------------------
+
+        2006-Jan-27
+
+Copyright 1996-2002, 2006 by
+David Turner, Robert Wilhelm, and Werner Lemberg
+
+
+
+Introduction
+============
+
+The FreeType  Project is distributed in  several archive packages;
+some of them may contain, in addition to the FreeType font engine,
+various tools and  contributions which rely on, or  relate to, the
+FreeType Project.
+
+This  license applies  to all  files found  in such  packages, and
+which do not  fall under their own explicit  license.  The license
+affects  thus  the  FreeType   font  engine,  the  test  programs,
+documentation and makefiles, at the very least.
+
+This  license   was  inspired  by  the  BSD,   Artistic,  and  IJG
+(Independent JPEG  Group) licenses, which  all encourage inclusion
+and  use of  free  software in  commercial  and freeware  products
+alike.  As a consequence, its main points are that:
+
+o We don't promise that this software works. However, we will be
+interested in any kind of bug reports. (`as is' distribution)
+
+o You can  use this software for whatever you  want, in parts or
+full form, without having to pay us. (`royalty-free' usage)
+
+o You may not pretend that  you wrote this software.  If you use
+it, or  only parts of it,  in a program,  you must acknowledge
+somewhere  in  your  documentation  that  you  have  used  the
+FreeType code. (`credits')
+
+We  specifically  permit  and  encourage  the  inclusion  of  this
+software, with  or without modifications,  in commercial products.
+We  disclaim  all warranties  covering  The  FreeType Project  and
+assume no liability related to The FreeType Project.
+
+
+Finally,  many  people  asked  us  for  a  preferred  form  for  a
+credit/disclaimer to use in compliance with this license.  We thus
+encourage you to use the following text:
+
+"""
+Portions of this software are copyright © <year> The FreeType
+Project (www.freetype.org).  All rights reserved.
+"""
+
+Please replace <year> with the value from the FreeType version you
+actually use.
+
+
+Legal Terms
+===========
+
+0. Definitions
+--------------
+
+Throughout this license,  the terms `package', `FreeType Project',
+and  `FreeType  archive' refer  to  the  set  of files  originally
+distributed  by the  authors  (David Turner,  Robert Wilhelm,  and
+Werner Lemberg) as the `FreeType Project', be they named as alpha,
+beta or final release.
+
+`You' refers to  the licensee, or person using  the project, where
+`using' is a generic term including compiling the project's source
+code as  well as linking it  to form a  `program' or `executable'.
+This  program is  referred to  as  `a program  using the  FreeType
+engine'.
+
+This  license applies  to all  files distributed  in  the original
+FreeType  Project,   including  all  source   code,  binaries  and
+documentation,  unless  otherwise  stated   in  the  file  in  its
+original, unmodified form as  distributed in the original archive.
+If you are  unsure whether or not a particular  file is covered by
+this license, you must contact us to verify this.
+
+The FreeType  Project is copyright (C) 1996-2000  by David Turner,
+Robert Wilhelm, and Werner Lemberg.  All rights reserved except as
+specified below.
+
+1. No Warranty
+--------------
+
+THE FREETYPE PROJECT  IS PROVIDED `AS IS' WITHOUT  WARRANTY OF ANY
+KIND, EITHER  EXPRESS OR IMPLIED,  INCLUDING, BUT NOT  LIMITED TO,
+WARRANTIES  OF  MERCHANTABILITY   AND  FITNESS  FOR  A  PARTICULAR
+PURPOSE.  IN NO EVENT WILL ANY OF THE AUTHORS OR COPYRIGHT HOLDERS
+BE LIABLE  FOR ANY DAMAGES CAUSED  BY THE USE OR  THE INABILITY TO
+USE, OF THE FREETYPE PROJECT.
+
+2. Redistribution
+-----------------
+
+This  license  grants  a  worldwide, royalty-free,  perpetual  and
+irrevocable right  and license to use,  execute, perform, compile,
+display,  copy,   create  derivative  works   of,  distribute  and
+sublicense the  FreeType Project (in  both source and  object code
+forms)  and  derivative works  thereof  for  any  purpose; and  to
+authorize others  to exercise  some or all  of the  rights granted
+herein, subject to the following conditions:
+
+o Redistribution of  source code  must retain this  license file
+(`FTL.TXT') unaltered; any  additions, deletions or changes to
+the original  files must be clearly  indicated in accompanying
+documentation.   The  copyright   notices  of  the  unaltered,
+original  files must  be  preserved in  all  copies of  source
+files.
+
+o Redistribution in binary form must provide a  disclaimer  that
+states  that  the software is based in part of the work of the
+FreeType Team,  in  the  distribution  documentation.  We also
+encourage you to put an URL to the FreeType web page  in  your
+documentation, though this isn't mandatory.
+
+These conditions  apply to any  software derived from or  based on
+the FreeType Project,  not just the unmodified files.   If you use
+our work, you  must acknowledge us.  However, no  fee need be paid
+to us.
+
+3. Advertising
+--------------
+
+Neither the  FreeType authors and  contributors nor you  shall use
+the name of the  other for commercial, advertising, or promotional
+purposes without specific prior written permission.
+
+We suggest,  but do not require, that  you use one or  more of the
+following phrases to refer  to this software in your documentation
+or advertising  materials: `FreeType Project',  `FreeType Engine',
+`FreeType library', or `FreeType Distribution'.
+
+As  you have  not signed  this license,  you are  not  required to
+accept  it.   However,  as  the FreeType  Project  is  copyrighted
+material, only  this license, or  another one contracted  with the
+authors, grants you  the right to use, distribute,  and modify it.
+Therefore,  by  using,  distributing,  or modifying  the  FreeType
+Project, you indicate that you understand and accept all the terms
+of this license.
+
+4. Contacts
+-----------
+
+There are two mailing lists related to FreeType:
+
+o freetype@nongnu.org
+
+Discusses general use and applications of FreeType, as well as
+future and  wanted additions to the  library and distribution.
+If  you are looking  for support,  start in  this list  if you
+haven't found anything to help you in the documentation.
+
+o freetype-devel@nongnu.org
+
+Discusses bugs,  as well  as engine internals,  design issues,
+specific licenses, porting, etc.
+
+Our home page can be found at
+
+https://www.freetype.org
+
+
+--- end of FTL.TXT ---
+~~~
+
+
+#### F.2.6 Bitstream Vera Font License
+
+Qt GUI 的 DejaVu Fonts 2.37（含 Arev、Bitstream Vera 声明）。
+
+~~~text
+Fonts are (c) Bitstream (see below). DejaVu changes are in public domain.
+Glyphs imported from Arev fonts are (c) Tavmjong Bah (see below)
+
+
+Bitstream Vera Fonts Copyright
+------------------------------
+
+Copyright (c) 2003 by Bitstream, Inc. All Rights Reserved. Bitstream Vera is
+a trademark of Bitstream, Inc.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of the fonts accompanying this license ("Fonts") and associated
+documentation files (the "Font Software"), to reproduce and distribute the
+Font Software, including without limitation the rights to use, copy, merge,
+publish, distribute, and/or sell copies of the Font Software, and to permit
+persons to whom the Font Software is furnished to do so, subject to the
+following conditions:
+
+The above copyright and trademark notices and this permission notice shall
+be included in all copies of one or more of the Font Software typefaces.
+
+The Font Software may be modified, altered, or added to, and in particular
+the designs of glyphs or characters in the Fonts may be modified and
+additional glyphs or characters may be added to the Fonts, only if the fonts
+are renamed to names not containing either the words "Bitstream" or the word
+"Vera".
+
+This License becomes null and void to the extent applicable to Fonts or Font
+Software that has been modified and is distributed under the "Bitstream
+Vera" names.
+
+The Font Software may be sold as part of a larger software package but no
+copy of one or more of the Font Software typefaces may be sold by itself.
+
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT OF COPYRIGHT, PATENT,
+TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL BITSTREAM OR THE GNOME
+FOUNDATION BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, INCLUDING
+ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL DAMAGES,
+WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF
+THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM OTHER DEALINGS IN THE
+FONT SOFTWARE.
+
+Except as contained in this notice, the names of Gnome, the Gnome
+Foundation, and Bitstream Inc., shall not be used in advertising or
+otherwise to promote the sale, use or other dealings in this Font Software
+without prior written authorization from the Gnome Foundation or Bitstream
+Inc., respectively. For further information, contact: fonts at gnome dot
+org.
+
+Arev Fonts Copyright
+------------------------------
+
+Copyright (c) 2006 by Tavmjong Bah. All Rights Reserved.
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the fonts accompanying this license ("Fonts") and
+associated documentation files (the "Font Software"), to reproduce
+and distribute the modifications to the Bitstream Vera Font Software,
+including without limitation the rights to use, copy, merge, publish,
+distribute, and/or sell copies of the Font Software, and to permit
+persons to whom the Font Software is furnished to do so, subject to
+the following conditions:
+
+The above copyright and trademark notices and this permission notice
+shall be included in all copies of one or more of the Font Software
+typefaces.
+
+The Font Software may be modified, altered, or added to, and in
+particular the designs of glyphs or characters in the Fonts may be
+modified and additional glyphs or characters may be added to the
+Fonts, only if the fonts are renamed to names not containing either
+the words "Tavmjong Bah" or the word "Arev".
+
+This License becomes null and void to the extent applicable to Fonts
+or Font Software that has been modified and is distributed under the
+"Tavmjong Bah Arev" names.
+
+The Font Software may be sold as part of a larger software package but
+no copy of one or more of the Font Software typefaces may be sold by
+itself.
+
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL
+TAVMJONG BAH BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+Except as contained in this notice, the name of Tavmjong Bah shall not
+be used in advertising or otherwise to promote the sale, use or other
+dealings in this Font Software without prior written authorization
+from Tavmjong Bah. For further information, contact: tavmjong @ free
+. fr.
+
+TeX Gyre DJV Math
+-----------------
+Fonts are (c) Bitstream (see below). DejaVu changes are in public domain.
+
+Math extensions done by B. Jackowski, P. Strzelczyk and P. Pianowski
+(on behalf of TeX users groups) are in public domain.
+
+Letters imported from Euler Fraktur from AMSfonts are (c) American
+Mathematical Society (see below).
+Bitstream Vera Fonts Copyright
+Copyright (c) 2003 by Bitstream, Inc. All Rights Reserved. Bitstream Vera
+is a trademark of Bitstream, Inc.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of the fonts accompanying this license (“Fonts”) and associated
+documentation
+files (the “Font Software”), to reproduce and distribute the Font Software,
+including without limitation the rights to use, copy, merge, publish,
+distribute,
+and/or sell copies of the Font Software, and to permit persons  to whom
+the Font Software is furnished to do so, subject to the following
+conditions:
+
+The above copyright and trademark notices and this permission notice
+shall be
+included in all copies of one or more of the Font Software typefaces.
+
+The Font Software may be modified, altered, or added to, and in particular
+the designs of glyphs or characters in the Fonts may be modified and
+additional
+glyphs or characters may be added to the Fonts, only if the fonts are
+renamed
+to names not containing either the words “Bitstream” or the word “Vera”.
+
+This License becomes null and void to the extent applicable to Fonts or
+Font Software
+that has been modified and is distributed under the “Bitstream Vera”
+names.
+
+The Font Software may be sold as part of a larger software package but
+no copy
+of one or more of the Font Software typefaces may be sold by itself.
+
+THE FONT SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS
+OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT OF COPYRIGHT, PATENT,
+TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL BITSTREAM OR THE GNOME
+FOUNDATION
+BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, INCLUDING ANY GENERAL,
+SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL DAMAGES, WHETHER IN AN
+ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF THE USE OR
+INABILITY TO USE
+THE FONT SOFTWARE OR FROM OTHER DEALINGS IN THE FONT SOFTWARE.
+Except as contained in this notice, the names of GNOME, the GNOME
+Foundation,
+and Bitstream Inc., shall not be used in advertising or otherwise to promote
+the sale, use or other dealings in this Font Software without prior written
+authorization from the GNOME Foundation or Bitstream Inc., respectively.
+For further information, contact: fonts at gnome dot org.
+
+AMSFonts (v. 2.2) copyright
+
+The PostScript Type 1 implementation of the AMSFonts produced by and
+previously distributed by Blue Sky Research and Y&Y, Inc. are now freely
+available for general use. This has been accomplished through the
+cooperation
+of a consortium of scientific publishers with Blue Sky Research and Y&Y.
+Members of this consortium include:
+
+Elsevier Science IBM Corporation Society for Industrial and Applied
+Mathematics (SIAM) Springer-Verlag American Mathematical Society (AMS)
+
+In order to assure the authenticity of these fonts, copyright will be
+held by
+the American Mathematical Society. This is not meant to restrict in any way
+the legitimate use of the fonts, such as (but not limited to) electronic
+distribution of documents containing these fonts, inclusion of these fonts
+into other public domain or commercial font collections or computer
+applications, use of the outline data to create derivative fonts and/or
+faces, etc. However, the AMS does require that the AMS copyright notice be
+removed from any derivative versions of the fonts which have been altered in
+any way. In addition, to ensure the fidelity of TeX documents using Computer
+Modern fonts, Professor Donald Knuth, creator of the Computer Modern faces,
+has requested that any alterations which yield different font metrics be
+given a different name.
+
+$Id$
+~~~
+
+
+#### F.2.7 libjpeg-turbo Licenses（IJG License + BSD-3-Clause）
+
+Qt GUI 的 LibJPEG-turbo 3.2.0。
+
+~~~text
+libjpeg-turbo Licenses
+======================
+
+libjpeg-turbo is covered by two compatible BSD-style open source licenses:
+
+- The IJG (Independent JPEG Group) License, which is listed in
+  [README.ijg](README.ijg)
+
+  This license applies to the libjpeg API library and associated programs,
+  including any code inherited from libjpeg and any modifications to that
+  code.
+
+- The Modified (3-clause) BSD License, which is listed below
+
+  This license applies to the TurboJPEG API library and associated programs,
+  [libspng](https://libspng.org) (which is used by cjpeg and djpeg), and the
+  build/test system.
+
+  * The TurboJPEG API library wraps the libjpeg API library, so in the context
+    of the overall TurboJPEG API library, both the terms of the IJG License and
+    the terms of the Modified (3-clause) BSD License apply.
+  * cjpeg and djpeg use libspng, so in the context of those programs, both the
+    terms of the IJG License and the terms of the Modified (3-clause) BSD
+    License apply.
+
+
+Component Licenses
+==================
+
+Some of libjpeg-turbo's modules and internal dependencies are covered by less
+restrictive licenses, but in the context of libjpeg-turbo as a whole, the terms
+of the less restrictive licenses are subsumed by either the IJG License or the
+Modified BSD License.  (In other words, the terms of the less restrictive
+licenses are satisfied if the terms of the IJG and Modified BSD Licenses are
+satisfied.)
+
+- The libjpeg-turbo SIMD source code and zlib are covered by the
+  [zlib License](https://spdx.org/licenses/Zlib.html), which is subsumed by the
+  IJG License in the context of the cjpeg and djpeg programs and the libjpeg
+  API library.
+
+- Some of the libspng source code is covered by the
+  [PNG Reference Library License v2](https://spdx.org/licenses/libpng-2.0.html),
+  which is subsumed by the IJG License in the context of the cjpeg and djpeg
+  programs and the TurboJPEG API library.
+
+- Most of the libspng source code is covered by the
+  [Simplified (2-clause) BSD License](https://spdx.org/licenses/BSD-2-Clause.html),
+  which is subsumed by the Modified BSD License in the context of the cjpeg and
+  djpeg programs and the TurboJPEG API library.
+
+
+Complying with the libjpeg-turbo Licenses
+=========================================
+
+This section provides a roll-up of the libjpeg-turbo licensing terms, to the
+best of our understanding.  This is not a license in and of itself.  It is
+intended solely for clarification.
+
+1.  If you are distributing a modified version of the libjpeg-turbo source,
+    then:
+
+    1.  You cannot alter or remove any existing copyright or license notices
+        from the source.
+
+        **Origin**
+        - Clause 1 of the IJG License
+        - Clause 1 of the Modified BSD License
+
+    2.  You must add your own copyright notice to the header of each source
+        file you modified, so others can tell that you modified that file.  (If
+        there is not an existing copyright header in that file, then you can
+        simply add a notice stating that you modified the file.)
+
+        **Origin**
+        - Clause 1 of the IJG License
+
+    3.  You must include the IJG README file, and you must not alter any of the
+        copyright or license text in that file.
+
+        **Origin**
+        - Clause 1 of the IJG License
+
+2.  If you are distributing only libjpeg-turbo binaries without the source, or
+    if you are distributing an application that statically links with
+    libjpeg-turbo, then:
+
+    1.  Your product documentation must include a message stating:
+
+        This software is based in part on the work of the Independent JPEG
+        Group.
+
+        **Origin**
+        - Clause 2 of the IJG license
+
+    2.  If your binary distribution includes or uses the TurboJPEG API or
+        associated programs, cjpeg, or djpeg, then your product documentation
+        must include the text of the Modified BSD License (see below.)
+
+        **Origin**
+        - Clause 2 of the Modified BSD License
+
+3.  You cannot use the name of the IJG or The libjpeg-turbo Project or the
+    contributors thereof in advertising, publicity, etc.
+
+    **Origin**
+    - IJG License
+    - Clause 3 of the Modified BSD License
+
+4.  The authors and distributors do not warrant libjpeg-turbo to be free of
+    defects, nor do we accept any liability for undesirable consequences
+    resulting from your use of the software.
+
+    **Origin**
+    - IJG License
+    - Modified BSD License
+
+
+The Modified (3-clause) BSD License
+===================================
+
+Copyright (C) 2009-2026 D. R. Commander<br>
+Copyright (C) 2018-2023 Randy <randy408@protonmail.com>
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+- Redistributions of source code must retain the above copyright notice,
+  this list of conditions and the following disclaimer.
+- Redistributions in binary form must reproduce the above copyright notice,
+  this list of conditions and the following disclaimer in the documentation
+  and/or other materials provided with the distribution.
+- Neither the name of the libjpeg-turbo Project nor the names of its
+  contributors may be used to endorse or promote products derived from this
+  software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS",
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ARE DISCLAIMED.  IN NO EVENT SHALL THE COPYRIGHT HOLDERS OR CONTRIBUTORS BE
+LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+POSSIBILITY OF SUCH DAMAGE.
+
+The authors make NO WARRANTY or representation, either express or implied,
+with respect to this software, its quality, accuracy, merchantability, or
+fitness for a particular purpose.  This software is provided "AS IS", and you,
+its user, assume the entire risk as to its quality and accuracy.
+
+This software is copyright (C) 1991-2020, Thomas G. Lane, Guido Vollbeding.
+All Rights Reserved except as specified below.
+
+Permission is hereby granted to use, copy, modify, and distribute this
+software (or portions thereof) for any purpose, without fee, subject to these
+conditions:
+(1) If any part of the source code for this software is distributed, then this
+README file must be included, with this copyright and no-warranty notice
+unaltered; and any additions, deletions, or changes to the original files
+must be clearly indicated in accompanying documentation.
+(2) If only executable code is distributed, then the accompanying
+documentation must state that "this software is based in part on the work of
+the Independent JPEG Group".
+(3) Permission for use of this software is granted only if the user accepts
+full responsibility for any undesirable consequences; the authors accept
+NO LIABILITY for damages of any kind.
+
+These conditions apply to any software derived from or based on the IJG code,
+not just to the unmodified library.  If you use our work, you ought to
+acknowledge us.
+
+Permission is NOT granted for the use of any IJG author's name or company name
+in advertising or publicity relating to this software or products derived from
+it.  This software may be referred to only as "the Independent JPEG Group's
+software".
+
+We specifically permit and encourage the use of this software as the basis of
+commercial products, provided that all warranty or liability claims are
+assumed by the product vendor.
+~~~
+
+
+#### F.2.8 libpng License / PNG Reference Library License v2
+
+Qt GUI 的 LibPNG 1.6.59。
+
+~~~text
+COPYRIGHT NOTICE, DISCLAIMER, and LICENSE
+=========================================
+
+PNG Reference Library License version 2
+---------------------------------------
+
+ * Copyright (c) 1995-2026 The PNG Reference Library Authors.
+ * Copyright (c) 2018-2026 Cosmin Truta.
+ * Copyright (c) 2000-2002, 2004, 2006-2018 Glenn Randers-Pehrson.
+ * Copyright (c) 1996-1997 Andreas Dilger.
+ * Copyright (c) 1995-1996 Guy Eric Schalnat, Group 42, Inc.
+
+The software is supplied "as is", without warranty of any kind,
+express or implied, including, without limitation, the warranties
+of merchantability, fitness for a particular purpose, title, and
+non-infringement.  In no event shall the Copyright owners, or
+anyone distributing the software, be liable for any damages or
+other liability, whether in contract, tort or otherwise, arising
+from, out of, or in connection with the software, or the use or
+other dealings in the software, even if advised of the possibility
+of such damage.
+
+Permission is hereby granted to use, copy, modify, and distribute
+this software, or portions hereof, for any purpose, without fee,
+subject to the following restrictions:
+
+ 1. The origin of this software must not be misrepresented; you
+    must not claim that you wrote the original software.  If you
+    use this software in a product, an acknowledgment in the product
+    documentation would be appreciated, but is not required.
+
+ 2. Altered source versions must be plainly marked as such, and must
+    not be misrepresented as being the original software.
+
+ 3. This Copyright notice may not be removed or altered from any
+    source or altered source distribution.
+
+
+PNG Reference Library License version 1 (for libpng 0.5 through 1.6.35)
+-----------------------------------------------------------------------
+
+libpng versions 1.0.7, July 1, 2000, through 1.6.35, July 15, 2018 are
+Copyright (c) 2000-2002, 2004, 2006-2018 Glenn Randers-Pehrson, are
+derived from libpng-1.0.6, and are distributed according to the same
+disclaimer and license as libpng-1.0.6 with the following individuals
+added to the list of Contributing Authors:
+
+    Simon-Pierre Cadieux
+    Eric S. Raymond
+    Mans Rullgard
+    Cosmin Truta
+    Gilles Vollant
+    James Yu
+    Mandar Sahastrabuddhe
+    Google Inc.
+    Vadim Barkov
+
+and with the following additions to the disclaimer:
+
+    There is no warranty against interference with your enjoyment of
+    the library or against infringement.  There is no warranty that our
+    efforts or the library will fulfill any of your particular purposes
+    or needs.  This library is provided with all faults, and the entire
+    risk of satisfactory quality, performance, accuracy, and effort is
+    with the user.
+
+Some files in the "contrib" directory and some configure-generated
+files that are distributed with libpng have other copyright owners, and
+are released under other open source licenses.
+
+libpng versions 0.97, January 1998, through 1.0.6, March 20, 2000, are
+Copyright (c) 1998-2000 Glenn Randers-Pehrson, are derived from
+libpng-0.96, and are distributed according to the same disclaimer and
+license as libpng-0.96, with the following individuals added to the
+list of Contributing Authors:
+
+    Tom Lane
+    Glenn Randers-Pehrson
+    Willem van Schaik
+
+libpng versions 0.89, June 1996, through 0.96, May 1997, are
+Copyright (c) 1996-1997 Andreas Dilger, are derived from libpng-0.88,
+and are distributed according to the same disclaimer and license as
+libpng-0.88, with the following individuals added to the list of
+Contributing Authors:
+
+    John Bowler
+    Kevin Bracey
+    Sam Bushell
+    Magnus Holmgren
+    Greg Roelofs
+    Tom Tanner
+
+Some files in the "scripts" directory have other copyright owners,
+but are released under this license.
+
+libpng versions 0.5, May 1995, through 0.88, January 1996, are
+Copyright (c) 1995-1996 Guy Eric Schalnat, Group 42, Inc.
+
+For the purposes of this copyright and license, "Contributing Authors"
+is defined as the following set of individuals:
+
+    Andreas Dilger
+    Dave Martindale
+    Guy Eric Schalnat
+    Paul Schmidt
+    Tim Wegner
+
+The PNG Reference Library is supplied "AS IS".  The Contributing
+Authors and Group 42, Inc. disclaim all warranties, expressed or
+implied, including, without limitation, the warranties of
+merchantability and of fitness for any purpose.  The Contributing
+Authors and Group 42, Inc. assume no liability for direct, indirect,
+incidental, special, exemplary, or consequential damages, which may
+result from the use of the PNG Reference Library, even if advised of
+the possibility of such damage.
+
+Permission is hereby granted to use, copy, modify, and distribute this
+source code, or portions hereof, for any purpose, without fee, subject
+to the following restrictions:
+
+ 1. The origin of this source code must not be misrepresented.
+
+ 2. Altered versions must be plainly marked as such and must not
+    be misrepresented as being the original source.
+
+ 3. This Copyright notice may not be removed or altered from any
+    source or altered source distribution.
+
+The Contributing Authors and Group 42, Inc. specifically permit,
+without fee, and encourage the use of this source code as a component
+to supporting the PNG file format in commercial products.  If you use
+this source code in a product, acknowledgment is not required but would
+be appreciated.
+~~~
+
+
+#### F.2.9 HarfBuzz “Old MIT” License
+
+Qt GUI 的 HarfBuzz-NG 14.6.0。
+
+~~~text
+HarfBuzz is licensed under the so-called "Old MIT" license.  Details follow.
+For parts of HarfBuzz that are licensed under different licenses see individual
+files names COPYING in subdirectories where applicable.
+
+Copyright © 2010-2022  Google, Inc.
+Copyright © 2015-2020  Ebrahim Byagowi
+Copyright © 2019,2020  Facebook, Inc.
+Copyright © 2012,2015  Mozilla Foundation
+Copyright © 2011  Codethink Limited
+Copyright © 2008,2010  Nokia Corporation and/or its subsidiary(-ies)
+Copyright © 2009  Keith Stribley
+Copyright © 2011  Martin Hosken and SIL International
+Copyright © 2007  Chris Wilson
+Copyright © 2005,2006,2020,2021,2022,2023  Behdad Esfahbod
+Copyright © 2004,2007,2008,2009,2010,2013,2021,2022,2023  Red Hat, Inc.
+Copyright © 1998-2005  David Turner and Werner Lemberg
+Copyright © 2016  Igalia S.L.
+Copyright © 2022  Matthias Clasen
+Copyright © 2018,2021  Khaled Hosny
+Copyright © 2018,2019,2020  Adobe, Inc
+Copyright © 2013-2015  Alexei Podtelezhnikov
+
+For full copyright notices consult the individual files in the package.
+
+
+Permission is hereby granted, without written agreement and without
+license or royalty fees, to use, copy, modify, and distribute this
+software and its documentation for any purpose, provided that the
+above copyright notice and the following two paragraphs appear in
+all copies of this software.
+
+IN NO EVENT SHALL THE COPYRIGHT HOLDER BE LIABLE TO ANY PARTY FOR
+DIRECT, INDIRECT, SPECIAL, INCIDENTAL, OR CONSEQUENTIAL DAMAGES
+ARISING OUT OF THE USE OF THIS SOFTWARE AND ITS DOCUMENTATION, EVEN
+IF THE COPYRIGHT HOLDER HAS BEEN ADVISED OF THE POSSIBILITY OF SUCH
+DAMAGE.
+
+THE COPYRIGHT HOLDER SPECIFICALLY DISCLAIMS ANY WARRANTIES, INCLUDING,
+BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND
+FITNESS FOR A PARTICULAR PURPOSE.  THE SOFTWARE PROVIDED HEREUNDER IS
+ON AN "AS IS" BASIS, AND THE COPYRIGHT HOLDER HAS NO OBLIGATION TO
+PROVIDE MAINTENANCE, SUPPORT, UPDATES, ENHANCEMENTS, OR MODIFICATIONS.
+~~~
+
+
+#### F.2.10 MIT + MIT Open Group variant
+
+Qt GUI 的 FreeType 2 PCF 支持。
+
+~~~text
+Copyright (C) 2000 by Francesco Zappa Nardelli
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of this software and associated documentation files (the
+"Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so, subject to
+the following conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
+SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+--
+
+Copyright 1990, 1994, 1998  The Open Group
+
+Permission to use, copy, modify, distribute, and sell this software and its
+documentation for any purpose is hereby granted without fee, provided that
+the above copyright notice appear in all copies and that both that
+copyright notice and this permission notice appear in supporting
+documentation.
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL THE
+OPEN GROUP BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN
+AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+Except as contained in this notice, the name of The Open Group shall not be
+used in advertising or otherwise to promote the sale, use or other dealings
+in this Software without prior written authorization from The Open Group.
+~~~
+
+
+#### F.2.11 MIT（FreeType BDF 支持）
+
+Qt GUI 的 FreeType 2 BDF 支持。
+
+~~~text
+Copyright (C) 2001-2002 by Francesco Zappa Nardelli
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of this software and associated documentation files (the
+"Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so, subject to
+the following conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
+SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+*** Portions of the driver (that is, bdflib.c and bdf.h):
+
+Copyright 2000 Computing Research Labs, New Mexico State University
+Copyright 2001-2002, 2011 Francesco Zappa Nardelli
+
+Permission is hereby granted, free of charge, to any person obtaining a
+copy of this software and associated documentation files (the "Software"),
+to deal in the Software without restriction, including without limitation
+the rights to use, copy, modify, merge, publish, distribute, sublicense,
+and/or sell copies of the Software, and to permit persons to whom the
+Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+THE COMPUTING RESEARCH LAB OR NEW MEXICO STATE UNIVERSITY BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT
+OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR
+THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+~~~
+
+
+#### F.2.12 BSD-2-Clause + Imlib2 License
+
+Qt GUI 的 Smooth Scaling Algorithm。
+
+~~~text
+qimagetransform.cpp was contributed by Daniel M. Duley based on code from Imlib2.
+
+Copyright (C) 2004, 2005 Daniel M. Duley
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions
+are met:
+
+1. Redistributions of source code must retain the above copyright
+   notice, this list of conditions and the following disclaimer.
+2. Redistributions in binary form must reproduce the above copyright
+   notice, this list of conditions and the following disclaimer in the
+   documentation and/or other materials provided with the distribution.
+
+THIS SOFTWARE IS PROVIDED BY THE AUTHOR ``AS IS'' AND ANY EXPRESS OR
+IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
+OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED.
+IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY DIRECT, INDIRECT,
+INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT
+NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF
+THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+
+
+Imlib2 License
+
+Copyright (C) 2000 Carsten Haitzler and various contributors (see
+AUTHORS)
+
+Permission is hereby granted, free of charge, to any person obtaining a
+copy of this software and associated documentation files (the
+"Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so, subject to
+the following conditions:
+
+The above copyright notice and this permission notice shall be included
+in all copies of the Software and its Copyright notices. In addition
+publicly documented acknowledgment must be given that this software has
+been used if no source code of this software is made available publicly.
+This includes acknowledgments in either Copyright notices, Manuals,
+Publicity and Marketing documents or any documentation provided with any
+product containing this software. This License does not apply to any
+software that links to the libraries provided by this software
+(statically or dynamically), but only to the software provided.
+
+Please see the COPYING.PLAIN for a plain-english explanation of this
+notice and it's intent.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+IN NO EVENT SHALL THE AUTHORS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
+~~~
+
+
+#### F.2.13 X11 License + Historical Permission Notice and Disclaimer
+
+Qt GUI 的 X Server helper。
+
+~~~text
+Copyright (c) 1987, 1988  X Consortium
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL THE
+X CONSORTIUM BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN
+AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+Except as contained in this notice, the name of the X Consortium shall not be
+used in advertising or otherwise to promote the sale, use or other dealings
+in this Software without prior written authorization from the X Consortium.
+
+
+Copyright 1987, 1988 by Digital Equipment Corporation, Maynard, Massachusetts.
+
+                        All Rights Reserved
+
+Permission to use, copy, modify, and distribute this software and its
+documentation for any purpose and without fee is hereby granted,
+provided that the above copyright notice appear in all copies and that
+both that copyright notice and this permission notice appear in
+supporting documentation, and that the name of Digital not be
+used in advertising or publicity pertaining to distribution of the
+software without specific, written prior permission.
+
+DIGITAL DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE, INCLUDING
+ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS, IN NO EVENT SHALL
+DIGITAL BE LIABLE FOR ANY SPECIAL, INDIRECT OR CONSEQUENTIAL DAMAGES OR
+ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS,
+WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION,
+ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS
+SOFTWARE.
+~~~
+
+
+#### F.2.14 International Color Consortium License
+
+Qt GUI 的 sRGB color profile icc file。
+
+~~~text
+For the file sRGB2014.icc:
+
+Copyright International Color Consortium, 2015
+
+This profile is made available by the International Color Consortium, and may be copied,
+distributed, embedded, made, used, and sold without restriction. Altered versions of this
+profile shall have the original identification and copyright information removed and
+shall not be misrepresented as the original profile.
+
+(original source location: http://www.color.org/srgbprofiles.xalter)
+~~~
+
+
+#### F.2.15 LCS-Telegraphics License
+
+Qt GUI 的 Wintab API。
+
+~~~text
+The text and information contained in this file may be freely used,
+copied, or distributed without compensation or licensing restrictions.
+~~~
+
+
+#### F.2.16 Mozilla Public License 2.0
+
+Qt Network 的 The Public Suffix List。
+
+~~~text
+Mozilla Public License Version 2.0
+==================================
+
+1. Definitions
+--------------
+
+1.1. "Contributor"
+    means each individual or legal entity that creates, contributes to
+    the creation of, or owns Covered Software.
+
+1.2. "Contributor Version"
+    means the combination of the Contributions of others (if any) used
+    by a Contributor and that particular Contributor's Contribution.
+
+1.3. "Contribution"
+    means Covered Software of a particular Contributor.
+
+1.4. "Covered Software"
+    means Source Code Form to which the initial Contributor has attached
+    the notice in Exhibit A, the Executable Form of such Source Code
+    Form, and Modifications of such Source Code Form, in each case
+    including portions thereof.
+
+1.5. "Incompatible With Secondary Licenses"
+    means
+
+    (a) that the initial Contributor has attached the notice described
+        in Exhibit B to the Covered Software; or
+
+    (b) that the Covered Software was made available under the terms of
+        version 1.1 or earlier of the License, but not also under the
+        terms of a Secondary License.
+
+1.6. "Executable Form"
+    means any form of the work other than Source Code Form.
+
+1.7. "Larger Work"
+    means a work that combines Covered Software with other material, in
+    a separate file or files, that is not Covered Software.
+
+1.8. "License"
+    means this document.
+
+1.9. "Licensable"
+    means having the right to grant, to the maximum extent possible,
+    whether at the time of the initial grant or subsequently, any and
+    all of the rights conveyed by this License.
+
+1.10. "Modifications"
+    means any of the following:
+
+    (a) any file in Source Code Form that results from an addition to,
+        deletion from, or modification of the contents of Covered
+        Software; or
+
+    (b) any new file in Source Code Form that contains any Covered
+        Software.
+
+1.11. "Patent Claims" of a Contributor
+    means any patent claim(s), including without limitation, method,
+    process, and apparatus claims, in any patent Licensable by such
+    Contributor that would be infringed, but for the grant of the
+    License, by the making, using, selling, offering for sale, having
+    made, import, or transfer of either its Contributions or its
+    Contributor Version.
+
+1.12. "Secondary License"
+    means either the GNU General Public License, Version 2.0, the GNU
+    Lesser General Public License, Version 2.1, the GNU Affero General
+    Public License, Version 3.0, or any later versions of those
+    licenses.
+
+1.13. "Source Code Form"
+    means the form of the work preferred for making modifications.
+
+1.14. "You" (or "Your")
+    means an individual or a legal entity exercising rights under this
+    License. For legal entities, "You" includes any entity that
+    controls, is controlled by, or is under common control with You. For
+    purposes of this definition, "control" means (a) the power, direct
+    or indirect, to cause the direction or management of such entity,
+    whether by contract or otherwise, or (b) ownership of more than
+    fifty percent (50%) of the outstanding shares or beneficial
+    ownership of such entity.
+
+2. License Grants and Conditions
+--------------------------------
+
+2.1. Grants
+
+Each Contributor hereby grants You a world-wide, royalty-free,
+non-exclusive license:
+
+(a) under intellectual property rights (other than patent or trademark)
+    Licensable by such Contributor to use, reproduce, make available,
+    modify, display, perform, distribute, and otherwise exploit its
+    Contributions, either on an unmodified basis, with Modifications, or
+    as part of a Larger Work; and
+
+(b) under Patent Claims of such Contributor to make, use, sell, offer
+    for sale, have made, import, and otherwise transfer either its
+    Contributions or its Contributor Version.
+
+2.2. Effective Date
+
+The licenses granted in Section 2.1 with respect to any Contribution
+become effective for each Contribution on the date the Contributor first
+distributes such Contribution.
+
+2.3. Limitations on Grant Scope
+
+The licenses granted in this Section 2 are the only rights granted under
+this License. No additional rights or licenses will be implied from the
+distribution or licensing of Covered Software under this License.
+Notwithstanding Section 2.1(b) above, no patent license is granted by a
+Contributor:
+
+(a) for any code that a Contributor has removed from Covered Software;
+    or
+
+(b) for infringements caused by: (i) Your and any other third party's
+    modifications of Covered Software, or (ii) the combination of its
+    Contributions with other software (except as part of its Contributor
+    Version); or
+
+(c) under Patent Claims infringed by Covered Software in the absence of
+    its Contributions.
+
+This License does not grant any rights in the trademarks, service marks,
+or logos of any Contributor (except as may be necessary to comply with
+the notice requirements in Section 3.4).
+
+2.4. Subsequent Licenses
+
+No Contributor makes additional grants as a result of Your choice to
+distribute the Covered Software under a subsequent version of this
+License (see Section 10.2) or under the terms of a Secondary License (if
+permitted under the terms of Section 3.3).
+
+2.5. Representation
+
+Each Contributor represents that the Contributor believes its
+Contributions are its original creation(s) or it has sufficient rights
+to grant the rights to its Contributions conveyed by this License.
+
+2.6. Fair Use
+
+This License is not intended to limit any rights You have under
+applicable copyright doctrines of fair use, fair dealing, or other
+equivalents.
+
+2.7. Conditions
+
+Sections 3.1, 3.2, 3.3, and 3.4 are conditions of the licenses granted
+in Section 2.1.
+
+3. Responsibilities
+-------------------
+
+3.1. Distribution of Source Form
+
+All distribution of Covered Software in Source Code Form, including any
+Modifications that You create or to which You contribute, must be under
+the terms of this License. You must inform recipients that the Source
+Code Form of the Covered Software is governed by the terms of this
+License, and how they can obtain a copy of this License. You may not
+attempt to alter or restrict the recipients' rights in the Source Code
+Form.
+
+3.2. Distribution of Executable Form
+
+If You distribute Covered Software in Executable Form then:
+
+(a) such Covered Software must also be made available in Source Code
+    Form, as described in Section 3.1, and You must inform recipients of
+    the Executable Form how they can obtain a copy of such Source Code
+    Form by reasonable means in a timely manner, at a charge no more
+    than the cost of distribution to the recipient; and
+
+(b) You may distribute such Executable Form under the terms of this
+    License, or sublicense it under different terms, provided that the
+    license for the Executable Form does not attempt to limit or alter
+    the recipients' rights in the Source Code Form under this License.
+
+3.3. Distribution of a Larger Work
+
+You may create and distribute a Larger Work under terms of Your choice,
+provided that You also comply with the requirements of this License for
+the Covered Software. If the Larger Work is a combination of Covered
+Software with a work governed by one or more Secondary Licenses, and the
+Covered Software is not Incompatible With Secondary Licenses, this
+License permits You to additionally distribute such Covered Software
+under the terms of such Secondary License(s), so that the recipient of
+the Larger Work may, at their option, further distribute the Covered
+Software under the terms of either this License or such Secondary
+License(s).
+
+3.4. Notices
+
+You may not remove or alter the substance of any license notices
+(including copyright notices, patent notices, disclaimers of warranty,
+or limitations of liability) contained within the Source Code Form of
+the Covered Software, except that You may alter any license notices to
+the extent required to remedy known factual inaccuracies.
+
+3.5. Application of Additional Terms
+
+You may choose to offer, and to charge a fee for, warranty, support,
+indemnity or liability obligations to one or more recipients of Covered
+Software. However, You may do so only on Your own behalf, and not on
+behalf of any Contributor. You must make it absolutely clear that any
+such warranty, support, indemnity, or liability obligation is offered by
+You alone, and You hereby agree to indemnify every Contributor for any
+liability incurred by such Contributor as a result of warranty, support,
+indemnity or liability terms You offer. You may include additional
+disclaimers of warranty and limitations of liability specific to any
+jurisdiction.
+
+4. Inability to Comply Due to Statute or Regulation
+---------------------------------------------------
+
+If it is impossible for You to comply with any of the terms of this
+License with respect to some or all of the Covered Software due to
+statute, judicial order, or regulation then You must: (a) comply with
+the terms of this License to the maximum extent possible; and (b)
+describe the limitations and the code they affect. Such description must
+be placed in a text file included with all distributions of the Covered
+Software under this License. Except to the extent prohibited by statute
+or regulation, such description must be sufficiently detailed for a
+recipient of ordinary skill to be able to understand it.
+
+5. Termination
+--------------
+
+5.1. The rights granted under this License will terminate automatically
+if You fail to comply with any of its terms. However, if You become
+compliant, then the rights granted under this License from a particular
+Contributor are reinstated (a) provisionally, unless and until such
+Contributor explicitly and finally terminates Your grants, and (b) on an
+ongoing basis, if such Contributor fails to notify You of the
+non-compliance by some reasonable means prior to 60 days after You have
+come back into compliance. Moreover, Your grants from a particular
+Contributor are reinstated on an ongoing basis if such Contributor
+notifies You of the non-compliance by some reasonable means, this is the
+first time You have received notice of non-compliance with this License
+from such Contributor, and You become compliant prior to 30 days after
+Your receipt of the notice.
+
+5.2. If You initiate litigation against any entity by asserting a patent
+infringement claim (excluding declaratory judgment actions,
+counter-claims, and cross-claims) alleging that a Contributor Version
+directly or indirectly infringes any patent, then the rights granted to
+You by any and all Contributors for the Covered Software under Section
+2.1 of this License shall terminate.
+
+5.3. In the event of termination under Sections 5.1 or 5.2 above, all
+end user license agreements (excluding distributors and resellers) which
+have been validly granted by You or Your distributors under this License
+prior to termination shall survive termination.
+
+************************************************************************
+*                                                                      *
+*  6. Disclaimer of Warranty                                           *
+*  -------------------------                                           *
+*                                                                      *
+*  Covered Software is provided under this License on an "as is"       *
+*  basis, without warranty of any kind, either expressed, implied, or  *
+*  statutory, including, without limitation, warranties that the       *
+*  Covered Software is free of defects, merchantable, fit for a        *
+*  particular purpose or non-infringing. The entire risk as to the     *
+*  quality and performance of the Covered Software is with You.        *
+*  Should any Covered Software prove defective in any respect, You     *
+*  (not any Contributor) assume the cost of any necessary servicing,   *
+*  repair, or correction. This disclaimer of warranty constitutes an   *
+*  essential part of this License. No use of any Covered Software is   *
+*  authorized under this License except under this disclaimer.         *
+*                                                                      *
+************************************************************************
+
+************************************************************************
+*                                                                      *
+*  7. Limitation of Liability                                          *
+*  --------------------------                                          *
+*                                                                      *
+*  Under no circumstances and under no legal theory, whether tort      *
+*  (including negligence), contract, or otherwise, shall any           *
+*  Contributor, or anyone who distributes Covered Software as          *
+*  permitted above, be liable to You for any direct, indirect,         *
+*  special, incidental, or consequential damages of any character      *
+*  including, without limitation, damages for lost profits, loss of    *
+*  goodwill, work stoppage, computer failure or malfunction, or any    *
+*  and all other commercial damages or losses, even if such party      *
+*  shall have been informed of the possibility of such damages. This   *
+*  limitation of liability shall not apply to liability for death or   *
+*  personal injury resulting from such party's negligence to the       *
+*  extent applicable law prohibits such limitation. Some               *
+*  jurisdictions do not allow the exclusion or limitation of           *
+*  incidental or consequential damages, so this exclusion and          *
+*  limitation may not apply to You.                                    *
+*                                                                      *
+************************************************************************
+
+8. Litigation
+-------------
+
+Any litigation relating to this License may be brought only in the
+courts of a jurisdiction where the defendant maintains its principal
+place of business and such litigation shall be governed by laws of that
+jurisdiction, without reference to its conflict-of-law provisions.
+Nothing in this Section shall prevent a party's ability to bring
+cross-claims or counter-claims.
+
+9. Miscellaneous
+----------------
+
+This License represents the complete agreement concerning the subject
+matter hereof. If any provision of this License is held to be
+unenforceable, such provision shall be reformed only to the extent
+necessary to make it enforceable. Any law or regulation which provides
+that the language of a contract shall be construed against the drafter
+shall not be used to construe this License against a Contributor.
+
+10. Versions of the License
+---------------------------
+
+10.1. New Versions
+
+Mozilla Foundation is the license steward. Except as provided in Section
+10.3, no one other than the license steward has the right to modify or
+publish new versions of this License. Each version will be given a
+distinguishing version number.
+
+10.2. Effect of New Versions
+
+You may distribute the Covered Software under the terms of the version
+of the License under which You originally received the Covered Software,
+or under the terms of any subsequent version published by the license
+steward.
+
+10.3. Modified Versions
+
+If you create software not governed by this License, and you want to
+create a new license for such software, you may create and use a
+modified version of this License if you rename the license and remove
+any references to the name of the license steward (except to note that
+such modified license differs from this License).
+
+10.4. Distributing Source Code Form that is Incompatible With Secondary
+Licenses
+
+If You choose to distribute Source Code Form that is Incompatible With
+Secondary Licenses under the terms of this version of the License, the
+notice described in Exhibit B of this License must be attached.
+
+Exhibit A - Source Code Form License Notice
+-------------------------------------------
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+If it is not possible or desirable to put the notice in a particular
+file, then You may include the notice in a location (such as a LICENSE
+file in a relevant directory) where a recipient would be likely to look
+for such a notice.
+
+You may add additional accurate notices of copyright ownership.
+
+Exhibit B - "Incompatible With Secondary Licenses" Notice
+---------------------------------------------------------
+
+  This Source Code Form is "Incompatible With Secondary Licenses", as
+  defined by the Mozilla Public License, v. 2.0.
+~~~
+
+
+#### F.2.17 libdbus-1 headers（AFL-2.1 / GPL-2.0-or-later）
+
+Qt D-Bus（仅 Linux 随包）的 libdbus-1 headers 1.13.12；归属页原文同时给出 AFL-2.1 与 GPLv2 文本。
+
+~~~text
+Copyright (C) 2002, 2003  CodeFactory AB
+Copyright (C) 2004, 2005 Red Hat, Inc.
+
+Licensed under the Academic Free License version 2.1
+
+This program is free software; you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation; either version 2 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program; if not, write to the Free Software
+Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301  USA
+
+---
+
+The Academic Free License
+v.2.1
+
+This Academic Free License (the "License") applies to any original work of authorship (the "Original Work") whose owner (the "Licensor") has placed the following notice immediately following the copyright notice for the Original Work:
+
+Licensed under the Academic Free License version 2.1
+
+    1) Grant of Copyright License. Licensor hereby grants You a world-wide, royalty-free, non-exclusive, perpetual, sublicenseable license to do the following:
+        a) to reproduce the Original Work in copies;
+        b) to prepare derivative works ("Derivative Works") based upon the Original Work;
+        c) to distribute copies of the Original Work and Derivative Works to the public;
+        d) to perform the Original Work publicly; and
+        e) to display the Original Work publicly.
+    2) Grant of Patent License. Licensor hereby grants You a world-wide, royalty-free, non-exclusive, perpetual, sublicenseable license, under patent claims owned or controlled by the Licensor that are embodied in the Original Work as furnished by the Licensor, to make, use, sell and offer for sale the Original Work and Derivative Works.
+    3) Grant of Source Code License. The term "Source Code" means the preferred form of the Original Work for making modifications to it and all available documentation describing how to modify the Original Work. Licensor hereby agrees to provide a machine-readable copy of the Source Code of the Original Work along with each copy of the Original Work that Licensor distributes. Licensor reserves the right to satisfy this obligation by placing a machine-readable copy of the Source Code in an information repository reasonably calculated to permit inexpensive and convenient access by You for as long as Licensor continues to distribute the Original Work, and by publishing the address of that information repository in a notice immediately following the copyright notice that applies to the Original Work.
+    4) Exclusions From License Grant. Neither the names of Licensor, nor the names of any contributors to the Original Work, nor any of their trademarks or service marks, may be used to endorse or promote products derived from this Original Work without express prior written permission of the Licensor. Nothing in this License shall be deemed to grant any rights to trademarks, copyrights, patents, trade secrets or any other intellectual property of Licensor except as expressly stated herein. No patent license is granted to make, use, sell or offer to sell embodiments of any patent claims other than the licensed claims defined in Section 2. No right is granted to the trademarks of Licensor even if such marks are included in the Original Work. Nothing in this License shall be interpreted to prohibit Licensor from licensing under different terms from this License any Original Work that Licensor otherwise would have a right to license.
+    5) This section intentionally omitted.
+    6) Attribution Rights. You must retain, in the Source Code of any Derivative Works that You create, all copyright, patent or trademark notices from the Source Code of the Original Work, as well as any notices of licensing and any descriptive text identified therein as an "Attribution Notice." You must cause the Source Code for any Derivative Works that You create to carry a prominent Attribution Notice reasonably calculated to inform recipients that You have modified the Original Work.
+    7) Warranty of Provenance and Disclaimer of Warranty. Licensor warrants that the copyright in and to the Original Work and the patent rights granted herein by Licensor are owned by the Licensor or are sublicensed to You under the terms of this License with the permission of the contributor(s) of those copyrights and patent rights. Except as expressly stated in the immediately proceeding sentence, the Original Work is provided under this License on an "AS IS" BASIS and WITHOUT WARRANTY, either express or implied, including, without limitation, the warranties of NON-INFRINGEMENT, MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. THE ENTIRE RISK AS TO THE QUALITY OF THE ORIGINAL WORK IS WITH YOU. This DISCLAIMER OF WARRANTY constitutes an essential part of this License. No license to Original Work is granted hereunder except under this disclaimer.
+    8) Limitation of Liability. Under no circumstances and under no legal theory, whether in tort (including negligence), contract, or otherwise, shall the Licensor be liable to any person for any direct, indirect, special, incidental, or consequential damages of any character arising as a result of this License or the use of the Original Work including, without limitation, damages for loss of goodwill, work stoppage, computer failure or malfunction, or any and all other commercial damages or losses. This limitation of liability shall not apply to liability for death or personal injury resulting from Licensor's negligence to the extent applicable law prohibits such limitation. Some jurisdictions do not allow the exclusion or limitation of incidental or consequential damages, so this exclusion and limitation may not apply to You.
+    9) Acceptance and Termination. If You distribute copies of the Original Work or a Derivative Work, You must make a reasonable effort under the circumstances to obtain the express assent of recipients to the terms of this License. Nothing else but this License (or another written agreement between Licensor and You) grants You permission to create Derivative Works based upon the Original Work or to exercise any of the rights granted in Section 1 herein, and any attempt to do so except under the terms of this License (or another written agreement between Licensor and You) is expressly prohibited by U.S. copyright law, the equivalent laws of other countries, and by international treaty. Therefore, by exercising any of the rights granted to You in Section 1 herein, You indicate Your acceptance of this License and all of its terms and conditions.
+    10) Termination for Patent Action. This License shall terminate automatically and You may no longer exercise any of the rights granted to You by this License as of the date You commence an action, including a cross-claim or counterclaim, against Licensor or any licensee alleging that the Original Work infringes a patent. This termination provision shall not apply for an action alleging patent infringement by combinations of the Original Work with other software or hardware.
+    11) Jurisdiction, Venue and Governing Law. Any action or suit relating to this License may be brought only in the courts of a jurisdiction wherein the Licensor resides or in which Licensor conducts its primary business, and under the laws of that jurisdiction excluding its conflict-of-law provisions. The application of the United Nations Convention on Contracts for the International Sale of Goods is expressly excluded. Any use of the Original Work outside the scope of this License or after its termination shall be subject to the requirements and penalties of the U.S. Copyright Act, 17 U.S.C. § 101 et seq., the equivalent laws of other countries, and international treaty. This section shall survive the termination of this License.
+    12) Attorneys Fees. In any action to enforce the terms of this License or seeking damages relating thereto, the prevailing party shall be entitled to recover its costs and expenses, including, without limitation, reasonable attorneys' fees and costs incurred in connection with such action, including any appeal of such action. This section shall survive the termination of this License.
+    13) Miscellaneous. This License represents the complete agreement concerning the subject matter hereof. If any provision of this License is held to be unenforceable, such provision shall be reformed only to the extent necessary to make it enforceable.
+    14) Definition of "You" in This License. "You" throughout this License, whether in upper or lower case, means an individual or a legal entity exercising rights under, and complying with all of the terms of, this License. For legal entities, "You" includes any entity that controls, is controlled by, or is under common control with you. For purposes of this definition, "control" means (i) the power, direct or indirect, to cause the direction or management of such entity, whether by contract or otherwise, or (ii) ownership of fifty percent (50%) or more of the outstanding shares, or (iii) beneficial ownership of such entity.
+    15) Right to Use. You may use the Original Work in all ways not otherwise restricted or conditioned by this License or by law, and Licensor promises not to interfere with or be responsible for such uses by You.
+
+This license is Copyright (C) 2003-2004 Lawrence E. Rosen. All rights reserved.
+Permission is hereby granted to copy and distribute this license without modification. This license may not be modified without the express written permission of its copyright owner.
+
+
+---
+
+GNU GENERAL PUBLIC LICENSE
+Version 2, June 1991
+
+Copyright (C) 1989, 1991 Free Software Foundation, Inc.
+51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 , USA
+
+Everyone is permitted to copy and distribute verbatim copies of this license document, but changing it is not allowed.
+
+Preamble
+
+The licenses for most software are designed to take away your freedom to share and change it. By contrast, the GNU General Public License is intended to guarantee your freedom to share and change free software--to make sure the software is free for all its users. This General Public License applies to most of the Free Software Foundation's software and to any other program whose authors commit to using it. (Some other Free Software Foundation software is covered by the GNU Lesser General Public License instead.) You can apply it to your programs, too.
+
+When we speak of free software, we are referring to freedom, not price. Our General Public Licenses are designed to make sure that you have the freedom to distribute copies of free software (and charge for this service if you wish), that you receive source code or can get it if you want it, that you can change the software or use pieces of it in new free programs; and that you know you can do these things.
+
+To protect your rights, we need to make restrictions that forbid anyone to deny you these rights or to ask you to surrender the rights. These restrictions translate to certain responsibilities for you if you distribute copies of the software, or if you modify it.
+
+For example, if you distribute copies of such a program, whether gratis or for a fee, you must give the recipients all the rights that you have. You must make sure that they, too, receive or can get the source code. And you must show them these terms so they know their rights.
+
+We protect your rights with two steps: (1) copyright the software, and (2) offer you this license which gives you legal permission to copy, distribute and/or modify the software.
+
+Also, for each author's protection and ours, we want to make certain that everyone understands that there is no warranty for this free software. If the software is modified by someone else and passed on, we want its recipients to know that what they have is not the original, so that any problems introduced by others will not reflect on the original authors' reputations.
+
+Finally, any free program is threatened constantly by software patents. We wish to avoid the danger that redistributors of a free program will individually obtain patent licenses, in effect making the program proprietary. To prevent this, we have made it clear that any patent must be licensed for everyone's free use or not licensed at all.
+
+The precise terms and conditions for copying, distribution and modification follow.
+
+TERMS AND CONDITIONS FOR COPYING, DISTRIBUTION AND MODIFICATION
+
+    0. This License applies to any program or other work which contains a notice placed by the copyright holder saying it may be distributed under the terms of this General Public License. The "Program", below, refers to any such program or work, and a "work based on the Program" means either the Program or any derivative work under copyright law: that is to say, a work containing the Program or a portion of it, either verbatim or with modifications and/or translated into another language. (Hereinafter, translation is included without limitation in the term "modification".) Each licensee is addressed as "you".
+
+    Activities other than copying, distribution and modification are not covered by this License; they are outside its scope. The act of running the Program is not restricted, and the output from the Program is covered only if its contents constitute a work based on the Program (independent of having been made by running the Program). Whether that is true depends on what the Program does.
+    1. You may copy and distribute verbatim copies of the Program's source code as you receive it, in any medium, provided that you conspicuously and appropriately publish on each copy an appropriate copyright notice and disclaimer of warranty; keep intact all the notices that refer to this License and to the absence of any warranty; and give any other recipients of the Program a copy of this License along with the Program.
+
+    You may charge a fee for the physical act of transferring a copy, and you may at your option offer warranty protection in exchange for a fee.
+    2. You may modify your copy or copies of the Program or any portion of it, thus forming a work based on the Program, and copy and distribute such modifications or work under the terms of Section 1 above, provided that you also meet all of these conditions:
+        a) You must cause the modified files to carry prominent notices stating that you changed the files and the date of any change.
+        b) You must cause any work that you distribute or publish, that in whole or in part contains or is derived from the Program or any part thereof, to be licensed as a whole at no charge to all third parties under the terms of this License.
+        c) If the modified program normally reads commands interactively when run, you must cause it, when started running for such interactive use in the most ordinary way, to print or display an announcement including an appropriate copyright notice and a notice that there is no warranty (or else, saying that you provide a warranty) and that users may redistribute the program under these conditions, and telling the user how to view a copy of this License. (Exception: if the Program itself is interactive but does not normally print such an announcement, your work based on the Program is not required to print an announcement.)
+
+    These requirements apply to the modified work as a whole. If identifiable sections of that work are not derived from the Program, and can be reasonably considered independent and separate works in themselves, then this License, and its terms, do not apply to those sections when you distribute them as separate works. But when you distribute the same sections as part of a whole which is a work based on the Program, the distribution of the whole must be on the terms of this License, whose permissions for other licensees extend to the entire whole, and thus to each and every part regardless of who wrote it.
+
+    Thus, it is not the intent of this section to claim rights or contest your rights to work written entirely by you; rather, the intent is to exercise the right to control the distribution of derivative or collective works based on the Program.
+
+    In addition, mere aggregation of another work not based on the Program with the Program (or with a work based on the Program) on a volume of a storage or distribution medium does not bring the other work under the scope of this License.
+    3. You may copy and distribute the Program (or a work based on it, under Section 2) in object code or executable form under the terms of Sections 1 and 2 above provided that you also do one of the following:
+        a) Accompany it with the complete corresponding machine-readable source code, which must be distributed under the terms of Sections 1 and 2 above on a medium customarily used for software interchange; or,
+        b) Accompany it with a written offer, valid for at least three years, to give any third party, for a charge no more than your cost of physically performing source distribution, a complete machine-readable copy of the corresponding source code, to be distributed under the terms of Sections 1 and 2 above on a medium customarily used for software interchange; or,
+        c) Accompany it with the information you received as to the offer to distribute corresponding source code. (This alternative is allowed only for noncommercial distribution and only if you received the program in object code or executable form with such an offer, in accord with Subsection b above.)
+
+    The source code for a work means the preferred form of the work for making modifications to it. For an executable work, complete source code means all the source code for all modules it contains, plus any associated interface definition files, plus the scripts used to control compilation and installation of the executable. However, as a special exception, the source code distributed need not include anything that is normally distributed (in either source or binary form) with the major components (compiler, kernel, and so on) of the operating system on which the executable runs, unless that component itself accompanies the executable.
+
+    If distribution of executable or object code is made by offering access to copy from a designated place, then offering equivalent access to copy the source code from the same place counts as distribution of the source code, even though third parties are not compelled to copy the source along with the object code.
+    4. You may not copy, modify, sublicense, or distribute the Program except as expressly provided under this License. Any attempt otherwise to copy, modify, sublicense or distribute the Program is void, and will automatically terminate your rights under this License. However, parties who have received copies, or rights, from you under this License will not have their licenses terminated so long as such parties remain in full compliance.
+    5. You are not required to accept this License, since you have not signed it. However, nothing else grants you permission to modify or distribute the Program or its derivative works. These actions are prohibited by law if you do not accept this License. Therefore, by modifying or distributing the Program (or any work based on the Program), you indicate your acceptance of this License to do so, and all its terms and conditions for copying, distributing or modifying the Program or works based on it.
+    6. Each time you redistribute the Program (or any work based on the Program), the recipient automatically receives a license from the original licensor to copy, distribute or modify the Program subject to these terms and conditions. You may not impose any further restrictions on the recipients' exercise of the rights granted herein. You are not responsible for enforcing compliance by third parties to this License.
+    7. If, as a consequence of a court judgment or allegation of patent infringement or for any other reason (not limited to patent issues), conditions are imposed on you (whether by court order, agreement or otherwise) that contradict the conditions of this License, they do not excuse you from the conditions of this License. If you cannot distribute so as to satisfy simultaneously your obligations under this License and any other pertinent obligations, then as a consequence you may not distribute the Program at all. For example, if a patent license would not permit royalty-free redistribution of the Program by all those who receive copies directly or indirectly through you, then the only way you could satisfy both it and this License would be to refrain entirely from distribution of the Program.
+
+    If any portion of this section is held invalid or unenforceable under any particular circumstance, the balance of the section is intended to apply and the section as a whole is intended to apply in other circumstances.
+
+    It is not the purpose of this section to induce you to infringe any patents or other property right claims or to contest validity of any such claims; this section has the sole purpose of protecting the integrity of the free software distribution system, which is implemented by public license practices. Many people have made generous contributions to the wide range of software distributed through that system in reliance on consistent application of that system; it is up to the author/donor to decide if he or she is willing to distribute software through any other system and a licensee cannot impose that choice.
+
+    This section is intended to make thoroughly clear what is believed to be a consequence of the rest of this License.
+    8. If the distribution and/or use of the Program is restricted in certain countries either by patents or by copyrighted interfaces, the original copyright holder who places the Program under this License may add an explicit geographical distribution limitation excluding those countries, so that distribution is permitted only in or among countries not thus excluded. In such case, this License incorporates the limitation as if written in the body of this License.
+    9. The Free Software Foundation may publish revised and/or new versions of the General Public License from time to time. Such new versions will be similar in spirit to the present version, but may differ in detail to address new problems or concerns.
+
+    Each version is given a distinguishing version number. If the Program specifies a version number of this License which applies to it and "any later version", you have the option of following the terms and conditions either of that version or of any later version published by the Free Software Foundation. If the Program does not specify a version number of this License, you may choose any version ever published by the Free Software Foundation.
+    10. If you wish to incorporate parts of the Program into other free programs whose distribution conditions are different, write to the author to ask for permission. For software which is copyrighted by the Free Software Foundation, write to the Free Software Foundation; we sometimes make exceptions for this. Our decision will be guided by the two goals of preserving the free status of all derivatives of our free software and of promoting the sharing and reuse of software generally.
+
+    NO WARRANTY
+    11. BECAUSE THE PROGRAM IS LICENSED FREE OF CHARGE, THERE IS NO WARRANTY FOR THE PROGRAM, TO THE EXTENT PERMITTED BY APPLICABLE LAW. EXCEPT WHEN OTHERWISE STATED IN WRITING THE COPYRIGHT HOLDERS AND/OR OTHER PARTIES PROVIDE THE PROGRAM "AS IS" WITHOUT WARRANTY OF ANY KIND, EITHER EXPRESSED OR IMPLIED, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE. THE ENTIRE RISK AS TO THE QUALITY AND PERFORMANCE OF THE PROGRAM IS WITH YOU. SHOULD THE PROGRAM PROVE DEFECTIVE, YOU ASSUME THE COST OF ALL NECESSARY SERVICING, REPAIR OR CORRECTION.
+    12. IN NO EVENT UNLESS REQUIRED BY APPLICABLE LAW OR AGREED TO IN WRITING WILL ANY COPYRIGHT HOLDER, OR ANY OTHER PARTY WHO MAY MODIFY AND/OR REDISTRIBUTE THE PROGRAM AS PERMITTED ABOVE, BE LIABLE TO YOU FOR DAMAGES, INCLUDING ANY GENERAL, SPECIAL, INCIDENTAL OR CONSEQUENTIAL DAMAGES ARISING OUT OF THE USE OR INABILITY TO USE THE PROGRAM (INCLUDING BUT NOT LIMITED TO LOSS OF DATA OR DATA BEING RENDERED INACCURATE OR LOSSES SUSTAINED BY YOU OR THIRD PARTIES OR A FAILURE OF THE PROGRAM TO OPERATE WITH ANY OTHER PROGRAMS), EVEN IF SUCH HOLDER OR OTHER PARTY HAS BEEN ADVISED OF THE POSSIBILITY OF SUCH DAMAGES.
+
+END OF TERMS AND CONDITIONS
+
+How to Apply These Terms to Your New Programs
+
+If you develop a new program, and you want it to be of the greatest possible use to the public, the best way to achieve this is to make it free software which everyone can redistribute and change under these terms.
+
+To do so, attach the following notices to the program. It is safest to attach them to the start of each source file to most effectively convey the exclusion of warranty; and each file should have at least the "copyright" line and a pointer to where the full notice is found.
+
+<one line to give the program's name and an idea of what it does.>
+Copyright (C) <yyyy> <name of author>
+
+This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation; either version 2 of the License, or (at your option) any later version.
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License along with this program; if not, write to the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 , USA.
+
+Also add information on how to contact you by electronic and paper mail.
+
+If the program is interactive, make it output a short notice like this when it starts in an interactive mode:
+
+Gnomovision version 69, Copyright (C) year name of author Gnomovision comes with ABSOLUTELY NO WARRANTY; for details type `show w'. This is free software, and you are welcome to redistribute it under certain conditions; type `show c' for details.
+
+The hypothetical commands `show w' and `show c' should show the appropriate parts of the General Public License. Of course, the commands you use may be called something other than `show w' and `show c'; they could even be mouse-clicks or menu items--whatever suits your program.
+
+You should also get your employer (if you work as a programmer) or your school, if any, to sign a "copyright disclaimer" for the program, if necessary. Here is a sample; alter the names:
+
+Yoyodyne, Inc., hereby disclaims all copyright interest in the program `Gnomovision' (which makes passes at compilers) written by James Hacker.
+
+<signature of Ty Coon>, 1 April 1989 Ty Coon, President of Vice
+~~~
+
+
+#### F.2.18 XSVG（HPND sell variant）
+
+Qt SVG（仅 Linux 随包）的 XSVG；归属页原文。
+
+~~~text
+Copyright  2002 USC/Information Sciences Institute
+
+Permission to use, copy, modify, distribute, and sell this software
+and its documentation for any purpose is hereby granted without
+fee, provided that the above copyright notice appear in all copies
+and that both that copyright notice and this permission notice
+appear in supporting documentation, and that the name of
+Information Sciences Institute not be used in advertising or
+publicity pertaining to distribution of the software without
+specific, written prior permission.  Information Sciences Institute
+makes no representations about the suitability of this software for
+any purpose.  It is provided "as is" without express or implied
+warranty.
+
+INFORMATION SCIENCES INSTITUTE DISCLAIMS ALL WARRANTIES WITH REGARD
+TO THIS SOFTWARE, INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS, IN NO EVENT SHALL INFORMATION SCIENCES
+INSTITUTE BE LIABLE FOR ANY SPECIAL, INDIRECT OR CONSEQUENTIAL
+DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA
+OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
+TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
+PERFORMANCE OF THIS SOFTWARE.
+~~~
+
+---
+
 ## 附：本文件自身的维护
 
 - 依赖升级（`requirements.txt` / `package.json`）或打包方式变化时，请同步更新第 1 节的版本号与许可。
+- **附录 E.3 / F 与 deb 许可全文**：E.3 逐字摘自 Python 官方许可页（3.14），F 取自 Qt 6.11
+  官方 “Third-Party Code Used in Qt” 各模块归属页；`scripts/deb_copyright_extra.txt` 是 deb
+  `copyright` 追加的依赖链许可全文与 `Files:` 段（`scripts/pack_deb.py` 生成 `copyright` 时拼在
+  `COPYRIGHT` 模板之后）。升级 CPython / Qt 或调整随包库时，同步更新这三处。
 - 检查是否漏带：`scripts/verify_deb.sh` 与 `scripts/verify_rpm.sh` 会验证包内存在本文件与
   `LICENSE.Python.txt` 的副本。
+- **Qt Virtual Keyboard 必须保持剔除**（GPL-3.0-only / 商业许可，非 LGPL；本项目未使用）：
+  Windows 由 `AttendanceDesktop.spec` 过滤 + `scripts/pack_windows.py` 兜底清理；
+  Linux 由 `scripts/pack_deb.py::trim_bundle` 删除（rpm 复用）。若某次构建后包里又出现
+  `*virtualkeyboard*`，不要发布，先补打包过滤。
+- **依赖裁剪清单**：`AttendanceDesktop.spec` 的 `_QT_DROP_FILES`（跨平台，过滤未用 Qt
+  模块/插件/非 zh_CN 翻译）与 `scripts/pack_deb.py::trim_bundle`（Linux 插件/翻译/根目录
+  重复库去重；rpm 复用）。以后新增 Qt 模块用法或打包方式变化时，同步两处与本文 §1 /
+  附录 F。构建后若 `_internal` 出现 QtQml / QtQuick / QtPdf（Windows 还有 Qt6OpenGL /
+  Qt6Svg / `opengl32sw.dll`）或非 `zh_CN` 翻译，说明裁剪失效，请先检查再发布。
 - **版权年份自动覆盖**：deb 的 `copyright` 年份由 `scripts/pack_deb.py` 的
   `COPYRIGHT_START_YEAR`（首年 2026）+ 构建当年自动生成（同年写 `2026`，跨年写 `2026-2027`），
   发新版本时不需要手工改；其它平台使用 `2026-present`，本身已覆盖后续年份。

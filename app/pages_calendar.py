@@ -6,7 +6,7 @@ from datetime import date
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QCursor
 from PySide6.QtWidgets import (
-    QButtonGroup, QComboBox, QGridLayout,
+    QButtonGroup, QComboBox, QFrame, QGridLayout,
     QHBoxLayout, QLabel, QMenu, QMessageBox, QPushButton, QVBoxLayout, QSizePolicy,
 )
 
@@ -14,6 +14,66 @@ from . import holidays, model, wages, worker
 from .ui import (DAY_PALETTE, STATUS_ORDER, NumberSpin, ResponsiveColumns,
                  make_lock_banner, set_busy_button, show_lock_banner)
 from .widgets import Card
+
+
+class _DayButton(QPushButton):
+    """月历日期格：日期号（左上、大号）+ 状态/时长（居中、小字）。
+
+    字号随格子高度自适应：宽屏时格子被拉高，日期号相应放大；窄窗口（上下堆叠）时
+    自动缩回小字号。子标签不拦截鼠标，点击 / 右键仍落在按钮上。
+    """
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setCursor(Qt.PointingHandCursor)
+        self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
+        self._fg = "#475569"
+        self._fit_key = None
+        lay = QVBoxLayout(self)
+        lay.setContentsMargins(8, 6, 8, 6)
+        lay.setSpacing(2)
+        self._num = QLabel(self)
+        self._num.setAlignment(Qt.AlignLeft | Qt.AlignTop)
+        self._mid = QLabel(self)
+        self._mid.setAlignment(Qt.AlignCenter)
+        self._hours = QLabel(self)
+        self._hours.setAlignment(Qt.AlignCenter)
+        self._hours.setSizePolicy(QSizePolicy.Maximum, QSizePolicy.Preferred)
+        for lab in (self._num, self._mid, self._hours):
+            lab.setAttribute(Qt.WA_TransparentForMouseEvents, True)
+        lay.addWidget(self._num)
+        lay.addStretch(1)
+        lay.addWidget(self._mid, 0, Qt.AlignHCenter)
+        lay.addWidget(self._hours, 0, Qt.AlignHCenter)
+        lay.addStretch(1)
+
+    def set_content(self, day: str, mid: str, hours: str, fg: str) -> None:
+        self._fg = fg
+        self._num.setText(day)
+        self._mid.setText(mid)
+        self._hours.setText(hours)
+        self._hours.setVisible(bool(hours))
+        self._fit()
+
+    def _fit(self) -> None:
+        h = max(30, self.height())
+        num_px = max(14, min(24, round(h * 0.20)))
+        mid_px = max(10, min(15, round(h * 0.115)))
+        hours_px = max(10, min(13, round(h * 0.11)))
+        key = (num_px, mid_px, hours_px, self._fg)
+        if key == self._fit_key:
+            return
+        self._fit_key = key
+        self._num.setStyleSheet(
+            f"background:transparent;color:{self._fg};font-size:{num_px}px;font-weight:800;")
+        self._mid.setStyleSheet(
+            f"background:transparent;color:{self._fg};font-size:{mid_px}px;font-weight:600;")
+        self._hours.setStyleSheet(
+            f"background:transparent;color:{self._fg};font-size:{hours_px}px;font-weight:600;")
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        self._fit()
 
 
 class CalendarPageMixin:
@@ -107,14 +167,15 @@ class CalendarPageMixin:
         cv.setSpacing(8)
         self.day_grid = QGridLayout()
         self.day_grid.setSpacing(5)
-        cv.addLayout(self.day_grid)
+        cv.addLayout(self.day_grid, 1)
         leg = QHBoxLayout()
         leg.setSpacing(6)
         for s in STATUS_ORDER:
             bg, fg = DAY_PALETTE[s]
             lab = QLabel(s)
             lab.setStyleSheet(
-                f"background:{bg};color:{fg};border-radius:4px;padding:1px 7px;font-size:10px;font-weight:600;")
+                f"background:{bg};color:{fg};border-radius:6px;padding:2px 8px;"
+                f"font-size:11px;font-weight:600;")
             leg.addWidget(lab)
         leg.addStretch(1)
         cv.addLayout(leg)
@@ -242,6 +303,15 @@ class CalendarPageMixin:
         return panel
 
     @staticmethod
+    def _blank_cell():
+        """月历空白占位格（月初 / 月末）：淡色底，保持网格完整。"""
+        w = QFrame()
+        w.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
+        w.setStyleSheet(
+            "background:#F8FAFC;border:1px solid #EEF0F4;border-radius:9px;")
+        return w
+
+    @staticmethod
     def _fld_label(text):
         lab = QLabel(text)
         lab.setObjectName("fldLabel")
@@ -262,27 +332,41 @@ class CalendarPageMixin:
             if w is not None:
                 w.hide()
                 w.deleteLater()
+        # 列 / 行均分拉伸：宽屏时月历格子撑满卡片，不留大片空白。
+        for c in range(7):
+            grid.setColumnStretch(c, 1)
+        for r in range(7):
+            grid.setRowStretch(r, 0)
         for i, wn in enumerate(["一", "二", "三", "四", "五", "六", "日"]):
             lab = QLabel(wn)
             lab.setAlignment(Qt.AlignCenter)
-            lab.setStyleSheet("color:#98A2B3;font-size:11px;font-weight:700;")
+            lab.setStyleSheet("color:#667085;font-size:12px;font-weight:600;padding:2px 0;")
             grid.addWidget(lab, 0, i)
         offset = date(b.year, b.month, 1).weekday()  # 0=周一
         cell = offset
+        max_row = 1
+        for c in range(offset):
+            grid.addWidget(self._blank_cell(), 1, c)
         for ent in b.days:
-            btn = QPushButton()
-            btn.setCursor(Qt.PointingHandCursor)
-            btn.setMinimumHeight(60)
+            btn = _DayButton()
             btn.setMinimumWidth(50)
             row = cell // 7 + 1
             col = cell % 7
             cell += 1
+            max_row = max(max_row, row)
             btn.clicked.connect(lambda _=False, day=ent.day: self._select_day(day))
             btn.setContextMenuPolicy(Qt.CustomContextMenu)
             btn.customContextMenuRequested.connect(
                 lambda _pos, day=ent.day: self._show_day_menu(day))
             grid.addWidget(btn, row, col)
             self._day_btns[ent.day] = btn
+        # 补齐月末空位（淡色占位格），避免右下角漏出一大块白洞
+        while cell % 7 != 0:
+            grid.addWidget(self._blank_cell(), cell // 7 + 1, cell % 7)
+            cell += 1
+        # 星期表头不拉伸，日期行等分剩余高度
+        for r in range(1, max_row + 1):
+            grid.setRowStretch(r, 1)
         self._select_day(self.sel_day if self.sel_day else 1)
         self._update_cal_count()
 
@@ -292,7 +376,6 @@ class CalendarPageMixin:
         bg, fg = DAY_PALETTE.get(ent.status or "", ("#FCFCFD", "#475569"))
         border = ("2px solid #6366F1" if is_sel
                   else ("1px dashed #FDA29B" if is_wk and not ent.status else "1px solid #E6E8F0"))
-        seg = [str(ent.day)]
         mid = []
         if ent.status:
             mid.append(ent.status)
@@ -300,18 +383,17 @@ class CalendarPageMixin:
             mid.append("法定节")
         elif ent.mark == 2:
             mid.append("计劳动")
-        seg.append(" · ".join(mid) if mid else "未填")
         bd = []
         if ent.overtime_hours:
             bd.append(f"+{ent.overtime_hours:g}h")
         if ent.leave_hours:
             bd.append(f"-{ent.leave_hours:g}h")
-        seg.append("  ".join(bd))
-        btn.setText("\n".join(seg))
         btn.setStyleSheet(
-            f"QPushButton{{background:{bg};color:{fg};border:{border};border-radius:9px;"
-            f"padding:3px 2px;font-size:10.5px;font-weight:600;text-align:center;}}"
+            f"QPushButton{{background:{bg};border:{border};border-radius:9px;"
+            f"padding:0px;min-height:52px;}}"
             "QPushButton:hover{border:2px solid #6366F1;}")
+        btn.set_content(str(ent.day), " · ".join(mid) if mid else "未填",
+                        "  ".join(bd), fg)
 
     def _select_day(self, day):
         if not self._book or day not in self._day_btns:

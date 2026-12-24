@@ -22,7 +22,7 @@ harmony-app/
 ```powershell
 cd harmony-app
 npm install
-npm test          # vitest：93 个纯逻辑用例；有本地 baseline.json 时再加 54 个对拍用例
+npm test          # vitest：93 个纯逻辑用例 + 对拍（当前共 138；对拍用例随本地 baseline.json 变化）
 ```
 
 `fixtures/baseline.json` 含真实工资数据，不入库；缺失时对拍分支自动跳过。需要在自己的机器上生成时（只读桌面版存档）：
@@ -115,6 +115,8 @@ hdc shell aa start -a EntryAbility -b com.keyiming.attendance
 
 GNU General Public License v3.0 or later（SPDX：`GPL-3.0-or-later`），全文见仓库根 [`LICENSE`](../LICENSE)；HAP 内 `resources/rawfile/LICENSE` 附有同一份全文。
 
-本平台使用 **HarmonyOS SDK** 开发，适用《HarmonyOS SDK License Agreement》，条款见 [`harmony/licenses/HarmonyOS-SDK`](harmony/licenses/HarmonyOS-SDK)（SHA-256 见同名 `.sha256`）。HAP 不含第三方运行时库；DevEco Studio、hvigor、TypeScript、Vitest 等构建 / 测试工具不随包分发。
+本平台使用 **HarmonyOS SDK** 开发，适用《HarmonyOS SDK License Agreement》，条款见
+[`harmony/licenses/HarmonyOS-SDK`](harmony/licenses/HarmonyOS-SDK)（SHA-256 见同名 `.sha256`）。
+HAP 不含第三方运行时库；DevEco Studio、hvigor、TypeScript、Vitest 等构建 / 测试工具不随包分发。
 
 Copyright (C) 2026-present 柯一鸣

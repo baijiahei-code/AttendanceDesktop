@@ -26,20 +26,35 @@ echo "=== 2) 关键文件 ==="
 # 先整体取一次清单：逐个 `dpkg-deb -c | grep -q` 会让 tar 子进程收到 SIGPIPE 而报错
 # （结果虽正确，但输出难看且易被误判为失败）
 listing=$(dpkg-deb -c "$deb")
+missing=0
 for f in usr/bin/attendance-desktop \
          usr/share/applications/attendance-desktop.desktop \
          usr/share/icons/hicolor/256x256/apps/attendance-desktop.png \
          usr/lib/attendance-desktop/AttendanceDesktop \
          usr/share/doc/attendance-desktop/copyright \
+         usr/share/doc/attendance-desktop/LICENSE \
          usr/share/doc/attendance-desktop/THIRD_PARTY_NOTICES.md \
          usr/share/doc/attendance-desktop/LICENSE.Python.txt \
          usr/share/doc/attendance-desktop/changelog.gz; do
     case "$listing" in
         *"$f"*) echo "  [OK] $f" ;;
-        *)      echo "  [缺失] $f" ;;
+        *)      echo "  [缺失] $f"; missing=1 ;;
     esac
 done
+if [ "$missing" -ne 0 ]; then
+    echo "  [FAIL] 缺少关键文件，deb 不完整"
+    exit 1
+fi
 echo "  普通文件数: $(printf '%s\n' "$listing" | grep -c '^-')"
+
+# 许可（GPL 合规）：Qt Virtual Keyboard 是 GPL-3.0-only / 商业许可（非 LGPL），不得随包
+if printf '%s\n' "$listing" | grep -qi 'virtualkeyboard'; then
+    echo "  [FAIL] 发现 Qt Virtual Keyboard（GPL-3.0-only）文件，不应随包："
+    printf '%s\n' "$listing" | grep -i 'virtualkeyboard'
+    exit 1
+else
+    echo "  [OK] 未包含 GPL-3.0-only 的 Qt Virtual Keyboard"
+fi
 
 echo
 echo "=== 2b) 权限抽样（Debian 惯例：目录 755 / 普通文件 644 / 可执行 755）==="

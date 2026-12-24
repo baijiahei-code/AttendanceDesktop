@@ -105,6 +105,7 @@ class Card(QFrame):
 
         # 标题栏（可选）
         self._toolbar_layout: QHBoxLayout | None = None
+        body_index = 0
         if title or hint or toolbar:
             head = QHBoxLayout()
             head.setSpacing(8)
@@ -130,12 +131,16 @@ class Card(QFrame):
                 self._toolbar_layout.addStretch(1)
                 head.addLayout(self._toolbar_layout)
             outer.addLayout(head)
+            body_index = 1
 
         # 内容区 —— add_widget / add_layout 都往这里塞
         self._body = QVBoxLayout()
         self._body.setSpacing(8 if variant == "default" else 4)
         self._body.setContentsMargins(0, 0, 0, 0)
         outer.addLayout(self._body)
+        # 卡片被拉高时（如考勤页宽屏两栏），额外高度只给内容区；标题栏保持一行。
+        # 否则 QVBoxLayout 会把标题栏和内容区平分高度，标题被甩到中间、上面大片空白。
+        outer.setStretch(body_index, 1)
 
         # 锁定状态追踪
         self._locked = False

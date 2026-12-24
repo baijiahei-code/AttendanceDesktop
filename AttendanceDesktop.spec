@@ -73,6 +73,59 @@ a = Analysis(
     noarchive=False,
     optimize=0,
 )
+
+# —— 依赖核查后的 Qt 裁剪 ——
+# 应用只用 QtCore / QtGui / QtWidgets / QtNetwork（Qt Widgets + Fusion 样式），
+# 图标只加载 app/icon.ico，界面只用中文；以下模块/插件/翻译均未使用，随包只会增大
+# 体积与许可面，直接从产物 TOC 中过滤（Windows 与 Linux 共用本 spec）：
+#   * Qt Virtual Keyboard：GPL-3.0-only / 商业许可（非 LGPL），必须剔除，否则整体
+#     不能再按 GPL-3.0-or-later 分发，还要承担其源码提供义务；
+#   * Qt Qml / QtQuick / QtQml* / QtPDF：纯 Widgets 应用用不到（Linux 的 Qt6Svg /
+#     Qt6OpenGL 需保留给 Wayland/xcb 插件，Windows 侧一并剔除）；
+#   * 未使用的插件：SVG 图标、GIF/JPEG/TIFF/WebP/PDF/SVG/TGA/ICNS/WBMP 图片格式、
+#     TLS 后端、网络状态、TUIO/evdev 输入、EGLFS、direct2d、Windows11 样式
+#     （main_window.py 强制 Fusion 样式，插件不生效）；
+#   * Qt 自带翻译：只保留 zh_CN（qtbase_zh_CN / qt_zh_CN / qt_help_zh_CN）。
+_QT_DROP_FILES = {
+    # Qt 模块（Windows / Linux）
+    'qt6qml.dll', 'qt6qmlmeta.dll', 'qt6qmlmodels.dll', 'qt6qmlworkerscript.dll',
+    'qt6quick.dll', 'qt6pdf.dll', 'qt6pdfwidgets.dll',
+    'libqt6qml.so.6', 'libqt6qmlmeta.so.6', 'libqt6qmlmodels.so.6',
+    'libqt6qmlworkerscript.so.6', 'libqt6quick.so.6', 'libqt6pdf.so.6',
+    'libqt6eglfsdeviceintegration.so.6', 'libqt6eglfskmssupport.so.6',
+    # 未使用的插件
+    'qsvgicon.dll', 'qgif.dll', 'qicns.dll', 'qjpeg.dll', 'qpdf.dll', 'qsvg.dll',
+    'qtga.dll', 'qtiff.dll', 'qwbmp.dll', 'qwebp.dll', 'qdirect2d.dll',
+    'qmodernwindowsstyle.dll', 'qtuiotouchplugin.dll', 'qnetworklistmanager.dll',
+    'qcertonlybackend.dll', 'qopensslbackend.dll', 'qschannelbackend.dll',
+    'libqsvgicon.so', 'libqgif.so', 'libqicns.so', 'libqjpeg.so', 'libqpdf.so',
+    'libqsvg.so', 'libqtga.so', 'libqtiff.so', 'libqwbmp.so', 'libqwebp.so',
+    'libqtuiotouchplugin.so', 'libqconnman.so', 'libqglib.so',
+    'libqnetworkmanager.so', 'libqcertonlybackend.so', 'libqopensslbackend.so',
+    'libqevdevkeyboardplugin.so', 'libqevdevmouseplugin.so',
+    'libqevdevtabletplugin.so', 'libqevdevtouchplugin.so',
+    'libqeglfs-emu-integration.so', 'libqeglfs-kms-egldevice-integration.so',
+    'libqeglfs-x11-integration.so',
+}
+if sys.platform == 'win32':
+    # Windows 没有 Wayland/xcb，Qt OpenGL / Svg 与软件 OpenGL（opengl32sw.dll，20MB）均用不到
+    _QT_DROP_FILES |= {'qt6opengl.dll', 'opengl32sw.dll', 'qt6svg.dll'}
+_QT_KEEP_TRANSLATIONS = {'qtbase_zh_cn.qm', 'qt_zh_cn.qm', 'qt_help_zh_cn.qm'}  # 与下方 lower() 匹配
+
+
+def _qt_drop(path_name: str) -> bool:
+    low = str(path_name).replace('\\', '/').lower()
+    base = low.rsplit('/', 1)[-1]
+    if 'virtualkeyboard' in low or base in _QT_DROP_FILES:
+        return True
+    if '/translations/' in low and base.endswith('.qm') and base not in _QT_KEEP_TRANSLATIONS:
+        return True
+    return False
+
+
+a.binaries = [b for b in a.binaries if not _qt_drop(b[0])]
+a.datas = [d for d in a.datas if not _qt_drop(d[0])]
+
 pyz = PYZ(a.pure)
 
 exe = EXE(

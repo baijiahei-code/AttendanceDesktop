@@ -6,7 +6,10 @@
  * 2. 内部别用 layoutWeight：父容器只认直接子组件，调用处再 .layoutWeight(1)。
  */
 import { UNIT_ROLE_LABELS, UNIT_SELECTABLE_KEYS } from '../core/units';
-import { BG_CARD, C_ACCENT, C_BAD, C_HINT, C_LINE, C_ROW_BG, C_SUB, C_TEXT } from './theme';
+import { BG_CARD, C_ACCENT, C_BAD, C_HINT, C_LABEL, C_LINE, C_ROW_BG, C_SUB, C_TEXT } from './theme';
+
+/** 月历日期格宽高比：最大化时格子随宽度放大，不再被压扁成细长条。 */
+export const DAY_CELL_ASPECT: number = 1.35;
 
 @ComponentV2
 export struct Chip {
@@ -68,13 +71,16 @@ export struct StatCard {
   @Param accent: string = C_TEXT;
 
   build() {
-    Column({ space: 6 }) {
-      Text(this.title).fontSize(12).fontColor(C_SUB)
-      Text(this.value).fontSize(24).fontWeight(FontWeight.Bold).fontColor(this.accent)
-      Text(this.sub).fontSize(11).fontColor(C_HINT)
+    Column({ space: 4 }) {
+      Text(this.title).fontSize(12).fontColor(C_LABEL)
+      Text(this.value).fontSize(20).fontWeight(FontWeight.Bold).fontColor(this.accent)
+      if (this.sub.length > 0) {
+        Text(this.sub).fontSize(11).fontColor(C_HINT)
+      }
     }
     .alignItems(HorizontalAlign.Start)
-    .padding(16)
+    .padding({ left: 16, right: 16, top: 10, bottom: 10 })
+    .constraintSize({ minHeight: 76 })
     .width('100%')
     .backgroundColor(BG_CARD)
     .borderRadius(12)
@@ -117,26 +123,37 @@ export struct DayCell {
   };
 
   build() {
-    Column({ space: 1 }) {
+    Column() {
       Text(this.num.toString())
-        .fontSize(11)
+        .fontSize(16)
         .fontWeight(FontWeight.Bold)
         .fontColor(this.fg)
-      Text(this.midText)
-        .fontSize(11)
-        .fontWeight(FontWeight.Medium)
-        .fontColor(this.fg)
-        .maxLines(1)
-        .textOverflow({ overflow: TextOverflow.Ellipsis })
-      Text(this.hoursText)
-        .fontSize(11)
-        .fontWeight(FontWeight.Medium)
-        .fontColor(this.fg)
-        .maxLines(1)
+        .width('100%')
+        .textAlign(TextAlign.Start)
+        .padding({ left: 8, top: 6 })
+      Column({ space: 1 }) {
+        Text(this.midText)
+          .fontSize(12)
+          .fontWeight(FontWeight.Medium)
+          .fontColor(this.fg)
+          .maxLines(1)
+          .textOverflow({ overflow: TextOverflow.Ellipsis })
+        if (this.hoursText.length > 0) {
+          Text(this.hoursText)
+            .fontSize(11)
+            .fontWeight(FontWeight.Medium)
+            .fontColor(this.fg)
+            .maxLines(1)
+        }
+      }
+      .width('100%')
+      .layoutWeight(1)
+      .justifyContent(FlexAlign.Center)
+      .alignItems(HorizontalAlign.Center)
     }
     .width('100%')
-    .height(62)
-    .justifyContent(FlexAlign.Center)
+    .aspectRatio(DAY_CELL_ASPECT)
+    .alignItems(HorizontalAlign.Start)
     .backgroundColor(this.bg)
     .borderRadius(9)
     .border({
@@ -225,42 +242,43 @@ export struct AnnualRowView {
         .fontSize(11)
         .fontColor('#6B7280')
         .fontWeight(this.isTotal ? FontWeight.Bold : FontWeight.Normal)
-        .width(60)
+        .layoutWeight(60)
         .textAlign(TextAlign.Center)
       Text(this.filled() ? this.workText : '—')
         .fontSize(11).fontColor(this.filled() ? '#0F172A' : '#9CA3AF')
-        .width(64).textAlign(TextAlign.End)
+        .layoutWeight(64).textAlign(TextAlign.End)
       Text(this.filled() ? this.otText : '—')
         .fontSize(11).fontColor(this.filled() ? '#0F172A' : '#9CA3AF')
-        .width(72).textAlign(TextAlign.End)
+        .layoutWeight(72).textAlign(TextAlign.End)
       Text(this.filled() ? this.leaveText : '—')
         .fontSize(11).fontColor(this.filled() ? '#0F172A' : '#9CA3AF')
-        .width(72).textAlign(TextAlign.End)
+        .layoutWeight(72).textAlign(TextAlign.End)
       Text(this.filled() ? this.gross : '—')
         .fontSize(11).fontColor(this.filled() ? '#0F172A' : '#9CA3AF')
-        .width(108).textAlign(TextAlign.End)
+        .layoutWeight(108).textAlign(TextAlign.End)
       Text(this.filled() ? this.deduct : '—')
         .fontSize(11).fontColor(this.filled() ? '#0F172A' : '#9CA3AF')
-        .width(108).textAlign(TextAlign.End)
+        .layoutWeight(108).textAlign(TextAlign.End)
       Text(this.filled() ? this.leaveDeduct : '—')
         .fontSize(11).fontColor(this.filled() ? '#0F172A' : '#9CA3AF')
-        .width(108).textAlign(TextAlign.End)
+        .layoutWeight(108).textAlign(TextAlign.End)
       Text(this.filled() ? this.takeHome : '—')
         .fontSize(11)
         .fontWeight(FontWeight.Bold)
         .fontColor(this.filled() ? '#0F172A' : '#9CA3AF')
-        .width(108).textAlign(TextAlign.End)
+        .layoutWeight(108)
+        .textAlign(TextAlign.End)
       Text(this.filled() ? this.companyCost : '—')
         .fontSize(11).fontColor(this.filled() ? '#0F172A' : '#9CA3AF')
-        .width(108).textAlign(TextAlign.End)
+        .layoutWeight(108).textAlign(TextAlign.End)
       Text(this.isTotal ? '' : (this.hasData ? (this.legal ? '合规' : '违法') : '—'))
         .fontSize(11)
         .fontWeight(this.hasData ? FontWeight.Bold : FontWeight.Normal)
         .fontColor(this.hasData ? (this.legal ? '#0B7A3B' : '#C00000') : '#9CA3AF')
-        .width(72)
+        .layoutWeight(72)
         .textAlign(TextAlign.Center)
     }
-    .width(900)
+    .width('100%')
     .padding({ top: 5, bottom: 5 })
     .backgroundColor(this.isTotal ? '#F8FAFC' : '#FFFFFF')
     .border({ width: { bottom: 1 }, color: '#F3F4F6' })

@@ -67,7 +67,7 @@ class OverviewPageMixin:
             self._stat_card("加班 / 请假",
                             f"{r.total_daily_ot_hours:,.1f}h / {r.daily_leave_hours:,.1f}h"),
         ):
-            stats.addWidget(sc)
+            stats.addWidget(sc, 1)
         ll.addLayout(stats)
 
         cols = QHBoxLayout()
@@ -76,7 +76,9 @@ class OverviewPageMixin:
         cols.addWidget(self._build_company_cost_card(r), 0)
         ll.addLayout(cols)
 
-        lay.addWidget(left, 1)
+        # 不把 left 作为可伸缩项：否则窗口越高，left 越被拉高，内部的统计卡 /
+        # 合规卡就会被平分高度、下面出现大片空白；多余高度统一由底部 stretch 吃掉。
+        lay.addWidget(left)
         lay.addStretch(1)
 
     def _build_compliance_card(self, r, b):
@@ -134,7 +136,7 @@ class OverviewPageMixin:
     def _stat_card(title, value):
         """小统计块（variant=stat）。"""
         card = Card(title="", variant="stat")
-        card.setMinimumHeight(86)
+        card.setMinimumHeight(76)
         body = card.body_layout()
         t = QLabel(title)
         t.setObjectName("statTitle")

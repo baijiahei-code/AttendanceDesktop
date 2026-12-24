@@ -75,22 +75,22 @@ export struct AnnualPage {
           Text('数据读取自已保存的月份；未保存的月份显示 “—”。公司成本 = 应发 + 公司社保 + 公司公积金。')
             .fontSize(11)
             .fontColor(C_HINT)
-            .width(900)
+            .width('100%')
             .padding({ bottom: 6 })
 
           Row() {
-            Text('月份').fontSize(11).fontColor('#98A2B3').width(60).textAlign(TextAlign.Center)
-            Text('出勤(天)').fontSize(11).fontColor('#98A2B3').width(64).textAlign(TextAlign.End)
-            Text('加班(小时)').fontSize(11).fontColor('#98A2B3').width(72).textAlign(TextAlign.End)
-            Text('请假(小时)').fontSize(11).fontColor('#98A2B3').width(72).textAlign(TextAlign.End)
-            Text('应发工资').fontSize(11).fontColor('#98A2B3').width(108).textAlign(TextAlign.End)
-            Text('个人扣除').fontSize(11).fontColor('#98A2B3').width(108).textAlign(TextAlign.End)
-            Text('请假扣款').fontSize(11).fontColor('#98A2B3').width(108).textAlign(TextAlign.End)
-            Text('实发工资').fontSize(11).fontColor('#98A2B3').width(108).textAlign(TextAlign.End)
-            Text('公司成本').fontSize(11).fontColor('#98A2B3').width(108).textAlign(TextAlign.End)
-            Text('工时合规').fontSize(11).fontColor('#98A2B3').width(72).textAlign(TextAlign.Center)
+            Text('月份').fontSize(11).fontColor('#98A2B3').layoutWeight(60).textAlign(TextAlign.Center)
+            Text('出勤(天)').fontSize(11).fontColor('#98A2B3').layoutWeight(64).textAlign(TextAlign.End)
+            Text('加班(小时)').fontSize(11).fontColor('#98A2B3').layoutWeight(72).textAlign(TextAlign.End)
+            Text('请假(小时)').fontSize(11).fontColor('#98A2B3').layoutWeight(72).textAlign(TextAlign.End)
+            Text('应发工资').fontSize(11).fontColor('#98A2B3').layoutWeight(108).textAlign(TextAlign.End)
+            Text('个人扣除').fontSize(11).fontColor('#98A2B3').layoutWeight(108).textAlign(TextAlign.End)
+            Text('请假扣款').fontSize(11).fontColor('#98A2B3').layoutWeight(108).textAlign(TextAlign.End)
+            Text('实发工资').fontSize(11).fontColor('#98A2B3').layoutWeight(108).textAlign(TextAlign.End)
+            Text('公司成本').fontSize(11).fontColor('#98A2B3').layoutWeight(108).textAlign(TextAlign.End)
+            Text('工时合规').fontSize(11).fontColor('#98A2B3').layoutWeight(72).textAlign(TextAlign.Center)
           }
-          .width(900)
+          .width('100%')
           .padding({ top: 2, bottom: 6 })
           .border({ width: { bottom: 1 }, color: C_LINE })
 
@@ -112,7 +112,8 @@ export struct AnnualPage {
           }, (row: AnnualRow, ri: number) =>
           `${ri}-${row.month}-${row.hasData}-${row.isTotal}-${row.gross}-${row.takeHome}-${row.legal}`)
         }
-        .width(900)
+        .width('100%')
+        .constraintSize({ minWidth: 900 })
       }
       .width('100%')
       .scrollBar(BarState.Auto)

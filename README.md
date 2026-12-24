@@ -104,7 +104,10 @@ npm test          # 逻辑单测 + 与桌面版的数值对拍（对拍需本地
 - **桌面版存储**：
   - 每月一个 `YYYY-MM.json`（`MonthBook` 字段结构，明文）；`settings.json` 保存工作地、API 配置、相关单位（`units` / `units_locked`）、三把字段级锁、月份锁定状态等；`templates.json` 保存参数模板
   - 写入采用 `.tmp` → 备份 `.bak` → 原子替换；`settings.json` 解析失败会尝试从 `.bak` 恢复
-  - 敏感字段 `_SENSITIVE_KEYS = ("api_key", "api_url")`（`api_url` 可能带 `?key=…`，一并加密）：Windows 使用 `Windows DPAPI（由当前用户账户托管密钥，无密钥文件）`；Linux / 非 Windows 使用 `SM2(C1C3C2) + SM4-CBC + HMAC-SM3（私钥存 <数据目录>/keys/，权限 0600）`。令牌形态含 `dpapi:` / `gm1:` / 旧明文，加密失败会退明文（详见 `app/crypto.py`）
+  - 敏感字段 `_SENSITIVE_KEYS = ("api_key", "api_url")`（`api_url` 可能带 `?key=…`，一并加密）：
+    Windows 使用 `Windows DPAPI（由当前用户账户托管密钥，无密钥文件）`；Linux / 非 Windows
+    使用 `SM2(C1C3C2) + SM4-CBC + HMAC-SM3（私钥存 <数据目录>/keys/，权限 0600）`。
+    令牌形态含 `dpapi:` / `gm1:` / 旧明文，加密失败会退明文（详见 `app/crypto.py`）
   - POSIX 下数据目录收紧到 `700`、文件 `600`（含启动时对已有文件补做收紧）
   - 注意：国密私钥与数据在同一数据目录时，只拷 `data/` 不拷 `keys/` 会导致凭据解不开；连同 `keys/` 一起拷走则加密失去保护意义。该加密主要防同机其他用户读取，不防整个目录被拷走
 - **鸿蒙版存储**：应用沙箱 Preferences；账本 / 模板 / 单位 / 工作地 / 锁定状态明文 JSON，只有 API Key 存在 `api_config` 单键里并由 `HUKS AES-256-GCM（由系统密钥库托管密钥，不可导出，无密钥文件）` 加密；两端字段结构同构但存储方式不同，存档不能直接互换
@@ -138,8 +141,12 @@ npm test          # 逻辑单测 + 与桌面版的数值对拍（对拍需本地
 - `scripts/preflight.py`：版本号三处一致（`installer.iss` / `harmony-app/package.json` / `AppScope/app.json5`）、`git diff --check`、最低工资数据一致性；`--full` 追加 `check_all.py`
 - `scripts/pack_all.py`：统一打包入口（`win` / `deb` / `rpm` / `all`，打包前自动跑 preflight；`--skip-preflight` 可跳过）
 - `scripts/pack_windows.py`：PyInstaller + Inno Setup（产物含免安装目录、安装程序、`AttendanceDesktop-Setup-<版本>.exe`、`AttendanceDesktop-v<版本>-win64.zip`）
-- `scripts/pack_deb.py` / `pack_rpm.py`：Linux 安装包构建（共用 PyInstaller 产物与裁剪逻辑；rpm 复用 deb 的函数）；产物附 `.sm3` 摘要
-- `scripts/verify_deb.sh` / `verify_rpm.sh`：免 root 验证（解包、权限、离屏试运行、SM3 校验）
+- `scripts/pack_deb.py` / `pack_rpm.py`：Linux 安装包构建（共用 PyInstaller 产物与裁剪逻辑；rpm 复用 deb 的函数）；产物附 `.sm3` 摘要；deb 的 `copyright` 由 `COPYRIGHT` 模板拼上 `scripts/deb_copyright_extra.txt`（依赖链各许可族的 `License:` 全文与按库 `Files:` 段）
+- **依赖裁剪**（`AttendanceDesktop.spec` 的 `_QT_DROP_FILES` + `pack_deb.py::trim_bundle`）：
+  只保留 Qt Core / Gui / Widgets / Network（Linux 另含平台插件依赖）、`qico` 图标插件与
+  中文翻译；剔除 QML/Quick/PDF、GPL-3.0-only 的 Qt Virtual Keyboard、Windows 的
+  OpenGL/Svg/`opengl32sw.dll` 及未用插件（见 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) §1.1）
+- `scripts/verify_deb.sh` / `verify_rpm.sh`：免 root 验证（解包、权限、离屏试运行、SM3 校验，并校验包内不含 Qt Virtual Keyboard）
 - `scripts/update_minwage.py` / `scripts/sync_minwage.py` / `scripts/make_icon.py`：最低工资数据核对、同步鸿蒙表、生成多尺寸图标
 - 打包前检查默认很快；完整检查用 `scripts/check_all.py` 或 `scripts/preflight.py --full`
 
@@ -212,4 +219,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 SPDX：`GPL-3.0-or-later`。许可全文见本仓库 [`LICENSE`](LICENSE)；引用 / 衍生产品请保留本版权与许可声明。
 
-随包分发的第三方组件（PySide6 / Qt、shiboken6、openpyxl、gmssl、pycryptodomex、Python 运行时、PyInstaller 引导器等）按各自许可授权，其中 Qt / PySide6 按 LGPL-3.0 使用；组件清单、版权行与许可全文见 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)，安装包 / deb / rpm 中均附有该文件的副本。
+随包分发的第三方组件（PySide6 / Qt、shiboken6、openpyxl、et_xmlfile、gmssl、pycryptodomex、
+Python 运行时、PyInstaller 引导器等）按各自许可授权，其中 Qt / PySide6 按 LGPL-3.0 使用；
+组件清单、版权行与许可全文见 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)，安装包 /
+deb / rpm 中均附有该文件的副本。

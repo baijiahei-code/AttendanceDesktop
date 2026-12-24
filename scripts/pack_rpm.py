@@ -257,11 +257,11 @@ def assemble_pkgroot(version: str, arch: str) -> Path:
             encoding="utf-8")
     # 第三方组件（PySide6/Qt 等）的声明与全文：LGPL 要求显著声明 + 附全文 + 可替换
     notices = ROOT / "THIRD_PARTY_NOTICES.md"
-    if notices.exists():
-        shutil.copy2(notices, lic_dir / "THIRD_PARTY_NOTICES.md")
-    else:
-        print("  [warn] 缺少 THIRD_PARTY_NOTICES.md，rpm 将缺少第三方组件声明")
-    # CPython 的 LICENSE（汇总了其内嵌组件如 OpenSSL / zlib / expat 等条款）
+    if not notices.exists():
+        print("[FATAL] 缺少 THIRD_PARTY_NOTICES.md，无法随包附带第三方许可声明")
+        raise SystemExit(1)
+    shutil.copy2(notices, lic_dir / "THIRD_PARTY_NOTICES.md")
+    # CPython 的 LICENSE（PSF-2.0 及随包内嵌组件条款；其余内嵌组件见 THIRD_PARTY_NOTICES.md）
     py_lic = find_python_license()
     if py_lic is not None:
         shutil.copy2(py_lic, lic_dir / "LICENSE.Python.txt")

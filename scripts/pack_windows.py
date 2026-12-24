@@ -21,6 +21,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 import zipfile
 from pathlib import Path
@@ -121,6 +122,36 @@ if not EXE.exists():
     sys.exit(1)
 print(f"  Produced -> {EXE}  ({EXE.stat().st_size / 1024 / 1024:.2f} MB)")
 
+# 许可：Qt Virtual Keyboard 是 GPL-3.0-only / 商业许可的 Qt 附加模块（非 LGPL），
+# 本项目只用 Qt Widgets、未使用 QML/虚拟键盘；它若随包分发，整体就不能再按
+# GPL-3.0-or-later 提供，还要承担 GPLv3 的源码提供义务。spec 已过滤，这里兜底再删。
+_vk_left = [p for p in EXE.parent.rglob("*") if "virtualkeyboard" in p.name.lower()]
+for _p in _vk_left:
+    if _p.is_file():
+        _p.unlink(missing_ok=True)
+        print(f"  Removed GPL-only Qt Virtual Keyboard file: {_p.relative_to(EXE.parent)}")
+for _d in (EXE.parent / "_internal" / "PySide6" / "plugins" / "platforminputcontexts",):
+    if _d.is_dir() and not any(_d.iterdir()):
+        _d.rmdir()
+
+# 依赖核查后的裁剪校验：这些文件必须保留（主程序 / 中文界面 / 图标 / 平台插件依赖它们）。
+# 裁剪清单见 AttendanceDesktop.spec 的 _QT_DROP_FILES。
+_pyside = EXE.parent / "_internal" / "PySide6"
+_required = [
+    _pyside / "Qt6Core.dll", _pyside / "Qt6Gui.dll",
+    _pyside / "Qt6Widgets.dll", _pyside / "Qt6Network.dll",
+    _pyside / "plugins" / "platforms" / "qwindows.dll",
+    _pyside / "plugins" / "imageformats" / "qico.dll",
+    _pyside / "translations" / "qtbase_zh_CN.qm",
+    _pyside / "translations" / "qt_zh_CN.qm",
+    EXE.parent / "_internal" / "app" / "icon.ico",
+]
+_missing_qt = [str(p.relative_to(EXE.parent)) for p in _required if not p.is_file()]
+if _missing_qt:
+    print("[FATAL] 缺少运行所需文件：" + ", ".join(_missing_qt))
+    sys.exit(1)
+print("  [OK] required Qt files: Core/Gui/Widgets/Network + qwindows + qico + zh_CN 翻译")
+
 # GPL 合规：分发二进制时随附许可全文（安装目录 / 免安装目录 / zip 都会带上这份）
 lic = ROOT / "LICENSE"
 if lic.exists():
@@ -138,8 +169,9 @@ if tpn.exists():
 else:
     print("  [warn] THIRD_PARTY_NOTICES.md not found; bundle will lack third-party notices")
 
-# Python 运行时许可：CPython 自带 LICENSE.txt 汇总了它内嵌的 OpenSSL / zlib / expat /
-# libffi / bzip2 / liblzma / libzstd 等条款（Windows 包里的 python3*.dll / *.pyd 就用它）。
+# Python 运行时许可：随 CPython 自带的 LICENSE.txt（Windows 包里 python*.dll / *.pyd 的授权；
+# 文件内列有 PSF-2.0 及 bzip2 / libffi / Zstandard / Apache-2.0（OpenSSL 用）/ Tcl-Tk 等条款；
+# CPython 其余内嵌组件见 THIRD_PARTY_NOTICES.md 的「CPython 内嵌组件」章节）。
 _py_lic = None
 for _cand in (Path(sys.base_prefix) / "LICENSE.txt", Path(sys.base_prefix) / "LICENSE"):
     if _cand.is_file():
@@ -150,6 +182,13 @@ if _py_lic is not None:
     print(f"  LICENSE.Python.txt -> {EXE.parent / 'LICENSE.Python.txt'}")
 else:
     print("  [warn] CPython LICENSE not found; bundle will lack LICENSE.Python.txt")
+
+# 许可文件必须齐全（安装目录 / zip / Inno 安装包都从这里取）
+for _req in ("LICENSE", "THIRD_PARTY_NOTICES.md", "LICENSE.Python.txt"):
+    if not (EXE.parent / _req).is_file():
+        print(f"[FATAL] 缺少许可文件：{_req}")
+        sys.exit(1)
+print("  [OK] license files: LICENSE / THIRD_PARTY_NOTICES.md / LICENSE.Python.txt")
 
 # 冻结包内容校验：关键依赖必须真的进了 PYZ。
 # 光看 PyInstaller 退出码 / 进程存活不够 —— 用错解释器时会静默漏包，
@@ -241,9 +280,15 @@ for item in sorted(PUB.iterdir()):
         print(f" [EXE] {item.name:30s}  {item.stat().st_size / 1024 / 1024:8.2f} MB")
 
 # —— 真实 EXE 启动验证 ——
+# ⚠ 必须隔离数据目录并绕开单实例：否则会碰用户真实数据（%LOCALAPPDATA%\工作考勤表），
+#   且用户正开着其它实例时新进程会唤醒旧实例后退出 0，误判成打包坏了或漏检真正崩溃。
 print("\nSmoke: launch real published AttendanceDesktop.exe for 3s")
-os.environ["QT_QPA_PLATFORM"] = "offscreen"
-proc = subprocess.Popen([str(DST / "AttendanceDesktop.exe")], cwd=str(DST))
+smoke_dir = tempfile.mkdtemp(prefix="att_smoke_")
+smoke_env = os.environ.copy()
+smoke_env["QT_QPA_PLATFORM"] = "offscreen"
+smoke_env["ATT_ALLOW_MULTI"] = "1"
+smoke_env["ATT_DATA_DIR"] = os.path.join(smoke_dir, "data")
+proc = subprocess.Popen([str(DST / "AttendanceDesktop.exe")], cwd=str(DST), env=smoke_env)
 time.sleep(3)
 alive = (proc.poll() is None)
 if alive:
@@ -252,7 +297,11 @@ try:
     proc.wait(timeout=5)
 except Exception:
     proc.kill()
+shutil.rmtree(smoke_dir, ignore_errors=True)
 print(f"  live 3s -> alive={alive}")
+if not alive:
+    print(f"[FATAL] 发布的可执行文件在启动后 3 秒内退出（退出码 {proc.returncode}）")
+    sys.exit(1)
 
 print("\nBuild successful, total 4 stages = 0 exit code.")
 print(f"发行版附件：{REL_SETUP.name} / {REL_ZIP.name}")

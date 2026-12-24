@@ -73,6 +73,8 @@ const DEFAULT_PROVINCE: string = '安徽';
 const DEFAULT_REGION: string = '池州';
 /** 默认县区：空字符串 = 「（全市）」，按市标准。 */
 const DEFAULT_COUNTY: string = '';
+/** 最大化窗口时的内容区最大宽度（含左右各 20 padding）；更宽时居中，避免卡片/输入框被无限拉长。 */
+const CONTENT_MAX_WIDTH: number = 1320;
 
 function pad2(n: number): string {
   return (n < 10 ? '0' : '') + n.toString();
@@ -2660,44 +2662,49 @@ struct Index {
   // ================= 顶栏 / 数值条 =================
   @Builder
   topBar() {
-    Row({ space: 10 }) {
-      Column({ space: 1 }) {
-        Text(this.pageTitle()).fontSize(16).fontWeight(FontWeight.Bold).fontColor(C_TEXT)
-        Text(this.pageSub()).fontSize(11).fontColor(C_HINT)
+    Row() {
+      Row({ space: 10 }) {
+        Column({ space: 1 }) {
+          Text(this.pageTitle()).fontSize(16).fontWeight(FontWeight.Bold).fontColor(C_TEXT)
+          Text(this.pageSub()).fontSize(11).fontColor(C_HINT)
+        }
+        .alignItems(HorizontalAlign.Start)
+        Blank()
+        Text(this.saveState).fontSize(11).fontColor(C_HINT)
+        Button('保存')
+          .type(ButtonType.Normal)
+          .fontSize(12)
+          .height(30)
+          .padding({ left: 14, right: 14 })
+          .backgroundColor(C_ACCENT)
+          .fontColor('#FFFFFF')
+          .borderRadius(8)
+          .onClick(() => {
+            this.flushPendingUnits();
+            // 用户主动点保存：即使没有待写改动也写一次（给明确反馈）
+            this.savePending = true;
+            this.flushSave();
+          })
+        Button('关于')
+          .type(ButtonType.Normal)
+          .fontSize(12)
+          .height(30)
+          .padding({ left: 12, right: 12 })
+          .backgroundColor('#FFFFFF')
+          .fontColor(C_LABEL)
+          .border({ width: 1, color: C_LINE })
+          .borderRadius(8)
+          .onClick(() => {
+            this.aboutOpen = true;
+          })
       }
-      .alignItems(HorizontalAlign.Start)
-      Blank()
-      Text(this.saveState).fontSize(11).fontColor(C_HINT)
-      Button('保存')
-        .type(ButtonType.Normal)
-        .fontSize(12)
-        .height(30)
-        .padding({ left: 14, right: 14 })
-        .backgroundColor(C_ACCENT)
-        .fontColor('#FFFFFF')
-        .borderRadius(8)
-        .onClick(() => {
-          this.flushPendingUnits();
-          // 用户主动点保存：即使没有待写改动也写一次（给明确反馈）
-          this.savePending = true;
-          this.flushSave();
-        })
-      Button('关于')
-        .type(ButtonType.Normal)
-        .fontSize(12)
-        .height(30)
-        .padding({ left: 12, right: 12 })
-        .backgroundColor('#FFFFFF')
-        .fontColor(C_LABEL)
-        .border({ width: 1, color: C_LINE })
-        .borderRadius(8)
-        .onClick(() => {
-          this.aboutOpen = true;
-        })
+      .width('100%')
+      .constraintSize({ maxWidth: CONTENT_MAX_WIDTH })
+      .padding({ left: 20, right: 20 })
     }
     .width('100%')
     .height(56)
-    .padding({ left: 20, right: 20 })
+    .justifyContent(FlexAlign.Center)
     .backgroundColor(BG_CARD)
     .border({ width: { bottom: 1 }, color: '#E5E7EB' })
   }
@@ -2706,73 +2713,83 @@ struct Index {
   @Builder
   monthBar() {
     Column() {
-      Row({ space: 8 }) {
-        Button('‹ 上月')
-          .type(ButtonType.Normal)
-          .fontSize(13)
-          .height(32)
-          .backgroundColor('#FFFFFF')
-          .fontColor('#475467')
-          .border({ width: 1, color: C_LINE })
-          .borderRadius(8)
-          .onClick(() => this.changeMonth(-1))
-        Text(`${this.monthLabel} ▾`)
-          .fontSize(15)
-          .fontWeight(FontWeight.Bold)
-          .fontColor(C_TEXT)
-          .constraintSize({ minWidth: 132 })
-          .textAlign(TextAlign.Center)
-          .padding({ left: 14, right: 14, top: 6, bottom: 6 })
-          .backgroundColor('#FFFFFF')
-          .border({ width: 1, color: C_LINE })
-          .borderRadius(8)
-          .bindMenu(this.monthMenu())
-        Button(this.isLocked ? '🔒' : '🔓')
-          .type(ButtonType.Normal)
-          .fontSize(14)
-          .height(32)
-          .width(38)
-          .padding(0)
-          .backgroundColor(this.isLocked ? '#FEF4E6' : '#FFFFFF')
-          .fontColor(this.isLocked ? '#B54708' : '#475467')
-          .border({ width: 1, color: this.isLocked ? '#FEDF89' : C_LINE })
-          .borderRadius(8)
-          .onClick(() => this.toggleMonthLock())
-        Button('下月 ›')
-          .type(ButtonType.Normal)
-          .fontSize(13)
-          .height(32)
-          .backgroundColor('#FFFFFF')
-          .fontColor('#475467')
-          .border({ width: 1, color: C_LINE })
-          .borderRadius(8)
-          .onClick(() => this.changeMonth(1))
-        Blank()
-        Button('删除本月')
-          .type(ButtonType.Normal)
-          .fontSize(13)
-          .height(32)
-          .padding({ left: 14, right: 14 })
-          .backgroundColor('#FFFFFF')
-          .fontColor(this.isLocked ? '#D1D5DB' : '#D92D20')
-          .border({ width: 1, color: this.isLocked ? C_LINE : '#FCD0CB' })
-          .borderRadius(8)
-          .enabled(!this.isLocked)
-          .onClick(() => this.deleteCurrentMonth())
+      Row() {
+        Row({ space: 8 }) {
+          Button('‹ 上月')
+            .type(ButtonType.Normal)
+            .fontSize(13)
+            .height(32)
+            .backgroundColor('#FFFFFF')
+            .fontColor('#475467')
+            .border({ width: 1, color: C_LINE })
+            .borderRadius(8)
+            .onClick(() => this.changeMonth(-1))
+          Text(`${this.monthLabel} ▾`)
+            .fontSize(15)
+            .fontWeight(FontWeight.Bold)
+            .fontColor(C_TEXT)
+            .constraintSize({ minWidth: 132 })
+            .textAlign(TextAlign.Center)
+            .padding({ left: 14, right: 14, top: 6, bottom: 6 })
+            .backgroundColor('#FFFFFF')
+            .border({ width: 1, color: C_LINE })
+            .borderRadius(8)
+            .bindMenu(this.monthMenu())
+          Button(this.isLocked ? '🔒' : '🔓')
+            .type(ButtonType.Normal)
+            .fontSize(14)
+            .height(32)
+            .width(38)
+            .padding(0)
+            .backgroundColor(this.isLocked ? '#FEF4E6' : '#FFFFFF')
+            .fontColor(this.isLocked ? '#B54708' : '#475467')
+            .border({ width: 1, color: this.isLocked ? '#FEDF89' : C_LINE })
+            .borderRadius(8)
+            .onClick(() => this.toggleMonthLock())
+          Button('下月 ›')
+            .type(ButtonType.Normal)
+            .fontSize(13)
+            .height(32)
+            .backgroundColor('#FFFFFF')
+            .fontColor('#475467')
+            .border({ width: 1, color: C_LINE })
+            .borderRadius(8)
+            .onClick(() => this.changeMonth(1))
+          Blank()
+          Button('删除本月')
+            .type(ButtonType.Normal)
+            .fontSize(13)
+            .height(32)
+            .padding({ left: 14, right: 14 })
+            .backgroundColor('#FFFFFF')
+            .fontColor(this.isLocked ? '#D1D5DB' : '#D92D20')
+            .border({ width: 1, color: this.isLocked ? C_LINE : '#FCD0CB' })
+            .borderRadius(8)
+            .enabled(!this.isLocked)
+            .onClick(() => this.deleteCurrentMonth())
+        }
+        .width('100%')
+        .constraintSize({ maxWidth: CONTENT_MAX_WIDTH })
+        .padding({ left: 20, right: 20, top: 8, bottom: 8 })
       }
       .width('100%')
-      .padding({ left: 20, right: 20, top: 8, bottom: 8 })
+      .justifyContent(FlexAlign.Center)
 
       // 工作台 / 报表 / 年度汇总 只读展示，不涉及修改操作，不显示锁定提示条
       if (this.isLocked && this.pageKey !== 'report' && this.pageKey !== 'annual'
         && this.pageKey !== 'overview') {
         Row() {
-          Text('🔒  当前月份已锁定 · 仅供查看，所有修改操作已屏蔽')
-            .fontSize(11)
-            .fontColor('#B54708')
+          Row() {
+            Text('🔒  当前月份已锁定 · 仅供查看，所有修改操作已屏蔽')
+              .fontSize(11)
+              .fontColor('#B54708')
+          }
+          .width('100%')
+          .constraintSize({ maxWidth: CONTENT_MAX_WIDTH })
+          .padding({ left: 20, right: 20, top: 6, bottom: 6 })
         }
         .width('100%')
-        .padding({ left: 20, right: 20, top: 6, bottom: 6 })
+        .justifyContent(FlexAlign.Center)
         .backgroundColor('#FEF4E6')
       }
     }
@@ -2997,28 +3014,34 @@ struct Index {
   @Builder
   content() {
     Scroll() {
-      Column() {
-        if (this.pageKey === 'overview') {
-          this.overviewPage()
-        } else if (this.pageKey === 'units') {
-          this.unitsPage()
-        } else if (this.pageKey === 'calendar') {
-          this.calendarPage()
-        } else if (this.pageKey === 'params') {
-          this.paramsPage()
-        } else if (this.pageKey === 'salary') {
-          this.salaryPage()
-        } else if (this.pageKey === 'report') {
-          this.reportPage()
-        } else if (this.pageKey === 'annual') {
-          this.annualPage()
-        } else {
-          this.placeholder()
+      Row() {
+        Column() {
+          if (this.pageKey === 'overview') {
+            this.overviewPage()
+          } else if (this.pageKey === 'units') {
+            this.unitsPage()
+          } else if (this.pageKey === 'calendar') {
+            this.calendarPage()
+          } else if (this.pageKey === 'params') {
+            this.paramsPage()
+          } else if (this.pageKey === 'salary') {
+            this.salaryPage()
+          } else if (this.pageKey === 'report') {
+            this.reportPage()
+          } else if (this.pageKey === 'annual') {
+            this.annualPage()
+          } else {
+            this.placeholder()
+          }
         }
+        .width('100%')
+        .constraintSize({ maxWidth: CONTENT_MAX_WIDTH })
+        .padding(20)
+        .alignItems(HorizontalAlign.Start)
       }
       .width('100%')
-      .padding(20)
-      .alignItems(HorizontalAlign.Start)
+      .justifyContent(FlexAlign.Center)
+      .alignItems(VerticalAlign.Top)
     }
     .layoutWeight(1)
     .width('100%')

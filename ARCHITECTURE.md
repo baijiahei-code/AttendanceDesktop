@@ -77,7 +77,9 @@ class MainWindow(OverviewPageMixin, UnitsPageMixin, CalendarPageMixin, SalaryPag
 
 **整月锁定**（`book.locked`）：
 
-- 入口 `_apply_lock_state(locked)` 设置 `self._is_locked`，依次调用 `_set_params_locked` / `_set_calendar_locked` / `_set_salary_locked`；卡片内部由 `Card.set_locked()` 处理，工资项行由 `PayItemListWidget.set_locked_mode()` 处理。
+- 入口 `_apply_lock_state(locked)` 设置 `self._is_locked`，依次调用 `_set_params_locked` /
+  `_set_calendar_locked` / `_set_salary_locked`；卡片内部由 `Card.set_locked()` 处理，
+  工资项行由 `PayItemListWidget.set_locked_mode()` 处理。
 - API 层：`_changed` / `_flush_changed` / `_manual_save` 及各页面写回调在锁定时早返回；锁定月仍可查看、切月、导出 Excel。
 - 解除整月锁后必须重放字段级锁（`_apply_param_field_locks` / `_sync_ot_base_locked_ui_salary` / `_apply_auto_states`），因为 `Card.set_locked(False)` 会恢复卡片内所有控件为可用。
 - **相关单位页不受整月锁定管理**：数据是全局的（`settings.json` 的 `units` / `units_locked`），只受本页自己的锁控制；整月锁定时仍可编辑，改动只写 settings、不写月度存档。
@@ -102,7 +104,9 @@ class MainWindow(OverviewPageMixin, UnitsPageMixin, CalendarPageMixin, SalaryPag
 - POSIX 权限：目录 `700`、文件 `600`（`storage.secure_path()`），启动时 `_harden_existing()` 补收紧已有文件；`ATT_PERMS=off` 可临时关闭。
 - 敏感字段：`storage._SENSITIVE_KEYS = ("api_key", "api_url")`（`api_url` 可能含 `?key=…` 查询串凭据，一并加密），全部交给 `crypto.protect/unprotect`：
   - Windows 默认 **DPAPI**：`dpapi:<b64>`，密钥由当前用户账户托管，无密钥文件。
-  - 其它平台默认 **国密混合加密**：`gm1:<b64(ek)>.<b64(iv)>.<b64(ct)>.<b64(mac)>`；`k_master` 随机 16 字节，`SM4-CBC` 加密，外层 `HMAC-SM3(iv||ct)` 做完整性，`SM2(C1C3C2)` 包裹 `k_master`；SM2 私钥 `<数据目录>/keys/sm2_private.hex`（`0600`）。
+  - 其它平台默认 **国密混合加密**：`gm1:<b64(ek)>.<b64(iv)>.<b64(ct)>.<b64(mac)>`；
+    `k_master` 随机 16 字节，`SM4-CBC` 加密，外层 `HMAC-SM3(iv||ct)` 做完整性，`SM2(C1C3C2)`
+    包裹 `k_master`；SM2 私钥 `<数据目录>/keys/sm2_private.hex`（`0600`）。
   - 旧无前缀明文原样返回；已带 `dpapi:` / `gm1:` 前缀的令牌保存时不再重复加密。换机丢密钥会导致凭据解不开（原样显示，不会自动覆盖）。
   - `ATT_CRYPTO=gm|dpapi|plain` 可强制后端；`gm.selftest()`（`python -m app.gm`）提供国密算法自证。
 
@@ -130,7 +134,10 @@ class MainWindow(OverviewPageMixin, UnitsPageMixin, CalendarPageMixin, SalaryPag
 
 ### 3.6 数据与辅助模块
 
-- `wages.py`：`get(province, region, county)` 查内置表，未知地区返回 `None` 不静默退回其它城市；本地入口（`fetch_local` / `fetch_holidays_local`）纯本地不联网，API 入口（`fetch_wage_api` / `fetch_holidays_api`）只走 API，互不自动回退。内置表为 31 省、341 地级 + 2866 县区；网络层强制 HTTPS + 证书校验，并通过 `_NoRedirect` 拒绝跟随重定向（防止 `Authorization` 被转发到其它地址）。
+- `wages.py`：`get(province, region, county)` 查内置表，未知地区返回 `None` 不静默退回其它城市；
+  本地入口（`fetch_local` / `fetch_holidays_local`）纯本地不联网，API 入口（`fetch_wage_api` /
+  `fetch_holidays_api`）只走 API，互不自动回退。内置表为 31 省、341 地级 + 2866 县区；网络层强制
+  HTTPS + 证书校验，并通过 `_NoRedirect` 拒绝跟随重定向（防止 `Authorization` 被转发到其它地址）。
 - `holidays.py`：`classify_day()` 是日型判定唯一入口（优先级：法定 → 补班 → 放假）；铺表只覆盖「法定 / 放假调休 / 补班 + 普通周末」，法定节假日标记整月重写。
 - `single_instance.py`：先探测已有实例（`notify_existing`）再启动服务端；`ATT_ALLOW_MULTI=1` 关闭保护。
 - `i18n.py`：安装 `qtbase_zh_CN` / `qt_zh_CN` 翻译器，解决右键菜单与标准按钮英文问题。
@@ -140,7 +147,9 @@ class MainWindow(OverviewPageMixin, UnitsPageMixin, CalendarPageMixin, SalaryPag
 - `core/*.ts` 是纯 TS 逻辑层（模型 / 核算 / 节假日 / 最低工资表 / 工资项目录 / API / CSV / 数值格式化），要求同时通过 Node 与 ArkTS：禁 `any`/`unknown`/索引签名/`Function`，全部显式类型。
 - `harmony/entry/src/main/ets/core/` 是 `core/` 的自动副本，只改 `core/`，用 `sync_core.ps1` 或 `sync_minwage.py` 同步。
 - 界面：`pages/Index.ets` 是外壳与状态 / 落盘中心；7 个页面各一个 `@ComponentV2` 组件（`@Param` 下传、`@Event` 上报），复用控件在 `components.ets`，配色在 `theme.ets`。页面组件不直接碰存储。
-- 存储：Preferences 键值库；月份键 `YYYY-MM` 存明文 JSON，`settings` 存 `units` / `units_locked` / `api_config` / `locked_months` / `templates` / `work_region` / `wage_locked` 等。只有 API Key 由 HUKS AES-256-GCM 加密（`api_config` 单键整体写入）。
+- 存储：Preferences 键值库；月份键 `YYYY-MM` 存明文 JSON，`settings` 存 `units` / `units_locked` /
+  `api_config` / `locked_months` / `templates` / `work_region` / `wage_locked` 等。只有 API Key
+  由 HUKS AES-256-GCM 加密（`api_config` 单键整体写入）。
 - 网络：`ApiClient.ets` 强制 HTTPS（`chatEndpoint`）+ 系统证书校验，并设置 `maxRedirects: 0` 拒绝跟随重定向（实测默认会跟随 302 并把 `Authorization` 带到新地址）；遇 3xx 提示「服务端返回重定向，已拒绝跟随」。
 - 导出：`Exporter` 通过系统「另存为」导出 UTF-8 BOM CSV，内容结构与桌面版 xlsx 对应（标题 / 备注 / 汇总 / 各分组）。
 - 构建：`harmony-app/scripts/build_hap.ps1` / `pack_hap.ps1` / `pack_hap.sh`；HAP 不能在鸿蒙 PC 上编译，需 DevEco Studio（Windows / macOS），仓库路径需 ASCII；未签名产物带 `-unsigned`。
@@ -163,15 +172,30 @@ class MainWindow(OverviewPageMixin, UnitsPageMixin, CalendarPageMixin, SalaryPag
 | `scripts/preflight.py` | 发布前快检：版本号三处一致（`installer.iss` / `harmony-app/package.json` / `AppScope/app.json5`）+ `git diff --check` + 最低工资数据；`--full` 追加 `check_all.py` |
 | `scripts/smoke_test.py` | 桌面版离屏冒烟与回归断言（使用临时数据目录，`ATT_DATA_DIR` 隔离） |
 | `scripts/pack_all.py` | 统一打包入口：`win` / `deb` / `rpm` / `all`，自动先跑 preflight；平台不符时拒绝（退出码 2） |
-| `scripts/pack_windows.py` / `pack_deb.py` / `pack_rpm.py` | 各平台构建实现；rpm 复用 deb 的产物与裁剪逻辑 |
+| `scripts/pack_windows.py` / `pack_deb.py` / `pack_rpm.py` | 各平台构建实现；按 `AttendanceDesktop.spec` 的 `_QT_DROP_FILES` 与 `pack_deb.trim_bundle()` 裁剪未用 Qt 模块/插件/翻译、去重库副本；附带 `LICENSE` / `THIRD_PARTY_NOTICES.md` / `LICENSE.Python.txt`；rpm 复用 deb 的产物与裁剪逻辑 |
 | `scripts/verify_deb.sh` / `verify_rpm.sh` | 免 root 验证安装包（解包、权限、离屏启动存活、SM3 摘要） |
 | `scripts/update_minwage.py` / `sync_minwage.py` | 抓人社部最新一期表并比对内置表 / 校验并把最低工资表导出、同步到鸿蒙工程（`--check` 只校验） |
 | `scripts/make_icon.py` | `app/icon.png` → 多尺寸 `app/icon.ico`（面积平均缩放） |
 | `一键打包.bat` / `一键打包.sh` | 薄壳：桌面版转发 `pack_all.py`，`harmony` 子命令转发鸿蒙打包脚本 |
 
-**Linux 兼容性基线**：PyInstaller 不能交叉编译，产物会携带构建机的 `libpython` / `libstdc++` / GTK 等库；因此能安装的目标系统由**构建机 glibc**决定。当前构建基线 glibc 2.38，预编译包面向 Deepin 25、openEuler 24.03+ 等；若要覆盖 glibc 2.28 / 2.31，需要同时在低 glibc 容器中构建，并把 PySide6 降到 ≤ 6.7（PySide6 6.11 的 wheel 要求 manylinux_2_34）。麒麟 V10 的 glibc 2.23 低于 Qt6 下限，只能换 Qt5 技术栈。
+**许可与依赖裁剪**：打包只保留 Qt Core / Gui / Widgets / Network（Linux 另含平台插件依赖的
+DBus / XcbQpa / WaylandClient / WlShellIntegration / OpenGL / Svg）、`qico` 图标插件与
+`zh_CN` 翻译；剔除 GPL-3.0-only 的 Qt Virtual Keyboard、QML/Quick/PDF、Windows 的 OpenGL /
+Svg / `opengl32sw.dll` 及未用插件，详见 `THIRD_PARTY_NOTICES.md` §1.1 与 §4。
 
-**数据表维护**：`sync_minwage.py --check` 会校验 `app/divisions.py`、`app/wage_table.py`、`app/county_wages.py`、生成的 `harmony-app/core/minwage.data.ts`、`ets/core/` 副本、测试断言以及三份文档里的「341 地级 + 2866 县区」数量说明；改完最低工资数据需运行 `python scripts/sync_minwage.py`。
+**许可全文**：`THIRD_PARTY_NOTICES.md` 附录 E.3 收录 CPython 官方许可页 23 节内嵌组件全文，
+附录 F 收录随包 Qt 模块（含 Linux 的 Qt D-Bus / Qt SVG）全部内嵌第三方组件的版权行与许可全文；
+deb `copyright` 由 `scripts/pack_deb.py` 的 `COPYRIGHT` 模板与 `scripts/deb_copyright_extra.txt`
+（依赖链各许可族的独立 `License:` 全文与按库 `Files:` 段）拼合生成。
+
+**Linux 兼容性基线**：PyInstaller 不能交叉编译，产物会携带构建机的 `libpython` / `libstdc++` / GTK 等库；
+因此能安装的目标系统由**构建机 glibc**决定。当前构建基线 glibc 2.38，预编译包面向 Deepin 25、
+openEuler 24.03+ 等；若要覆盖 glibc 2.28 / 2.31，需要同时在低 glibc 容器中构建，并把 PySide6 降到 ≤ 6.7
+（PySide6 6.11 的 wheel 要求 manylinux_2_34）。麒麟 V10 的 glibc 2.23 低于 Qt6 下限，只能换 Qt5 技术栈。
+
+**数据表维护**：`sync_minwage.py --check` 会校验 `app/divisions.py`、`app/wage_table.py`、
+`app/county_wages.py`、生成的 `harmony-app/core/minwage.data.ts`、`ets/core/` 副本、测试断言以及三份文档里的
+「341 地级 + 2866 县区」数量说明；改完最低工资数据需运行 `python scripts/sync_minwage.py`。
 
 ## 6. 修改入口速查
 

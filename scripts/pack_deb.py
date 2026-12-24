@@ -60,11 +60,11 @@ COPYRIGHT_HOLDER = "柯一鸣"
 
 # 构建机找不到 CPython 自带 LICENSE 时的兑底（只给指引，不伪造条款原文）。
 PYTHON_LICENSE_STUB = """本发行包内的 Python 运行时由 Python Software Foundation 以
-PSF License Agreement 2.0 授权（其内嵌组件 OpenSSL / zlib / expat / libffi / bzip2 /
-liblzma / libzstd 等各自保留原有许可）。完整条款见
-https://docs.python.org/3/license.html
+PSF License Agreement 2.0 授权；其内嵌组件（OpenSSL、expat、zlib、libffi、libmpdec、
+bzip2、liblzma、Zstandard、Unicode 数据等）各自保留原有许可，完整清单与
+许可全文见 https://docs.python.org/3/license.html
 
-组件清单与其余第三方声明见同目录的 THIRD_PARTY_NOTICES.md。
+第三方组件总清单与其余许可文本见同目录的 THIRD_PARTY_NOTICES.md。
 （构建机未找到 CPython 自带的 LICENSE 文件，故此处为指引版本。）
 """
 
@@ -79,7 +79,7 @@ def copyright_years(today: datetime.date | None = None) -> str:
 
 
 def find_python_license() -> Path | None:
-    """找构建解释器自带的 CPython LICENSE（其内部已汇总 CPython 内嵌组件的许可）。"""
+    """找构建解释器自带的 CPython LICENSE（Windows 版 LICENSE.txt / Debian copyright）。"""
     cands: list[Path] = []
     for base in dict.fromkeys([sys.base_prefix, sys.prefix]):
         cands += [Path(base) / "LICENSE.txt", Path(base) / "LICENSE"]
@@ -167,18 +167,19 @@ License: GPL-3.0-or-later
  中文说明（摘译，完整条款以 GPL v3 全文为准）：本程序是自由软件，你可以依据
  GPL 第 3 版或（由你选择）任何更新版本的规定重新发布和/或修改它；本程序不提供
  任何担保，包括适销性与特定用途适用性的默示担保。完整许可见上方系统路径，
- 仓库内亦附副本：LICENSE
+ 同目录亦附副本：LICENSE。
  .
  本段仅适用于本项目自行创建的文件（启动脚本用户可见部分、.desktop、图标、文档）
  以及下方未单独声明的文件。包内第三方组件见后续各段与 THIRD_PARTY_NOTICES.md。
 
 Files: usr/lib/{pkg}/_internal/*
 Copyright: various third-party authors (see THIRD_PARTY_NOTICES.md)
-License: mixed
+License: third-party-mixed
  该目录由 PyInstaller 收集而来，内容为第三方运行时与数据（Qt/PySide6、CPython、
- GTK/GLib 依赖链、X11/XCB、ICU、Kerberos、OpenSSL、zlib 等），不是本项目的作品，
- 本项目不对其主张版权。下面按组件/许可族列出主要段落；未单列的文件按各自上游
- 许可执行，版权行与全文见 usr/share/doc/{pkg}/THIRD_PARTY_NOTICES.md。
+ GTK/GLib 依赖链、X11/XCB、ICU、Kerberos、OpenSSL、zlib、FreeType、libpng、libjpeg、
+ PCRE2、HarfBuzz、zstd、xz、bzip2、brotli 等），不是本项目的作品，本项目不对其
+ 主张版权。下面与文末按组件/许可族列出主要段落及许可全文；仍未单列的文件按各自
+ 上游许可执行，版权行与全文见 usr/share/doc/{pkg}/THIRD_PARTY_NOTICES.md。
 
 Files: usr/lib/{pkg}/_internal/app/*
 Copyright: {years} {holder}
@@ -190,8 +191,8 @@ Copyright: {years} {holder}; PyInstaller Development Team; and the authors of th
 License: GPL-3.0-or-later
  该可执行文件由本项目源码 + PyInstaller 引导器（GPL-2.0-or-later 及其允许打包
  异许可程序的特别例外）构建；其中还内嵌了第三方库的编译字节码（如 openpyxl、
- gmssl），其许可见 THIRD_PARTY_NOTICES.md。GPL 全文见
- /usr/share/common-licenses/GPL-3 与 THIRD_PARTY_NOTICES.md。
+ et_xmlfile、gmssl），其版权与许可全文见 THIRD_PARTY_NOTICES.md。GPL 全文见
+ /usr/share/common-licenses/GPL-3 与同目录 LICENSE。
 
 Files: usr/lib/{pkg}/_internal/libQt6*
        usr/lib/{pkg}/_internal/libpyside6*
@@ -210,7 +211,8 @@ Files: usr/lib/{pkg}/_internal/libicu*
        usr/lib/{pkg}/_internal/PySide6/Qt/lib/libicu*
 Copyright: Unicode, Inc. and contributors
 License: Unicode-3.0
- ICU 库（Qt 的依赖）；完整条款见 https://www.unicode.org/license.txt
+ ICU 库（Qt 的依赖）；完整条款见本文件下方 License: Unicode-3.0 段（与
+ https://www.unicode.org/license.txt 一致）。
 
 Files: usr/lib/{pkg}/_internal/libpython3*
        usr/lib/{pkg}/_internal/base_library.zip
@@ -220,9 +222,9 @@ Files: usr/lib/{pkg}/_internal/libpython3*
        usr/lib/{pkg}/_internal/*.pyd
 Copyright: Python Software Foundation and contributors
 License: PSF-2.0
- CPython 运行时及其标准库扩展。完整条款（CPython 的 LICENSE 同时汇总了其内嵌的
- OpenSSL / zlib / expat / libffi / bzip2 / liblzma / libzstd 等组件）见同目录的
- LICENSE.Python.txt。
+ CPython 运行时及其标准库扩展。完整条款见同目录的 LICENSE.Python.txt；
+ CPython 内嵌的 OpenSSL、expat、zlib、libmpdec、Unicode 数据等组件见同目录
+ THIRD_PARTY_NOTICES.md 的「CPython 内嵌组件」章节（§1.2 与附录 E.3 全文）。
 
 Files: usr/lib/{pkg}/_internal/libssl.so*
        usr/lib/{pkg}/_internal/libcrypto.so*
@@ -230,8 +232,8 @@ Files: usr/lib/{pkg}/_internal/libssl.so*
        usr/lib/{pkg}/_internal/libcrypto-*.dll
 Copyright: The OpenSSL Project Authors
 License: Apache-2.0
- OpenSSL 3.x；完整条款见 LICENSE.Python.txt（CPython 附带）或
- https://www.openssl.org/source/license.html
+ OpenSSL 3.x；完整条款（Apache-2.0 全文）见 /usr/share/common-licenses/Apache-2.0、
+ 同目录 LICENSE.Python.txt 或 https://www.openssl.org/source/license.html
 
 Files: usr/lib/{pkg}/_internal/libgtk-3.so*
        usr/lib/{pkg}/_internal/libgdk-3.so*
@@ -254,16 +256,36 @@ Files: usr/lib/{pkg}/_internal/libgtk-3.so*
        usr/lib/{pkg}/_internal/libgpg-error.so*
 Copyright: The GTK, GLib, ATK, Pango, Cairo and Libgcrypt teams
 License: LGPL-2.1-or-later
- GTK3 主题插件（libqgtk3.so）连带引入的依赖链。各库按其上游条款执行
- （其中 cairo 亦可用 MPL-1.1）；完整文本见
- https://gitlab.gnome.org/GNOME / https://gitlab.freedesktop.org/cairo 等上游仓库。
+ GTK3 主题插件（libqgtk3.so）连带引入的依赖链。GNU LGPL v2.1 全文见
+ /usr/share/common-licenses/LGPL-2.1；cairo 亦可用 MPL-1.1（系统 common-licenses
+ 中有 MPL-1.1）；其它依赖（Kerberos 等 MIT 库、freetype、libpng、libjpeg、zstd 等）
+ 见文末对应的 Files / License 段与 THIRD_PARTY_NOTICES.md。
 
 Files: usr/lib/{pkg}/_internal/libX*
        usr/lib/{pkg}/_internal/libxcb*
        usr/lib/{pkg}/_internal/libxkbcommon*
 Copyright: The X.Org Foundation, the XCB authors and contributors
 License: MIT
- X11 / XCB / xkbcommon 运行时库；许可见各上游项目的 COPYING。
+ Permission is hereby granted, free of charge, to any person obtaining a copy
+ of this software and associated documentation files (the "Software"), to deal
+ in the Software without restriction, including without limitation the rights
+ to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ copies of the Software, and to permit persons to whom the Software is
+ furnished to do so, subject to the following conditions:
+ .
+ The above copyright notice and this permission notice shall be included in
+ all copies or substantial portions of the Software.
+ .
+ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+ THE SOFTWARE.
+ .
+ X11 / XCB / xkbcommon 运行时库（MIT）；具体版权行见各上游项目 COPYING 与
+ THIRD_PARTY_NOTICES.md。
 
 Files: usr/lib/{pkg}/_internal/libstdc++.so*
        usr/lib/{pkg}/_internal/libgcc_s.so*
@@ -300,6 +322,9 @@ License: BSD-2-Clause
  .
  完整文本（含 Public Domain 部分）见 usr/share/doc/{pkg}/THIRD_PARTY_NOTICES.md。
 """
+
+# 依赖链涉及的许可族全文与按库的 Files 段（由 Qt/Python 官方文本整理，随仓库保存）
+COPYRIGHT_EXTRA = ROOT / "scripts" / "deb_copyright_extra.txt"
 
 # Debian 政策 §12.7：每个包必须附变更记录（native 包用 changelog.gz）
 CHANGELOG = """{pkg} ({version}) unstable; urgency=medium
@@ -376,14 +401,62 @@ def _prune(directory: Path, keep: set) -> int:
     return freed
 
 
+def _remove_all(directory: Path) -> int:
+    """删除目录下所有普通文件，返回释放的字节数（目录留着由调用方按需删）。"""
+    freed = 0
+    if not directory.is_dir():
+        return freed
+    for f in directory.iterdir():
+        if f.is_file():
+            freed += f.stat().st_size
+            f.unlink()
+    return freed
+
+
+def _dedupe_root_libs(lib: Path) -> int:
+    """删除 _internal 根下与 PySide6/Qt/lib（或 PySide6/、shiboken6/）重复的库副本。
+
+    实测两份字节一致（同大小）。PySide6 绑定的 DT_RPATH 指向 $ORIGIN/Qt/lib 等，
+    插件 RUNPATH 指向 $ORIGIN/../../lib，启动器再把 LD_LIBRARY_PATH 指向 _internal，
+    因此保留 PySide6/Qt/lib、PySide6/、shiboken6/ 中的副本、删掉根下重复项即可。
+    只有同名且大小相同的副本才删，避免误删不同版本。
+    """
+    freed = 0
+    internal = lib / "_internal"
+    pairs = [
+        (internal, internal / "PySide6" / "Qt" / "lib", ("libQt6", "libicu")),
+        (internal, internal / "PySide6", ("libpyside6",)),
+        (internal, internal / "shiboken6", ("libshiboken6",)),
+    ]
+    for src_dir, keep_dir, prefixes in pairs:
+        if not keep_dir.is_dir():
+            continue
+        for f in list(src_dir.iterdir()):
+            if not f.is_file() or not f.name.startswith(prefixes):
+                continue
+            twin = keep_dir / f.name
+            if twin.is_file() and twin.stat().st_size == f.stat().st_size:
+                freed += f.stat().st_size
+                f.unlink()
+    return freed
+
+
 def trim_bundle(lib: Path) -> int:
     """裁剪运行时中确定无用的部分，返回释放的字节数。
 
-    只动“个人桌面场景下绝对用不到”的东西：多余的 Qt 语言包与嵌入式平台插件。
-    有意不动 GTK 主题插件（连带 libgtk-3 约 15 MB）—— 删了界面会退化成
-    Fusion 自绘样式，不值得为体积牺牲观感。
+    依赖核查结论：应用只用 QtCore / QtGui / QtWidgets / QtNetwork（Qt Widgets +
+    Fusion 样式），图标只加载 `app/icon.ico`，界面只有中文。据此删掉：
+      * 未使用的 Qt 模块与插件（见 `AttendanceDesktop.spec` 的 `_QT_DROP_FILES`；
+        spec 已先过滤一轮，这里对 Linux 插件目录再兜底）与非 zh_CN 翻译；
+      * **Qt Virtual Keyboard**（GPL-3.0-only / 商业许可，非 LGPL；随包会令整体不能
+        按 GPL-3.0-or-later 分发）；
+      * `_internal/` 根下与 `PySide6/Qt/lib`（或 PySide6/、shiboken6/）重复的库副本。
+    有意保留：GTK 主题插件（连带 libgtk-3 约 15 MB，删了界面会退化成 Fusion 自绘样式，
+    不值得为体积牺牲观感）；Wayland / xcb 插件及其依赖（含 Qt6OpenGL / Qt6Svg）；
+    输入法插件（compose / ibus）与 ico 图标插件。
     """
-    qt = lib / "_internal" / "PySide6" / "Qt"
+    internal = lib / "_internal"
+    qt = internal / "PySide6" / "Qt"
     # 界面只有中文：Qt 自带 60+ 语言包，每个几百 KB
     freed = _prune(qt / "translations",
                    {"qt_zh_CN.qm", "qtbase_zh_CN.qm", "qt_help_zh_CN.qm"})
@@ -391,6 +464,40 @@ def trim_bundle(lib: Path) -> int:
     freed += _prune(qt / "plugins" / "platforms",
                     {"libqxcb.so", "libqwayland.so", "libqwayland-egl.so",
                      "libqwayland-generic.so", "libqoffscreen.so", "libqminimal.so"})
+    # 依赖核查：未使用的插件（应用不需要 SVG/GIF/JPEG/TIFF/WebP/PDF 图片格式、TLS、
+    # 网络状态、evdev/TUIO 输入、EGLFS；输入法只留 compose / ibus，图标插件只留 ico）
+    plugins = qt / "plugins"
+    freed += _prune(plugins / "imageformats", {"libqico.so"})
+    freed += _prune(plugins / "platforminputcontexts",
+                    {"libcomposeplatforminputcontextplugin.so",
+                     "libibusplatforminputcontextplugin.so"})
+    for unused in ("iconengines", "generic", "networkinformation", "tls",
+                   "egldeviceintegrations"):
+        d = plugins / unused
+        freed += _remove_all(d)
+        if d.is_dir() and not any(d.iterdir()):
+            d.rmdir()
+    # 未使用的 Qt 附加模块（spec 已先过滤，这里对 Linux 端再兜底删一次；
+    # 注意保留 Qt6OpenGL / Qt6Svg —— Wayland/xcb 插件依赖它们）
+    for prefix in ("libqt6qml", "libqt6quick", "libqt6pdf", "libqt6eglfs"):
+        for d in (qt / "lib", internal):
+            if not d.is_dir():
+                continue
+            for f in list(d.iterdir()):
+                if f.is_file() and f.name.lower().startswith(prefix):
+                    freed += f.stat().st_size
+                    f.unlink()
+    # 许可（GPL 合规）：删掉 Qt Virtual Keyboard 的全部副本
+    # （spec 已过滤，这里对可能的副本再兜底一次）
+    for f in list(internal.rglob("*")):
+        if f.is_file() and "virtualkeyboard" in f.name.lower():
+            freed += f.stat().st_size
+            f.unlink()
+    pic = plugins / "platforminputcontexts"
+    if pic.is_dir() and not any(pic.iterdir()):
+        pic.rmdir()
+    # 去重：根目录副本 → 仅当 PySide6/Qt/lib 等处确实存在同名同尺寸副本时删除
+    freed += _dedupe_root_libs(lib)
     return freed
 
 
@@ -452,18 +559,27 @@ def assemble(deb_root: Path, version: str, arch: str) -> None:
     # Debian 政策要求：每个包必须附版权声明（§12.5）与变更记录（§12.7）
     doc = deb_root / "usr" / "share" / "doc" / PKG
     doc.mkdir(parents=True, exist_ok=True)
-    (doc / "copyright").write_text(
-        COPYRIGHT.format(homepage=HOMEPAGE, pkg=PKG,
-                         years=copyright_years(), holder=COPYRIGHT_HOLDER),
-        encoding="utf-8")
+    copyright_text = COPYRIGHT.format(homepage=HOMEPAGE, pkg=PKG,
+                                     years=copyright_years(), holder=COPYRIGHT_HOLDER)
+    if COPYRIGHT_EXTRA.exists():
+        copyright_text = (copyright_text.rstrip("\n") + "\n\n" +
+                          COPYRIGHT_EXTRA.read_text(encoding="utf-8").replace("{pkg}", PKG))
+    else:
+        print("  [warn] 缺少 scripts/deb_copyright_extra.txt，copyright 将不含依赖链许可全文")
+    (doc / "copyright").write_text(copyright_text, encoding="utf-8")
+    # GPL 全文副本（THIRD_PARTY_NOTICES.md 与 copyright 均引用同目录的 LICENSE）
+    lic = ROOT / "LICENSE"
+    if lic.exists():
+        shutil.copy2(lic, doc / "LICENSE")
+    else:
+        print("  [warn] 缺少 LICENSE，deb 文档目录将不含 GPL 全文副本")
     # 第三方组件（PySide6/Qt 等）的声明与许可全文：LGPL 要求显著声明 + 附全文
     notices = ROOT / "THIRD_PARTY_NOTICES.md"
-    if notices.exists():
-        shutil.copy2(notices, doc / "THIRD_PARTY_NOTICES.md")
-    else:
-        print("  [warn] 缺少 THIRD_PARTY_NOTICES.md，deb 将缺少第三方组件声明")
-    # CPython 的 LICENSE：同时汇总了 CPython 内嵌的 OpenSSL / zlib / expat / libffi 等条款，
-    # 比只写一句 PSF-2.0 更准确（见 copyright 里的 PSF 段）。
+    if not notices.exists():
+        print("[FATAL] 缺少 THIRD_PARTY_NOTICES.md，无法随包附带第三方许可声明")
+        raise SystemExit(1)
+    shutil.copy2(notices, doc / "THIRD_PARTY_NOTICES.md")
+    # CPython 的 LICENSE（PSF-2.0 及随包内嵌组件的条款；其余内嵌组件见 THIRD_PARTY_NOTICES.md）
     py_lic = find_python_license()
     if py_lic is not None:
         shutil.copy2(py_lic, doc / "LICENSE.Python.txt")

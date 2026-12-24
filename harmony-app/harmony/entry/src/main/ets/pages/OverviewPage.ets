@@ -16,7 +16,7 @@ export struct OverviewPage {
   @Local cmpCardHeight: number = 0;
 
   build() {
-    // 与桌面版一致：lay.addWidget(left, 1) + lay.addStretch(1) → 内容占一半，右半留白
+    // 与桌面版一致：内容按自然高度置顶排列，多余高度留在页面底部
     Row() {
       Column({ space: 12 }) {
         // hero：实际到手工资（桌面版 pages_overview 的 hero 卡）

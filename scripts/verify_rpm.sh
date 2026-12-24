@@ -44,6 +44,7 @@ echo
 echo "=== 2) 关键文件 ==="
 # 先整体取一次清单：避免逐条 grep 让子进程吃到 SIGPIPE（结果虽对但输出难看）
 listing=$(rpm -qpl "$rpm_abs")
+missing=0
 for f in /usr/bin/attendance-desktop \
          /usr/share/applications/attendance-desktop.desktop \
          /usr/share/icons/hicolor/256x256/apps/attendance-desktop.png \
@@ -53,10 +54,23 @@ for f in /usr/bin/attendance-desktop \
          /usr/share/licenses/attendance-desktop/LICENSE.Python.txt; do
     case "$listing" in
         *"$f"*) echo "  [OK] $f" ;;
-        *)      echo "  [缺失] $f" ;;
+        *)      echo "  [缺失] $f"; missing=1 ;;
     esac
 done
+if [ "$missing" -ne 0 ]; then
+    echo "  [FAIL] 缺少关键文件，rpm 不完整"
+    exit 1
+fi
 echo "  条目总数: $(printf '%s\n' "$listing" | grep -c .)"
+
+# 许可（GPL 合规）：Qt Virtual Keyboard 是 GPL-3.0-only / 商业许可（非 LGPL），不得随包
+if printf '%s\n' "$listing" | grep -qi 'virtualkeyboard'; then
+    echo "  [FAIL] 发现 Qt Virtual Keyboard（GPL-3.0-only）文件，不应随包："
+    printf '%s\n' "$listing" | grep -i 'virtualkeyboard'
+    exit 1
+else
+    echo "  [OK] 未包含 GPL-3.0-only 的 Qt Virtual Keyboard"
+fi
 
 echo
 echo "=== 2b) 权限抽样（-rwxr-xr-x 等）==="
@@ -74,8 +88,9 @@ if command -v rpm2cpio >/dev/null 2>&1 && command -v cpio >/dev/null 2>&1; then
 elif command -v rpm2archive >/dev/null 2>&1; then
     ( cd "$tmp" && rpm2archive - < "$rpm_abs" | tar -xzf - ) || echo "  [WARN] rpm2archive 解包返回非零"
 else
-    echo "  [SKIP] 缺少 rpm2cpio/cpio，无法解包"
+    echo "  [FAIL] 缺少 rpm2cpio/cpio，无法解包验证"
     echo "         请安装： sudo apt install -y rpm cpio"
+    exit 1
 fi
 echo "  解包目录: $tmp"
 if [ -n "$(ls -A "$tmp" 2>/dev/null)" ]; then
@@ -110,7 +125,8 @@ if [ -x "$launcher" ]; then
         tail -10 "$run_log"
     fi
 else
-    echo "  [SKIP] 未解出可执行主程序（解包可能失败），跳过启动测试"
+    echo "  [FAIL] 未解出可执行主程序（解包失败或包内容异常）"
+    exit 1
 fi
 
 echo
