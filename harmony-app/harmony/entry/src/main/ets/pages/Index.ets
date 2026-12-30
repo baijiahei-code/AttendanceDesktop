@@ -3123,7 +3123,7 @@ struct Index {
 
       Row({ space: 8 }) {
         Text('模型名').fontSize(11).fontColor(C_LABEL).width(64)
-        TextInput({ text: this.apiModel, placeholder: '如 deepseek-chat / qwen-max / glm-4-plus' })
+        TextInput({ text: this.apiModel, placeholder: '如 deepseek-flash / qwen4-max / glm-5.3-flash' })
           .height(32)
           .fontSize(12)
           .layoutWeight(1)

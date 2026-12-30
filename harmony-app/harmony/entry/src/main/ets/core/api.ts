@@ -19,15 +19,15 @@ export class ApiProvider {
 }
 
 export const API_PROVIDERS: ApiProvider[] = [
-  new ApiProvider('Agnes', 'https://apihub.agnes-ai.com/v1', 'agnes-2.5-flash'),
-  new ApiProvider('DeepSeek', 'https://api.deepseek.com/v1', 'deepseek-chat'),
-  new ApiProvider('通义千问', 'https://dashscope.aliyuncs.com/compatible-mode/v1', 'qwen-max'),
-  new ApiProvider('Kimi (Moonshot)', 'https://api.moonshot.cn/v1', 'moonshot-v1-8k'),
-  new ApiProvider('智谱 GLM', 'https://open.bigmodel.cn/api/paas/v4', 'glm-4-plus'),
-  new ApiProvider('OpenAI', 'https://api.openai.com/v1', 'gpt-4o-mini'),
-  new ApiProvider('硅基流动', 'https://api.siliconflow.cn/v1', 'Qwen2.5-7B-Instruct'),
-  new ApiProvider('火山方舟 (豆包)', 'https://ark.cn-beijing.volces.com/api/v3', 'doubao-seed-1-32k'),
-  new ApiProvider('腾讯混元', 'https://api.hunyuan.cloud.tencent.com/v1', 'hunyuan-turbos-latest'),
+  new ApiProvider('Agnes', 'https://api.agnes-ai.cn/v1', 'agnes-3.0-flash'),
+  new ApiProvider('DeepSeek', 'https://api.deepseek.com/v1', 'deepseek-flash'),
+  new ApiProvider('通义千问', 'https://dashscope.aliyuncs.com/compatible-mode/v1', 'qwen4-max'),
+  new ApiProvider('Kimi (Moonshot)', 'https://api.moonshot.cn/v1', 'kimi-k3.2-flash'),
+  new ApiProvider('智谱 GLM', 'https://open.bigmodel.cn/api/paas/v4', 'glm-5.3-flash'),
+  new ApiProvider('OpenAI', 'https://api.openai.com/v1', 'gpt-6-luna'),
+  new ApiProvider('硅基流动', 'https://api.siliconflow.cn/v1', 'Qwen/Qwen3.8-27B'),
+  new ApiProvider('火山方舟 (豆包)', 'https://ark.cn-beijing.volces.com/api/v3', 'doubao-seed-2-2-turbo-261215'),
+  new ApiProvider('腾讯混元', 'https://tokenhub.tencentmaas.com/v1', 'hy4-flash'),
   new ApiProvider('零一万物', 'https://api.lingyiwanwu.com/v1', 'yi-lightning')
 ];
 

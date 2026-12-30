@@ -681,15 +681,15 @@ class ParamsPageMixin:
         # 注意：没有「默认」服务商，默认停在「手动输入」，用哪个由用户选
         providers = [
             # (显示名, api_base, 该服务商常用 model)
-            ("Agnes", "https://apihub.agnes-ai.com/v1", "agnes-2.5-flash"),
-            ("DeepSeek", "https://api.deepseek.com/v1", "deepseek-chat"),
-            ("通义千问", "https://dashscope.aliyuncs.com/compatible-mode/v1", "qwen-max"),
-            ("Kimi (Moonshot)", "https://api.moonshot.cn/v1", "moonshot-v1-8k"),
-            ("智谱 GLM", "https://open.bigmodel.cn/api/paas/v4", "glm-4-plus"),
-            ("OpenAI", "https://api.openai.com/v1", "gpt-4o-mini"),
-            ("硅基流动", "https://api.siliconflow.cn/v1", "Qwen2.5-7B-Instruct"),
-            ("火山方舟 (豆包)", "https://ark.cn-beijing.volces.com/api/v3", "doubao-seed-1-32k"),
-            ("腾讯混元", "https://api.hunyuan.cloud.tencent.com/v1", "hunyuan-turbos-latest"),
+            ("Agnes", "https://api.agnes-ai.cn/v1", "agnes-3.0-flash"),
+            ("DeepSeek", "https://api.deepseek.com/v1", "deepseek-flash"),
+            ("通义千问", "https://dashscope.aliyuncs.com/compatible-mode/v1", "qwen4-max"),
+            ("Kimi (Moonshot)", "https://api.moonshot.cn/v1", "kimi-k3.2-flash"),
+            ("智谱 GLM", "https://open.bigmodel.cn/api/paas/v4", "glm-5.3-flash"),
+            ("OpenAI", "https://api.openai.com/v1", "gpt-6-luna"),
+            ("硅基流动", "https://api.siliconflow.cn/v1", "Qwen/Qwen3.8-27B"),
+            ("火山方舟 (豆包)", "https://ark.cn-beijing.volces.com/api/v3", "doubao-seed-2-2-turbo-261215"),
+            ("腾讯混元", "https://tokenhub.tencentmaas.com/v1", "hy4-flash"),
             ("零一万物", "https://api.lingyiwanwu.com/v1", "yi-lightning"),
         ]
         current_url = (settings.get("api_url") or "").rstrip("/")
@@ -710,7 +710,7 @@ class ParamsPageMixin:
         url_edit = QLineEdit(settings.get("api_url", ""))
         url_edit.setPlaceholderText("https://api.deepseek.com/v1")
         model_edit = QLineEdit(current_model)
-        model_edit.setPlaceholderText("如 deepseek-chat / qwen-max / glm-4-plus")
+        model_edit.setPlaceholderText("如 deepseek-flash / qwen4-max / glm-5.3-flash")
         key_edit = QLineEdit(settings.get("api_key", ""))
         key_edit.setPlaceholderText("可选（云端服务需填 Key）")
         key_edit.setEchoMode(QLineEdit.EchoMode.Password)
